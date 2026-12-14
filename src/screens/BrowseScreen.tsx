@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -359,6 +359,15 @@ function BrowseScreenInner() {
       showHero={false}
       resetScrollOnFocus={true}
     >
+      {/* Hero section for Browse */}
+      <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
+        <Text style={[textStyles.title, { color: colors.text }]}>Browse storefronts</Text>
+        <Text style={[textStyles.bodySmall, { color: colors.textSoft }]}>
+          Discover licensed shops near you and find great deals on products.
+        </Text>
+      </View>
+
+      {/* Filters bar */}
       <MotionInView delay={120}>
         <BrowseFiltersBar 
           locationQuery={locationQuery}
