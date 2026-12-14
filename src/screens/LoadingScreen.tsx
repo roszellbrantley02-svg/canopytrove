@@ -129,7 +129,9 @@ export function LoadingScreen({
     };
   }, [pinSpin, compassSpin, glowPulse, durationMs]);
 
-  // Numeric degrees for the View-level rotate transforms.
+  // Full 3D spin on both layers — each is a coin-flip around the Y axis while
+  // also carrying a slow flat Z rotation, so every layer tumbles through depth.
+  // Pin flips LEFT→RIGHT (+Y), compass counter-flips RIGHT→LEFT (−Y).
   const pinDeg = pinSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const compassDeg = compassSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-360deg'] });
 
@@ -149,12 +151,20 @@ export function LoadingScreen({
         ]}
       />
 
-      {/* Pin layer — LEFT→RIGHT. Rotation is a View-level transform (works on
-          web + native), so the SVG pre-centers the mark: head (12,9) mapped to
-          canvas center via translate(0, 3). The pin sweeps around that pivot;
-          GROUP_SCALE keeps the tip inside the box at every angle. */}
+      {/* Pin layer — coin-flips LEFT→RIGHT on Y + slow Z spin. The SVG
+          pre-centers the mark (head at canvas center) so the flip pivots in
+          place; GROUP_SCALE keeps the tip in-box. */}
       <View style={[styles.stage, { width: resolvedSize, height: resolvedSize }]}>
-        <Animated.View style={{ width: resolvedSize, height: resolvedSize, transform: [{ rotate: pinDeg }] }}>
+        <Animated.View
+          style={{
+            width: resolvedSize,
+            height: resolvedSize,
+            transform: [
+              { rotateY: pinDeg },
+              { rotateZ: pinSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) },
+            ],
+          }}
+        >
           <Svg width={resolvedSize} height={resolvedSize} viewBox="0 0 24 24" fill="none">
             <G transform={`translate(0 ${CENTER_DY}) scale(${GROUP_SCALE})`}>
               <PinShape />
@@ -163,9 +173,18 @@ export function LoadingScreen({
         </Animated.View>
       </View>
 
-      {/* Compass layer — RIGHT→LEFT, same pivot */}
+      {/* Compass layer — coin-flips RIGHT→LEFT on Y, counter Z spin */}
       <View style={[styles.stage, { width: resolvedSize, height: resolvedSize }]}>
-        <Animated.View style={{ width: resolvedSize, height: resolvedSize, transform: [{ rotate: compassDeg }] }}>
+        <Animated.View
+          style={{
+            width: resolvedSize,
+            height: resolvedSize,
+            transform: [
+              { rotateY: compassDeg },
+              { rotateZ: compassSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-360deg'] }) },
+            ],
+          }}
+        >
           <Svg width={resolvedSize} height={resolvedSize} viewBox="0 0 24 24" fill="none">
             <G transform={`translate(0 ${CENTER_DY}) scale(${GROUP_SCALE})`}>
               <CompassShape />
