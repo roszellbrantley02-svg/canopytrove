@@ -67,7 +67,16 @@ const v4cSources: Record<string, ImageSourcePropType> = {
   CT_Flag_Banner: require('../../assets/icons-v4c/40_CT_Flag_Banner.png'),
   CT_Flag_Pennant: require('../../assets/icons-v4c/41_CT_Flag_Pennant.png'),
 
-  // AppNav 42-65
+  // AppNav v5 — locally generated (FLUX.3 Klein via ComfyUI), transparent 512px PNGs.
+  // These six supersede the original v4c renders below; old files kept for rollback.
+  AppNav_BrowseV5: require('../../assets/icons-v4c/v5/browse.png'),
+  AppNav_CompassV5: require('../../assets/icons-v4c/v5/compass.png'),
+  AppNav_HotDealsV5: require('../../assets/icons-v4c/v5/hotdeals.png'),
+  AppNav_NearbyV5: require('../../assets/icons-v4c/v5/nearby.png'),
+  AppNav_ProfileV5: require('../../assets/icons-v4c/v5/profile.png'),
+  AppNav_VerifyV5: require('../../assets/icons-v4c/v5/verify.png'),
+
+  // AppNav 42-65 (original v4c pack)
   AppNav_Browse: require('../../assets/icons-v4c/42_AppNav_Browse.png'),
   AppNav_Cart: require('../../assets/icons-v4c/43_AppNav_Cart.png'),
   AppNav_Categories: require('../../assets/icons-v4c/44_AppNav_Categories.png'),
