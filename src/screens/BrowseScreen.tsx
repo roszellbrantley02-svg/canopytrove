@@ -15,7 +15,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { supportsStorefrontPromotionUi } from '../config/playStorePolicy';
 import { useBrowseSummaries } from '../hooks/useStorefrontSummaryData';
-import { spacing } from '../theme/tokens';
+import { colors, spacing, textStyles } from '../theme/tokens';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { storefrontRepository } from '../repositories/storefrontRepository';
 import {
@@ -362,7 +362,7 @@ function BrowseScreenInner() {
       {/* Hero section for Browse */}
       <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
         <Text style={[textStyles.title, { color: colors.text }]}>Browse storefronts</Text>
-        <Text style={[textStyles.bodySmall, { color: colors.textSoft }]}>
+        <Text style={[textStyles.body, { color: colors.textSoft }]}>
           Discover licensed shops near you and find great deals on products.
         </Text>
       </View>
