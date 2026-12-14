@@ -1,4 +1,5 @@
 import React from 'react';
+import { View } from 'react-native';
 import { V4cIcon } from './ProvidedGlyphIconsV4c';
 
 /**
@@ -16,7 +17,7 @@ export function AppTabIconV4c({ name, size = 28, focused = false }: TabIconProps
   const iconSize = size;
 
   switch (name) {
-    case 'nearby': return <V4cIcon asset="AppNav_Nearby" size={size * 1.25} style={{ height: size * 0.7 }} />; // Make it taller (height) but keep it on-theme
+    case 'nearby': return <View style={{ height: size * 0.7 }}><V4cIcon asset="AppNav_Nearby" size={size} /></View>; // Make it taller (height) but keep it on-theme
     case 'browse': return <V4cIcon asset="AppNav_Browse" size={iconSize} />;
     case 'hotDeals': return <V4cIcon asset="AppNav_HotDeals" size={iconSize} />;
     case 'verify': return <V4cIcon asset="AppNav_Verify" size={iconSize} />;
