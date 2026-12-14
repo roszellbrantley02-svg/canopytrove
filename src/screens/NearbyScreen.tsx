@@ -78,7 +78,8 @@ function NearbyScreenInner() {
     [activeLocation, activeLocationLabel, hasNearbyOrigin],
   );
 
-  const { data, error, isLoading } = useNearbySummaries(nearbyQuery);
+  const [errorRefetchKey, setErrorRefetchKey] = React.useState(0);
+  const { data, error, isLoading } = useNearbySummaries(nearbyQuery, errorRefetchKey);
   const visibleData = React.useMemo(
     () => (data.length ? data : warmNearbyData.slice(0, 3)),
     [data, warmNearbyData],
@@ -149,8 +150,10 @@ function NearbyScreenInner() {
   }, []);
 
   const handleRetryError = React.useCallback(() => {
-    // Retry by re-requesting device location
+    // Retry by re-requesting device location AND bumping the refetch key so a
+    // plain API failure retries even when the cached location is unchanged.
     void requestDeviceLocation();
+    setErrorRefetchKey((current) => current + 1);
   }, [requestDeviceLocation]);
 
   // Per-instance rapid-tap guard so a single user mashing the

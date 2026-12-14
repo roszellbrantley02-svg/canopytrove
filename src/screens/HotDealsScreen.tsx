@@ -33,6 +33,10 @@ function HotDealsScreenInner() {
   const [offset, setOffset] = React.useState(0);
   const [items, setItems] = React.useState<StorefrontSummary[]>([]);
   const [dealSearchQuery, setDealSearchQuery] = React.useState('');
+  // Bumped when the user taps retry on an error card. Without this, a first-page
+  // fetch failure leaves every piece of state unchanged, so the data hook's
+  // effect never re-runs and the "Refresh" button does nothing.
+  const [errorRefetchKey, setErrorRefetchKey] = React.useState(0);
   const [sortKey, setSortKey] = React.useState<BrowseSortKey>(
     supportsStorefrontPromotionUi ? 'distance' : 'reviews',
   );
@@ -66,6 +70,7 @@ function HotDealsScreenInner() {
   );
   const { data, error, isLoading } = useBrowseSummaries(query, sortKey, PAGE_SIZE, offset, {
     enabled: supportsStorefrontPromotionUi ? isMemberAuthenticated : true,
+    refetchKey: errorRefetchKey,
   });
 
   const handleApplyLocationQuery = React.useCallback(() => {
@@ -78,9 +83,11 @@ function HotDealsScreenInner() {
 
   const handleRetryError = React.useCallback(() => {
     // Clear stale data before retrying so users don't see a new error card
-    // layered on top of data from a previous successful fetch.
+    // layered on top of data from a previous successful fetch, and bump the
+    // refetch key so the data hook actually re-runs even when offset was 0.
     setItems([]);
     setOffset(0);
+    setErrorRefetchKey((current) => current + 1);
   }, []);
 
   React.useEffect(() => {
@@ -115,8 +122,8 @@ function HotDealsScreenInner() {
       }
       subtitle={
         supportsStorefrontPromotionUi
-          ? 'Filter by location, storefront, or offer details to browse active promotions.'
-          : 'Filter by location, storefront, or review activity to browse licensed storefronts with strong public momentum.'
+          ? 'Browse live deals near you — filter by what matters most.'
+          : 'Explore verified, licensed stores in your area and find great values nearby.'
       }
       headerPill={activeLocationLabel}
       onBrandIconPress={handleRefreshDeviceLocation}

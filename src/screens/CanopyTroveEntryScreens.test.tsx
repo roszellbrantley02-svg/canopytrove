@@ -42,6 +42,7 @@ vi.mock('react-native', () => ({
 
 vi.mock('@react-navigation/native', () => ({
   useNavigation: () => navigationMocks,
+  useRoute: () => ({ params: {} }),
 }));
 
 vi.mock('../components/MotionInView', () => ({
@@ -64,8 +65,14 @@ vi.mock('../icons/AppUiIcon', () => ({
   AppUiIcon: 'AppUiIcon',
 }));
 
+const ownerPortalConfigMocks = vi.hoisted(() => ({
+  ownerPortalAccessAvailable: false,
+}));
+
 vi.mock('../config/ownerPortalConfig', () => ({
-  ownerPortalAccessAvailable: true,
+  get ownerPortalAccessAvailable() {
+    return ownerPortalConfigMocks.ownerPortalAccessAvailable;
+  },
 }));
 
 vi.mock('../theme/tokens', async (importOriginal) => {
@@ -135,6 +142,7 @@ function pressButtonByLabel(root: ReactTestRenderer['root'], label: string) {
 describe('Canopy Trove customer entry screens', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    ownerPortalConfigMocks.ownerPortalAccessAvailable = true;
   });
 
   it('lets owners escape from member sign in to the owner portal', () => {

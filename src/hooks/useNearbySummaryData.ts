@@ -17,7 +17,7 @@ import {
 } from './storefrontSummarySnapshotGuards';
 import { deriveAuthFetchKey } from './authFetchKey';
 
-export function useNearbySummaries(query: StorefrontListQuery | null) {
+export function useNearbySummaries(query: StorefrontListQuery | null, refetchKey = 0) {
   const { authSession } = useStorefrontProfileController();
   const authFetchKey = deriveAuthFetchKey(authSession);
   const promotionRevision = useStorefrontPromotionRevision();
@@ -150,7 +150,7 @@ export function useNearbySummaries(query: StorefrontListQuery | null) {
     return () => {
       alive = false;
     };
-  }, [authFetchKey, promotionRevision, stableQuery]);
+  }, [authFetchKey, promotionRevision, refetchKey, stableQuery]);
 
   return { data, error, isLoading };
 }

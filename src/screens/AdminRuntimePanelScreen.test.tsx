@@ -20,6 +20,8 @@ const notificationMocks = vi.hoisted(() => ({
 }));
 
 vi.mock('react-native', () => ({
+  AppState: { currentState: 'active' },
+  Platform: { OS: 'ios' },
   Pressable: 'Pressable',
   ScrollView: 'ScrollView',
   StyleSheet: {
@@ -28,6 +30,10 @@ vi.mock('react-native', () => ({
   Text: 'Text',
   TextInput: 'TextInput',
   View: 'View',
+}));
+
+vi.mock('@react-navigation/native', () => ({
+  useNavigation: () => ({ navigate: vi.fn() }),
 }));
 
 vi.mock('../components/MotionInView', () => ({

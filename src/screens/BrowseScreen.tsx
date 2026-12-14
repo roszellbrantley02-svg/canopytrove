@@ -65,6 +65,10 @@ function BrowseScreenInner() {
   const [offset, setOffset] = React.useState(0);
   const [items, setItems] = React.useState<StorefrontSummary[]>([]);
   const [loadMoreRefetchKey, setLoadMoreRefetchKey] = React.useState(0);
+  // Bumped when the user taps retry on an error card. Without this, a first-page
+  // fetch failure leaves every piece of state unchanged, so the data hook's
+  // effect never re-runs and the "Try again" button does nothing.
+  const [errorRefetchKey, setErrorRefetchKey] = React.useState(0);
   const lastPrefetchedPageKeyRef = React.useRef('');
   const prefetchedDetailIdsRef = React.useRef(new Set<string>());
   // Which query identity does the current `items` list reflect? Used to drop
@@ -111,7 +115,7 @@ function BrowseScreenInner() {
   );
 
   const { data, error, isLoading } = useBrowseSummaries(query, browseSortKey, PAGE_SIZE, offset, {
-    refetchKey: loadMoreRefetchKey,
+    refetchKey: loadMoreRefetchKey + errorRefetchKey,
   });
 
   // Identity string for the query + sort combination currently being shown.
@@ -191,11 +195,13 @@ function BrowseScreenInner() {
 
   const handleRetryError = React.useCallback(() => {
     // Clear items first to ensure error is visible if retry also fails,
-    // then reset offset to trigger a fresh data fetch
+    // then reset offset and bump the refetch key so the data hook actually
+    // re-runs even when offset was already 0.
     React.startTransition(() => {
       setItems([]);
     });
     setOffset(0);
+    setErrorRefetchKey((current) => current + 1);
   }, []);
 
   React.useEffect(() => {
