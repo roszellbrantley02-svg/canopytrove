@@ -9,6 +9,7 @@ import { HapticPressable } from './HapticPressable';
 import { colors, fontFamilies, motion, radii, spacing, textStyles } from '../theme/tokens';
 import type { RootTabParamList } from '../navigation/RootNavigator';
 import { useAdaptiveMotion } from '../hooks/useAdaptiveMotion';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 
 const TAB_LABELS: Record<keyof RootTabParamList, string> = {
   Nearby: 'Nearby',
@@ -46,6 +47,19 @@ type TabBarItemProps = {
   testID?: string;
 };
 
+/** Per-icon idle animation config — only runs when the tab is focused. */
+const IDLE_ANIMATIONS: Record<
+  TabBarItemProps['iconName'],
+  { type: 'float' | 'wiggle' | 'pulse'; amplitude: number; durationMs: number }
+> = {
+  nearby:   { type: 'float',  amplitude: 2.5, durationMs: 2400 },
+  browse:   { type: 'pulse',  amplitude: 1.06, durationMs: 3000 },
+  hotDeals: { type: 'wiggle', amplitude: 4,   durationMs: 2800 },
+  verify:   { type: 'float',  amplitude: 2,   durationMs: 2600 },
+  travelEvents: { type: 'pulse', amplitude: 1.04, durationMs: 3200 },
+  profile:  { type: 'float',  amplitude: 1.8, durationMs: 2800 },
+};
+
 function TabBarItem({
   accessibilityLabel,
   focused,
@@ -58,7 +72,10 @@ function TabBarItem({
   testID,
 }: TabBarItemProps) {
   const focusProgress = React.useRef(new Animated.Value(focused ? 1 : 0)).current;
+  const idleAnim = React.useRef(new Animated.Value(0)).current;
+  const reducedMotion = useReducedMotion();
 
+  // Focus spring (existing behavior)
   React.useEffect(() => {
     const animation = Animated.spring(focusProgress, {
       toValue: focused ? 1 : 0,
@@ -74,6 +91,85 @@ function TabBarItem({
       animation.stop();
     };
   }, [focusProgress, focused]);
+
+  // Idle animation loop — only when focused and motion is not reduced
+  React.useEffect(() => {
+    if (!focused || reducedMotion) {
+      idleAnim.setValue(0);
+      return;
+    }
+
+    const config = IDLE_ANIMATIONS[iconName];
+    let loop: Animated.CompositeAnimation;
+
+    if (config.type === 'float') {
+      // Gentle vertical bobbing
+      loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(idleAnim, {
+            toValue: 1,
+            duration: config.durationMs / 2,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+          Animated.timing(idleAnim, {
+            toValue: 0,
+            duration: config.durationMs / 2,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+    } else if (config.type === 'wiggle') {
+      // Side-to-side rotation wobble
+      loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(idleAnim, {
+            toValue: 1,
+            duration: config.durationMs / 4,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+          Animated.timing(idleAnim, {
+            toValue: -1,
+            duration: config.durationMs / 2,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+          Animated.timing(idleAnim, {
+            toValue: 0,
+            duration: config.durationMs / 4,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+    } else {
+      // Pulse — subtle scale breathe
+      loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(idleAnim, {
+            toValue: 1,
+            duration: config.durationMs / 2,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+          Animated.timing(idleAnim, {
+            toValue: 0,
+            duration: config.durationMs / 2,
+            easing: Easing.inOut(Easing.sin),
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+    }
+
+    loop.start();
+    return () => {
+      loop.stop();
+      idleAnim.setValue(0);
+    };
+  }, [focused, iconName, reducedMotion, idleAnim]);
 
   return (
     <HapticPressable
@@ -157,12 +253,33 @@ function TabBarItem({
               },
             ]}
           />
-          <AppTabIcon
-            name={iconName}
-            size={focused ? 32 : 28}
-            focused={focused}
-            accentColor={accentColor}
-          />
+          <Animated.View
+            style={[
+              styles.iconWrapper,
+              focused && !reducedMotion
+                ? {
+                    transform: [
+                      ...(IDLE_ANIMATIONS[iconName].type === 'float'
+                        ? [{ translateY: idleAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, -IDLE_ANIMATIONS[iconName].amplitude, 0] }) }]
+                        : []),
+                      ...(IDLE_ANIMATIONS[iconName].type === 'wiggle'
+                        ? [{ rotate: `${idleAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [`${-IDLE_ANIMATIONS[iconName].amplitude}deg`, '0deg', `${IDLE_ANIMATIONS[iconName].amplitude}deg` ] })}` }]
+                        : []),
+                      ...(IDLE_ANIMATIONS[iconName].type === 'pulse'
+                        ? [{ scale: idleAnim.interpolate({ inputRange: [0, 1], outputRange: [1, IDLE_ANIMATIONS[iconName].amplitude] }) }]
+                        : []),
+                    ],
+                  }
+                : undefined,
+            ]}
+          >
+            <AppTabIcon
+              name={iconName}
+              size={focused ? 32 : 28}
+              focused={focused}
+              accentColor={accentColor}
+            />
+          </Animated.View>
         </Animated.View>
         <Animated.Text
           style={[
@@ -493,6 +610,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.24,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 6 },
+  },
+  iconWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   iconPlateAccent: {
     backgroundColor: 'rgba(9, 17, 22, 1)',
