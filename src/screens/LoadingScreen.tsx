@@ -1,39 +1,32 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
 import React, { useEffect, useRef } from 'react';
-import {
-  Animated,
-  Easing,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 
 /**
- * Canopy Trove loading screen.
+ * Canopy Trove loading screen — the north-star brand mark in motion.
  *
- * Animated map-pin with a compass rose inside: the pin rotates one direction,
- * the compass rotates the opposite direction. Both use native driver —
- * runs on the UI thread, no JS work per frame.
+ * Two stacked react-native-svg layers spin around their shared geometric
+ * center (the compass head at raw viewBox y=9):
+ *   - pin layer:    green map-pin teardrop + white dial      → LEFT→RIGHT
+ *   - compass layer: gold 8-point star + diagonals + jewel   → RIGHT→LEFT
  *
- * Source art:
- *   assets/loading/pin.png     — green pin teardrop, tight-cropped so the
- *                                visible shape fills ~86% of the canvas
- *   assets/loading/compass.png — gold 8-point compass rose, tight-cropped
- *
- * Sizing: when `size` is omitted, the pin fills ~85% of the screen's shorter
- * dimension so the logo dominates the view on boot. Pass an explicit `size`
- * only when embedding inline in a smaller surface.
+ * Implementation notes:
+ *   - Each SVG uses a square viewBox ("0 0 24 24"). The raw mark geometry is
+ *     wrapped in an outer <G> that translates it down by +3 units so its head
+ *     (12, 9) lands at canvas center (12, 12) — the exact pivot of rotation.
+ *   - Rotation lives INSIDE each SVG on an inner animated <G rotate="deg">
+ *     about (0, 0) after that translate, so web and native both spin around
+ *     the same point (rotating a wrapping View would pivot the whole box on
+ *     some platforms and clip the pin tip).
+ *   - The mark is scaled 0.86 within the group: its farthest point from the
+ *     head pivot is the tip (~13.5 units away), so at 0.86 it sweeps a radius
+ *     of ~11.6 < 12 — never touches the box edge at any angle.
  */
 
 type LoadingScreenProps = {
-  /**
-   * Overall pin size in dp. When omitted, defaults to ~85% of the shorter
-   * window dimension so the logo fills the screen on boot. Pass an explicit
-   * value only for small inline placements.
-   */
+  /** Overall mark size in dp. Defaults to ~85% of the shorter window dimension. */
   size?: number;
-  /** One full rotation period in ms. Default 3200 (slower = calmer). */
+  /** Pin rotation period in ms. Default 4200 (slower = calmer). */
   durationMs?: number;
   /** Full-screen vs inline. Default 'full' (dark bg fill). */
   variant?: 'full' | 'inline';
@@ -41,29 +34,66 @@ type LoadingScreenProps = {
   backgroundColor?: string;
 };
 
-const PIN_SOURCE = require('../../assets/loading/pin.png');
-const COMPASS_SOURCE = require('../../assets/loading/compass.png');
-
-// When no explicit size is passed, fill this fraction of the shorter window
-// dimension. Chosen so that the spinning pin dominates the boot view without
-// touching the notch/home-indicator safe insets.
 const DEFAULT_FILL_FRACTION = 0.85;
+
+// Brand mark palette — matches BrandMarkIcon V2 + the deep-space header halo.
+const PIN_FILL = '#6BAF7A';
+const PIN_HIGHLIGHT = '#A0EEBC';
+const DIAL_FILL = '#FFFFFF';
+const STAR_FILL = '#F5DA8A';
+const JEWEL_FILL = '#FFFBF7';
+
+// Head (12,9) → canvas center; scale keeps the sweeping tip in-box. The pin's
+// farthest point from the head is its tip at ~13.5 units, so GROUP_SCALE 0.82
+// sweeps a radius of ~11.1 < 12 — never clips at any angle.
+const CENTER_DY = 3;
+const GROUP_SCALE = 0.82;
+
+/** Pin teardrop + white dial. Raw geometry: head (12,9), tip y=22.5. */
+function PinShape() {
+  return (
+    <>
+      <Path
+        d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.25 7.5 13.5 7.5 13.5s7.5-8.25 7.5-13.5c0-4.14-3.36-7.5-7.5-7.5Z"
+        fill={PIN_FILL}
+      />
+      <Path d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.25 7.5 13.5 7.5 13.5V1.5Z" fill={PIN_HIGHLIGHT} opacity={0.32} />
+      <Circle cx={12} cy={9} r={6.2} fill={DIAL_FILL} />
+    </>
+  );
+}
+
+/** Gold compass — dominant 4-point star + diagonals + center jewel. */
+function CompassShape() {
+  return (
+    <>
+      <Path d="M12 2.5l.95 5.1h.02L18.2 9l-5.23.95v.02L12 15.5l-.96-5.43L5.8 9l5.25-.95Z" fill={STAR_FILL} />
+      <Path
+        d="M15.8 4.9l-1.3 3.5 3.5-1.3-3.5 1.3 1.3 3.5-1.3-3.5-3.5 1.3 3.5-1.3ZM8.2 4.9l1.3 3.5-3.5-1.3 3.5 1.3-1.3 3.5 1.3-3.5 3.5 1.3-3.5-1.3Z"
+        fill={STAR_FILL}
+        opacity={0.6}
+      />
+      <Circle cx={12} cy={9} r={1.4} fill={JEWEL_FILL} />
+    </>
+  );
+}
 
 export function LoadingScreen({
   size,
-  durationMs = 3200,
+  durationMs = 4200,
   variant = 'full',
   backgroundColor = '#121614',
 }: LoadingScreenProps) {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const resolvedSize =
-    typeof size === 'number' && size > 0
-      ? size
-      : Math.min(windowWidth, windowHeight) * DEFAULT_FILL_FRACTION;
+    typeof size === 'number' && size > 0 ? size : Math.min(windowWidth, windowHeight) * DEFAULT_FILL_FRACTION;
+
   const pinSpin = useRef(new Animated.Value(0)).current;
   const compassSpin = useRef(new Animated.Value(0)).current;
+  const glowPulse = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    // Pin: LEFT→RIGHT (positive degrees), constant speed.
     const pinLoop = Animated.loop(
       Animated.timing(pinSpin, {
         toValue: 1,
@@ -72,65 +102,76 @@ export function LoadingScreen({
         useNativeDriver: true,
       }),
     );
-    // Compass slightly faster so the counter-rotation reads clearly.
+    // Compass: RIGHT→LEFT (negative degrees), slightly faster period so the
+    // counter-rotation reads clearly against the pin.
     const compassLoop = Animated.loop(
       Animated.timing(compassSpin, {
         toValue: 1,
-        duration: Math.round(durationMs * 0.75),
+        duration: Math.round(durationMs * 0.72),
         easing: Easing.linear,
         useNativeDriver: true,
       }),
     );
+    // Glow breathing behind the mark (JS driver — single opacity view).
+    const glowLoop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowPulse, { toValue: 1, duration: durationMs / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+        Animated.timing(glowPulse, { toValue: 0, duration: durationMs / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+      ]),
+    );
     pinLoop.start();
     compassLoop.start();
+    glowLoop.start();
     return () => {
       pinLoop.stop();
       compassLoop.stop();
+      glowLoop.stop();
     };
-  }, [pinSpin, compassSpin, durationMs]);
+  }, [pinSpin, compassSpin, glowPulse, durationMs]);
 
-  const pinRotate = pinSpin.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg'],
-  });
-  const compassRotate = compassSpin.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '-360deg'], // opposite direction
-  });
-
-  // Compass and pin PNGs are now both center-cropped to their visible content
-  // so rendering both at `resolvedSize` dp keeps their geometric centers
-  // aligned. The compass is intentionally smaller than the pin so it reads as
-  // sitting inside the pin's head circle rather than overlaying the whole pin.
-  const compassSize = resolvedSize * 0.4;
-
-  const containerStyle: ViewStyle =
-    variant === 'full' ? { ...styles.full, backgroundColor } : { ...styles.inline };
-  const loaderStageStyle = { width: resolvedSize, height: resolvedSize };
-  const pinStyle = {
-    width: resolvedSize,
-    height: resolvedSize,
-    transform: [{ rotate: pinRotate }],
-  };
-  const compassStyle = {
-    width: compassSize,
-    height: compassSize,
-    transform: [{ rotate: compassRotate }],
-  };
+  // Numeric degrees for the View-level rotate transforms.
+  const pinDeg = pinSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const compassDeg = compassSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-360deg'] });
 
   return (
-    <View style={containerStyle} accessibilityRole="progressbar" accessibilityLabel="Loading">
-      <View style={[styles.loaderStage, loaderStageStyle]}>
-        <Animated.Image
-          source={PIN_SOURCE}
-          style={[styles.rotatingLayer, pinStyle]}
-          resizeMode="contain"
-        />
-        <Animated.Image
-          source={COMPASS_SOURCE}
-          style={[styles.rotatingLayer, compassStyle]}
-          resizeMode="contain"
-        />
+    <View style={variant === 'full' ? [styles.full, { backgroundColor }] : styles.inline} accessibilityRole="progressbar" accessibilityLabel="Loading">
+      {/* Breathing glow behind the mark */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.glow,
+          {
+            width: resolvedSize * 0.92,
+            height: resolvedSize * 0.92,
+            borderRadius: resolvedSize,
+            opacity: glowPulse.interpolate({ inputRange: [0, 1], outputRange: [0.25, 0.6] }),
+          },
+        ]}
+      />
+
+      {/* Pin layer — LEFT→RIGHT. Rotation is a View-level transform (works on
+          web + native), so the SVG pre-centers the mark: head (12,9) mapped to
+          canvas center via translate(0, 3). The pin sweeps around that pivot;
+          GROUP_SCALE keeps the tip inside the box at every angle. */}
+      <View style={[styles.stage, { width: resolvedSize, height: resolvedSize }]}>
+        <Animated.View style={{ width: resolvedSize, height: resolvedSize, transform: [{ rotate: pinDeg }] }}>
+          <Svg width={resolvedSize} height={resolvedSize} viewBox="0 0 24 24" fill="none">
+            <G transform={`translate(0 ${CENTER_DY}) scale(${GROUP_SCALE})`}>
+              <PinShape />
+            </G>
+          </Svg>
+        </Animated.View>
+      </View>
+
+      {/* Compass layer — RIGHT→LEFT, same pivot */}
+      <View style={[styles.stage, { width: resolvedSize, height: resolvedSize }]}>
+        <Animated.View style={{ width: resolvedSize, height: resolvedSize, transform: [{ rotate: compassDeg }] }}>
+          <Svg width={resolvedSize} height={resolvedSize} viewBox="0 0 24 24" fill="none">
+            <G transform={`translate(0 ${CENTER_DY}) scale(${GROUP_SCALE})`}>
+              <CompassShape />
+            </G>
+          </Svg>
+        </Animated.View>
       </View>
     </View>
   );
@@ -146,12 +187,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  loaderStage: {
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
+  glow: {
+    position: 'absolute',
+    backgroundColor: '#00F58C',
+    shadowColor: '#00F58C',
+    shadowOpacity: 0.45,
+    shadowRadius: 70,
+    shadowOffset: { width: 0, height: 0 },
   },
-  rotatingLayer: {
+  stage: {
     position: 'absolute',
   },
 });
