@@ -5,21 +5,20 @@ import Svg, { Circle, G, Path } from 'react-native-svg';
 /**
  * Canopy Trove loading screen — the north-star brand mark in motion.
  *
- * BMW-roundel spin: one rigid logo turning flat around its own center (Z),
- * with the inner compass churning against the outer pin ring — like the blue/
- * white quadrants sliding inside the black rim of a roundel. No coin-flip,
- * no orbiting; every layer spins in place.
- *   - pin disc:     green map-pin teardrop + white dial → LEFT→RIGHT (slow)
- *   - compass star: gold 8-point star                    → RIGHT→LEFT churn
+ * TILTED BEACON (M2): the roundel leans back 24° like a plaque on a stand,
+ * then rotates continuously around its vertical axis with real perspective —
+ * face swings away, edge-on, and back around. The gold star churns against
+ * it at 0.72x in counter-direction so the layers cross through each other.
  *
  * Implementation notes:
- *   - The pin's raw bounding box spans y 1.5→22.5 in the 24-unit viewBox, so
- *     its center is ALREADY canvas center (12, 12). No translate needed —
- *     a View-level rotate spins it perfectly in place. GROUP_SCALE leaves an
- *     optical breathing margin; max radius from center is 10.5 units < 12.
- *   - The compass star is centered on the pin HEAD (viewBox 12, 9), not the
- *     canvas — so its layer pre-translates by +3 to land the head at canvas
- *     center before the View-level rotate, making the churn pivot in place.
+ *   - Each layer is an Animated.View whose transform stack composes as
+ *     perspective(900) → rotateX(-24°) → rotateY(t). Same order as the CSS
+ *     mockup (parent tilt ∘ child spin), and RN maps all three items to
+ *     CATransform3D on iOS, so native gets true 3D too.
+ *   - The pin disc's raw bbox (y 1.5→22.5) is already centered in the
+ *     viewBox — no translate; GROUP_SCALE leaves an optical margin.
+ *   - The star layer pre-translates +3 so its axis (pin head, y=9) sits on
+ *     canvas center and churns in place inside the tilting disc.
  */
 
 type LoadingScreenProps = {
@@ -48,6 +47,10 @@ const COMPASS_DY = 3;
 // Optical margin: pin reaches 10.5 units from center; 0.9 keeps a soft gap.
 const GROUP_SCALE = 0.9;
 
+// Tilted-beacon 3D rig: perspective depth + static X lean (matches mockup M2).
+const PERSPECTIVE_PX = 900;
+const TILT_X_DEG = '-30deg';
+
 /** Pin teardrop + white dial. Raw geometry: head (12,9), tip y=22.5. */
 function PinShape() {
   return (
@@ -66,12 +69,16 @@ function PinShape() {
 function CompassShape() {
   return (
     <>
-      <Path d="M12 2.5l.95 5.1h.02L18.2 9l-5.23.95v.02L12 15.5l-.96-5.43L5.8 9l5.25-.95Z" fill={STAR_FILL} />
-      <Path
-        d="M15.8 4.9l-1.3 3.5 3.5-1.3-3.5 1.3 1.3 3.5-1.3-3.5-3.5 1.3 3.5-1.3ZM8.2 4.9l1.3 3.5-3.5-1.3 3.5 1.3-1.3 3.5 1.3-3.5 3.5 1.3-3.5-1.3Z"
-        fill={STAR_FILL}
-        opacity={0.6}
-      />
+      {/* Star scaled ~0.6 around its head axis so it sits well inside the
+          disc's white dial instead of overflowing onto the green ring. */}
+      <G transform={`translate(12 9) scale(0.6) translate(-12 -9)`}>
+        <Path d="M12 2.5l.95 5.1h.02L18.2 9l-5.23.95v.02L12 15.5l-.96-5.43L5.8 9l5.25-.95Z" fill={STAR_FILL} />
+        <Path
+          d="M15.8 4.9l-1.3 3.5 3.5-1.3-3.5 1.3 1.3 3.5-1.3-3.5-3.5 1.3 3.5-1.3ZM8.2 4.9l1.3 3.5-3.5-1.3 3.5 1.3-1.3 3.5 1.3-3.5 3.5 1.3-3.5-1.3Z"
+          fill={STAR_FILL}
+          opacity={0.6}
+        />
+      </G>
       <Circle cx={12} cy={9} r={1.4} fill={JEWEL_FILL} />
     </>
   );
@@ -128,9 +135,8 @@ export function LoadingScreen({
     };
   }, [pinSpin, compassSpin, glowPulse, durationMs]);
 
-  // Roundel spin: the pin disc turns flat around canvas center (its bbox is
-  // already centered), and the compass star churns against it at a different
-  // rate — every layer pivots IN PLACE, nothing orbits.
+  // Tilted beacon: both layers lean back on X and rotate around Y with real
+  // perspective — disc LEFT→RIGHT, star churning RIGHT→LEFT against it.
   const discRotate = pinSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const compassRotate = compassSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-360deg'] });
 
@@ -150,22 +156,47 @@ export function LoadingScreen({
         ]}
       />
 
-      {/* Square stage — both layers share it; each spins in place around the
-          canvas center via a View-level rotate transform. */}
+      {/* Square stage — two 3D layers sharing the tilt rig */}
       <View style={{ width: resolvedSize, height: resolvedSize }}>
-        {/* Pin disc — LEFT→RIGHT, spinning about its own bbox center (no shift) */}
-        <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: discRotate }] }]}>
+        {/* Pin disc (ring + notches + dial) — rotates LEFT→RIGHT around Y.
+            Transform order matters: scale about canvas center FIRST, then move
+            the head (y=9) down onto it via translate(0, +3). */}
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              transform: [
+                { perspective: PERSPECTIVE_PX },
+                { rotateX: TILT_X_DEG },
+                { rotateY: discRotate },
+              ],
+            },
+          ]}
+        >
           <Svg width={resolvedSize} height={resolvedSize} viewBox="0 0 24 24" fill="none">
-            <G transform={`scale(${GROUP_SCALE}) translate(${(1 - GROUP_SCALE) * 12 / GROUP_SCALE} ${(1 - GROUP_SCALE) * 12 / GROUP_SCALE})`}>
+            <G transform={`translate(0 ${COMPASS_DY}) scale(${GROUP_SCALE}) translate(${((1 - GROUP_SCALE) * 12) / GROUP_SCALE} ${((1 - GROUP_SCALE) * 12) / GROUP_SCALE})`}>
               <PinShape />
             </G>
           </Svg>
         </Animated.View>
 
-        {/* Compass churn — RIGHT→LEFT, pre-shifted +3 so its head (the star's
-            axis) sits on canvas center and spins in place against the disc. */}
-        <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: compassRotate }] }]}>
+        {/* Compass star — churns RIGHT→LEFT around Y, head pre-shifted +3 onto
+            the same canvas-center pivot as the disc. */}
+        <Animated.View
+          style={[
+            StyleSheet.absoluteFill,
+            {
+              transform: [
+                { perspective: PERSPECTIVE_PX },
+                { rotateX: TILT_X_DEG },
+                { rotateY: compassRotate },
+              ],
+            },
+          ]}
+        >
           <Svg width={resolvedSize} height={resolvedSize} viewBox="0 0 24 24" fill="none">
+            {/* Head (12,9) → canvas center: shift right by the same amount the
+                pin is shifted up, so star and dial stay concentric. */}
             <G transform={`translate(0 ${COMPASS_DY})`}>
               <CompassShape />
             </G>
