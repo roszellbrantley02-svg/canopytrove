@@ -2,6 +2,7 @@
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AppIconStatCard } from '../../components/AppIconStatCard';
+import { LevelRingAvatar } from '../../components/LevelRingAvatar';
 import { SectionCard } from '../../components/SectionCard';
 import {
   BadgeIcon,
@@ -83,9 +84,12 @@ export function ProfileHeroCard({
     >
       <View pointerEvents="none" style={styles.heroGlow} />
       <View style={styles.heroTopRow}>
-        <View style={styles.avatarWrap}>
-          <Text style={styles.avatarText}>{profileInitials}</Text>
-        </View>
+        <LevelRingAvatar
+          initials={profileInitials}
+          level={level}
+          progress={levelProgress.progress}
+          size={96}
+        />
         <View style={styles.heroBody}>
           <View style={styles.heroTitleRow}>
             <View style={styles.heroKickerRow}>

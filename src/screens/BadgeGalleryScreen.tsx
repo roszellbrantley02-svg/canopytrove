@@ -6,8 +6,7 @@ import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { useStorefrontRewardsController } from '../context/StorefrontController';
 import { useProfileDerivedState } from './profile/useProfileDerivedState';
 import { useStorefrontProfileController } from '../context/StorefrontController';
-import { AppUiIcon } from '../icons/AppUiIcon';
-import { BadgeArtIcon } from '../icons/BadgeArtIcon';
+import { BadgeMedallion } from '../components/BadgeMedallion';
 import { colors, spacing, textStyles, motion, radii } from '../theme/tokens';
 
 function BadgeGalleryScreenInner() {
@@ -50,14 +49,7 @@ function BadgeGalleryScreenInner() {
           { borderColor: `${item.color}55`, backgroundColor: `${item.color}12` },
         ]}
       >
-        <View
-          style={[
-            styles.badgeIcon,
-            { backgroundColor: `${item.color}20`, borderColor: `${item.color}66` },
-          ]}
-        >
-          <BadgeArtIcon icon={item.icon} tier={item.tier} size={44} color={item.color} />
-        </View>
+        <BadgeMedallion icon={item.icon} tier={item.tier} color={item.color} size={84} />
         <Text style={styles.badgeName} numberOfLines={2}>
           {item.name}
         </Text>
@@ -81,22 +73,7 @@ function BadgeGalleryScreenInner() {
     <MotionInView key={item.badge.id} dense delay={Math.min(index, 8) * 40}>
       <View style={styles.progressCard}>
         <View style={styles.progressHeader}>
-          <View
-            style={[
-              styles.progressBadgeIcon,
-              {
-                backgroundColor: `${item.badge.color}18`,
-                borderColor: `${item.badge.color}44`,
-              },
-            ]}
-          >
-            <BadgeArtIcon
-              icon={item.badge.icon}
-              tier={item.badge.tier}
-              size={30}
-              color={item.badge.color}
-            />
-          </View>
+          <BadgeMedallion icon={item.badge.icon} tier={item.badge.tier} color={item.badge.color} size={52} />
           <View style={styles.progressText}>
             <Text style={styles.progressTitle}>{item.badge.name}</Text>
             <Text style={styles.progressDescription} numberOfLines={2}>
@@ -129,18 +106,7 @@ function BadgeGalleryScreenInner() {
   }) => (
     <MotionInView key={item.id} dense delay={Math.min(index, 8) * 40}>
       <View style={[styles.badgeCard, styles.badgeCardLocked]}>
-        <View style={[styles.badgeIcon, styles.badgeIconLocked]}>
-          <BadgeArtIcon
-            icon={item.icon}
-            tier={item.tier}
-            size={42}
-            color={colors.textMuted}
-            muted
-          />
-          <View style={styles.lockPip}>
-            <AppUiIcon name="lock-closed-outline" size={10} color={colors.background} />
-          </View>
-        </View>
+        <BadgeMedallion icon={item.icon} tier={item.tier} color={colors.textMuted} size={76} locked />
         <Text style={[styles.badgeName, styles.badgeNameLocked]} numberOfLines={2}>
           {item.name}
         </Text>

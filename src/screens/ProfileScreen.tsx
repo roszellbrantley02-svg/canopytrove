@@ -25,7 +25,7 @@ import { useStorefrontProfileController } from '../context/StorefrontController'
 import { useOwnerPortalAccessState } from '../hooks/useOwnerPortalAccessState';
 import { MusicToggleRow } from '../music/MusicToggleRow';
 import { AppUiIcon } from '../icons/AppUiIcon';
-import { BadgeArtIcon } from '../icons/BadgeArtIcon';
+import { BadgeMedallion } from '../components/BadgeMedallion';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { colors, radii, motion, spacing, textStyles } from '../theme/tokens';
 import { getSafePublicDisplayName } from '../utils/publicIdentity';
@@ -883,18 +883,13 @@ export function BadgeShowcase({
         <View style={internalStyles.badgeGrid}>
           {visiblePreviews.map((item, idx) => (
             <View key={item.badge.id ?? idx} style={internalStyles.badgeItem}>
-              <View style={internalStyles.badgePreviewPlaceholder}>
-                <BadgeArtIcon
-                  icon={item.badge?.icon}
-                  tier={item.badge?.tier}
-                  size={42}
-                  color={colors.textMuted}
-                  muted
-                />
-                <View style={internalStyles.badgeLockPip}>
-                  <AppUiIcon name="lock-closed-outline" size={11} color={colors.background} />
-                </View>
-              </View>
+              <BadgeMedallion
+                icon={item.badge?.icon}
+                tier={item.badge?.tier}
+                color={item.badge?.color}
+                size={72}
+                locked
+              />
               <Text
                 style={internalStyles.badgePreviewLabel}
                 numberOfLines={2}
@@ -921,14 +916,12 @@ export function BadgeShowcase({
     <View style={internalStyles.badgeGrid}>
       {badges.map((badge, idx) => (
         <View key={idx} style={internalStyles.badgeItem}>
-          <View style={internalStyles.badgePlaceholder}>
-            <BadgeArtIcon
-              icon={badge?.icon}
-              tier={badge?.tier}
-              size={44}
-              color={badge?.color ?? colors.goldSoft}
-            />
-          </View>
+          <BadgeMedallion
+            icon={badge?.icon}
+            tier={badge?.tier}
+            color={badge?.color ?? colors.goldSoft}
+            size={72}
+          />
           <Text style={internalStyles.badgeItemLabel} numberOfLines={2} maxFontSizeMultiplier={1}>
             {badge?.name ?? 'Badge'}
           </Text>

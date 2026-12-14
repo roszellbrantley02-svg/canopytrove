@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from 'react-native';
-import { colors, fontFamilies, radii, spacing, textStyles, typography } from '../../theme/tokens';
+import { colors, radii, spacing, textStyles, typography } from '../../theme/tokens';
 
 export const styles = StyleSheet.create({
   heroCard: {
@@ -46,22 +46,7 @@ export const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing.lg,
   },
-  avatarWrap: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(8, 14, 19, 0.82)',
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-  },
-  avatarText: {
-    color: colors.text,
-    fontFamily: fontFamilies.display,
-    fontSize: 24,
-    lineHeight: 26,
-  },
+
   heroBody: {
     flex: 1,
     gap: spacing.md,

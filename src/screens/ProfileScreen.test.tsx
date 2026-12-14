@@ -85,6 +85,18 @@ vi.mock('../icons/BadgeArtIcon', () => ({
   BadgeArtIcon: 'BadgeArtIcon',
 }));
 
+// BadgeMedallion draws an SVG tier ring; stub react-native-svg so the Node
+// test environment never touches the native module.
+vi.mock('react-native-svg', () => ({
+  __esModule: true,
+  default: 'Svg',
+  Circle: 'Circle',
+  Defs: 'Defs',
+  Line: 'Line',
+  LinearGradient: 'LinearGradient',
+  Stop: 'Stop',
+}));
+
 vi.mock('../music/MusicToggleRow', () => ({
   MusicToggleRow: () => null,
 }));

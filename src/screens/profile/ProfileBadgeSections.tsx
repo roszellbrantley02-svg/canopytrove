@@ -1,8 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import { BadgeMedallion } from '../../components/BadgeMedallion';
 import { SectionCard } from '../../components/SectionCard';
-import type { AppUiIconName } from '../../icons/AppUiIcon';
-import { AppUiIcon } from '../../icons/AppUiIcon';
 import { CANOPYTROVE_POINTS } from '../../services/canopyTroveGamificationService';
 import { colors } from '../../theme/tokens';
 import type { GamificationBadgeDefinition } from '../../types/storefront';
@@ -92,13 +91,7 @@ export function ProfileRewardsSection({
                     { borderColor: `${badge.color}55`, backgroundColor: `${badge.color}12` },
                   ]}
                 >
-                  <View style={[styles.badgeIcon, { backgroundColor: badge.color }]}>
-                    <AppUiIcon
-                      name={badge.icon as AppUiIconName}
-                      size={24}
-                      color={colors.background}
-                    />
-                  </View>
+                  <BadgeMedallion icon={badge.icon} tier={badge.tier} color={badge.color} size={84} />
                   <Text style={styles.badgeName} numberOfLines={2}>
                     {badge.name}
                   </Text>
@@ -210,9 +203,7 @@ export function TrophyCaseSection({
                 { borderColor: `${badge.color}55`, backgroundColor: `${badge.color}12` },
               ]}
             >
-              <View style={[styles.badgeIcon, { backgroundColor: badge.color }]}>
-                <AppUiIcon name={badge.icon as AppUiIconName} size={24} color={colors.background} />
-              </View>
+              <BadgeMedallion icon={badge.icon} tier={badge.tier} color={badge.color} size={84} />
               <Text style={styles.badgeName} numberOfLines={2}>
                 {badge.name}
               </Text>
@@ -255,9 +246,7 @@ export function BadgeGallerySection({
                 { borderColor: `${badge.color}55`, backgroundColor: `${badge.color}12` },
               ]}
             >
-              <View style={[styles.badgeIcon, { backgroundColor: badge.color }]}>
-                <AppUiIcon name={badge.icon as AppUiIconName} size={24} color={colors.background} />
-              </View>
+              <BadgeMedallion icon={badge.icon} tier={badge.tier} color={badge.color} size={84} />
               <Text style={styles.badgeName} numberOfLines={2}>
                 {badge.name}
               </Text>
