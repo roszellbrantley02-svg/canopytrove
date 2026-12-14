@@ -360,7 +360,7 @@ function BrowseScreenInner() {
       resetScrollOnFocus={true}
     >
       <MotionInView delay={120}>
-        <BrowseFiltersBar
+        <BrowseFiltersBar 
           locationQuery={locationQuery}
           onLocationQueryChange={setLocationQuery}
           onApplyLocationQuery={handleApplyLocationQuery}
