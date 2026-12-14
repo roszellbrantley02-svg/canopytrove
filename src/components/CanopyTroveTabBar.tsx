@@ -188,7 +188,7 @@ function TabBarItem({
           styles.itemChrome,
           focused && styles.itemChromeFocused,
           focused && accentColor
-            ? { borderColor: `${accentColor}1A`, backgroundColor: `${accentColor}08` }
+            ? { backgroundColor: `${accentColor}12` }
             : undefined,
           {
             transform: [
@@ -221,65 +221,45 @@ function TabBarItem({
             },
           ]}
         />
+        {/* Deep Space Calm: no per-icon plate — the icon floats free inside
+            the bar pill. The active tab gets a soft green bloom (itemGlow)
+            instead of its own bordered box. */}
         <Animated.View
           style={[
-            styles.iconPlate,
-            focused && styles.iconPlateFocused,
-            focused && accentColor
-              ? { borderColor: `${accentColor}44`, ...styles.iconPlateAccent }
-              : undefined,
+            styles.iconWrapper,
             {
               transform: [
+                ...(focused && !reducedMotion
+                  ? IDLE_ANIMATIONS[iconName].type === 'float'
+                    ? [{ translateY: idleAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, -IDLE_ANIMATIONS[iconName].amplitude, 0] }) }]
+                    : []
+                  : []),
+                ...(focused && !reducedMotion
+                  ? IDLE_ANIMATIONS[iconName].type === 'wiggle'
+                    ? [{ rotate: `${idleAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [`${-IDLE_ANIMATIONS[iconName].amplitude}deg`, '0deg', `${IDLE_ANIMATIONS[iconName].amplitude}deg` ] })}` }]
+                    : []
+                  : []),
+                ...(focused && !reducedMotion
+                  ? IDLE_ANIMATIONS[iconName].type === 'pulse'
+                    ? [{ scale: idleAnim.interpolate({ inputRange: [0, 1], outputRange: [1, IDLE_ANIMATIONS[iconName].amplitude] }) }]
+                    : []
+                  : []),
                 {
                   scale: focusProgress.interpolate({
                     inputRange: [0, 1],
-                    outputRange: [1, 1.04],
+                    outputRange: [1, 1.12],
                   }),
                 },
               ],
             },
           ]}
         >
-          <Animated.View
-            style={[
-              styles.iconShadow,
-              styles.iconShadowFocused,
-              accentColor ? { backgroundColor: `${accentColor}0D` } : undefined,
-              {
-                opacity: focusProgress.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, 1],
-                }),
-              },
-            ]}
+          <AppTabIcon
+            name={iconName}
+            size={focused ? 40 : 36}
+            focused={focused}
+            accentColor={accentColor}
           />
-          <Animated.View
-            style={[
-              styles.iconWrapper,
-              focused && !reducedMotion
-                ? {
-                    transform: [
-                      ...(IDLE_ANIMATIONS[iconName].type === 'float'
-                        ? [{ translateY: idleAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, -IDLE_ANIMATIONS[iconName].amplitude, 0] }) }]
-                        : []),
-                      ...(IDLE_ANIMATIONS[iconName].type === 'wiggle'
-                        ? [{ rotate: `${idleAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [`${-IDLE_ANIMATIONS[iconName].amplitude}deg`, '0deg', `${IDLE_ANIMATIONS[iconName].amplitude}deg` ] })}` }]
-                        : []),
-                      ...(IDLE_ANIMATIONS[iconName].type === 'pulse'
-                        ? [{ scale: idleAnim.interpolate({ inputRange: [0, 1], outputRange: [1, IDLE_ANIMATIONS[iconName].amplitude] }) }]
-                        : []),
-                    ],
-                  }
-                : undefined,
-            ]}
-          >
-            <AppTabIcon
-              name={iconName}
-              size={focused ? 32 : 28}
-              focused={focused}
-              accentColor={accentColor}
-            />
-          </Animated.View>
         </Animated.View>
         <Animated.Text
           style={[
@@ -584,8 +564,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm + 2,
   },
   itemChromeFocused: {
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-    borderColor: 'rgba(143, 255, 209, 0.10)',
+    backgroundColor: 'rgba(0, 245, 140, 0.06)',
   },
   itemGlow: {
     position: 'absolute',
@@ -595,48 +574,12 @@ const styles = StyleSheet.create({
     left: 0,
   },
   itemGlowFocused: {
-    backgroundColor: 'rgba(0, 245, 140, 0.04)',
-  },
-  iconPlate: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: 'rgba(143, 255, 209, 0.10)',
-    backgroundColor: 'rgba(11, 19, 25, 0.92)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.24,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
+    backgroundColor: 'rgba(0, 245, 140, 0.07)',
   },
   iconWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  iconPlateAccent: {
-    backgroundColor: 'rgba(9, 17, 22, 1)',
-  },
-  iconPlateFocused: {
-    backgroundColor: 'rgba(9, 17, 22, 1)',
-    borderColor: 'rgba(245, 200, 106, 0.28)',
-    shadowColor: colors.primary,
-    shadowOpacity: 0.22,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
-  },
-  iconShadow: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderRadius: 15,
-    backgroundColor: 'transparent',
-  },
-  iconShadowFocused: {
-    backgroundColor: 'rgba(245, 200, 106, 0.05)',
+    paddingVertical: spacing.xs + 2,
   },
   label: {
     ...textStyles.caption,

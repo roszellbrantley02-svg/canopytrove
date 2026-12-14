@@ -7,19 +7,13 @@ type BrandMarkIconProps = {
   opacity?: number;
 };
 
-const pinFill = '#4A6741';
-const pinHighlight = '#5E866E';
-const compassFill = '#C8A66A';
+// Deep Space Calm v2 — brighter pin + dominant compass rose.
+const pinFill = '#6BAF7A';
+const pinHighlight = '#A0EEBC';
+const compassFill = '#F5DA8A';
+const jewelFill = '#FFFBF7';
 
-// The raw pin paths span y=1.5 → y=22.5 inside a 0 0 24 24 viewBox, which
-// leaves only ~1.5 units of room on every edge and lets the pin tip look
-// cramped — it used to read as "pushed down" in small round containers
-// (age gate header logo, ScreenShell brand pill, 404 screen). We wrap the
-// geometry in a group and scale it to 0.86 around the viewBox center so the
-// whole pin gets visible margin on all four sides, then nudge it up by ~0.6
-// units so the compass rose (the perceived focal point of the mark) sits
-// closer to optical center of the frame rather than trailing the tip into
-// the bottom edge.
+// Same optical-centering transform as the original mark.
 const PIN_SCALE = 0.86;
 const PIN_TRANSLATE_X = (1 - PIN_SCALE) * 12;
 const PIN_TRANSLATE_Y = (1 - PIN_SCALE) * 12 - 0.6;
@@ -36,30 +30,32 @@ export function BrandMarkIcon({ size = 24, opacity = 1 }: BrandMarkIconProps) {
       style={styles.icon}
     >
       <G transform={PIN_TRANSFORM}>
-        {/* Location pin body */}
+        {/* Pin body — vivid green */}
         <Path
           d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.25 7.5 13.5 7.5 13.5s7.5-8.25 7.5-13.5c0-4.14-3.36-7.5-7.5-7.5Z"
           fill={pinFill}
         />
-        {/* Subtle highlight on the pin */}
+        {/* Highlight half — stronger contrast */}
         <Path
           d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.25 7.5 13.5 7.5 13.5V1.5Z"
           fill={pinHighlight}
-          opacity={0.3}
+          opacity={0.32}
         />
-        {/* White inner circle */}
-        <Circle cx={12} cy={9} r={4.8} fill="#FFFFFF" />
-        {/* Gold compass rose — 4 main points */}
+        {/* White inner circle — fills most of pin */}
+        <Circle cx={12} cy={9} r={6.2} fill="#FFFFFF" />
+        {/* Compass rose — dominant, bright gold, 4 main points */}
         <Path
-          d="M12 4.8l.55 3.1h.01L15.6 9l-3.04.55v.01L12 13.2l-.56-3.64L8.4 9l3.04-.55L12 4.8Z"
+          d="M12 2.5l.95 5.1h.02L18.2 9l-5.23.95v.02L12 15.5l-.96-5.43L5.8 9l5.25-.95Z"
           fill={compassFill}
         />
         {/* Compass rose — 4 diagonal points */}
         <Path
-          d="M14.2 6.3l-.7 2.05 2.05-.7-2.05.7.7 2.05-.7-2.05-2.05.7 2.05-.7ZM9.8 6.3l.7 2.05-2.05-.7 2.05.7-.7 2.05.7-2.05 2.05.7-2.05-.7Z"
+          d="M15.8 4.9l-1.3 3.5 3.5-1.3-3.5 1.3 1.3 3.5-1.3-3.5-3.5 1.3 3.5-1.3ZM8.2 4.9l1.3 3.5-3.5-1.3 3.5 1.3-1.3 3.5 1.3-3.5 3.5 1.3-3.5-1.3Z"
           fill={compassFill}
-          opacity={0.7}
+          opacity={0.6}
         />
+        {/* Center jewel dot */}
+        <Circle cx={12} cy={9} r={1.4} fill={jewelFill} />
       </G>
     </Svg>
   );

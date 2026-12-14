@@ -11,6 +11,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import type { DimensionValue } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { brand } from '../config/brand';
@@ -21,6 +22,20 @@ import { MotionInView } from './MotionInView';
 import { buildWebBackResetState, getWebBackLabel } from './screenShellNavigation';
 import { colors, fontFamilies, motion, radii, spacing, textStyles } from '../theme/tokens';
 import { useAdaptiveMotion } from '../hooks/useAdaptiveMotion';
+
+/** Fixed star positions for the deep-space ambient layer. */
+const STARS: Array<{ top: DimensionValue; left: DimensionValue; size: number; color: string }> = [
+  { top: '6%', left: '20%', size: 1.5, color: 'rgba(255,251,247,0.45)' },
+  { top: '4%', left: '65%', size: 1.5, color: 'rgba(255,251,247,0.3)' },
+  { top: '12%', left: '82%', size: 2, color: 'rgba(143,255,209,0.45)' },
+  { top: '14%', left: '38%', size: 1.5, color: 'rgba(255,251,247,0.25)' },
+  { top: '24%', left: '6%', size: 1.5, color: 'rgba(245,200,106,0.4)' },
+  { top: '32%', left: '90%', size: 2, color: 'rgba(255,251,247,0.25)' },
+  { top: '42%', left: '28%', size: 1.5, color: 'rgba(255,251,247,0.18)' },
+  { top: '56%', left: '58%', size: 1.5, color: 'rgba(143,255,209,0.24)' },
+  { top: '68%', left: '13%', size: 1.5, color: 'rgba(255,251,247,0.16)' },
+  { top: '74%', left: '78%', size: 2, color: 'rgba(245,200,106,0.25)' },
+];
 
 type ScreenShellProps = PropsWithChildren<{
   eyebrow: string;
@@ -162,6 +177,16 @@ export function ScreenShell({
               },
         ]}
       >
+        {/* Starfield — deep space texture */}
+        {STARS.map((star, i) => (
+          <View
+            key={i}
+            style={[
+              styles.star,
+              { top: star.top, left: star.left, width: star.size, height: star.size, backgroundColor: star.color },
+            ]}
+          />
+        ))}
         {isAndroid ? <View style={[styles.ambientHalo, styles.ambientHaloPrimary]} /> : null}
         {isAndroid ? <View style={[styles.ambientHalo, styles.ambientHaloWarm]} /> : null}
         <View style={[styles.ambientOrb, styles.ambientOrbPrimary]} />
@@ -205,7 +230,8 @@ export function ScreenShell({
                 ) : null}
 
                 <View style={[styles.topBar, compactHeader && styles.topBarCompact]}>
-                  <View pointerEvents="none" style={styles.topBarTone} />
+                  {/* Top sheen hairline */}
+                  <View pointerEvents="none" style={styles.topBarSheen} />
                   <View style={[styles.brandRow, compactHeader && styles.brandRowCompact]}>
                     {onBrandIconPress ? (
                       <HapticPressable
@@ -220,11 +246,13 @@ export function ScreenShell({
                         accessibilityLabel="Canopy Trove home"
                         accessibilityHint="Returns to the home screen."
                       >
-                        <BrandMarkIcon size={compactHeader ? 22 : 26} />
+                        <View pointerEvents="none" style={styles.brandHalo} />
+                        <BrandMarkIcon size={compactHeader ? 40 : 52} />
                       </HapticPressable>
                     ) : (
                       <View style={[styles.brandIcon, compactHeader && styles.brandIconCompact]}>
-                        <BrandMarkIcon size={compactHeader ? 22 : 26} />
+                        <View pointerEvents="none" style={styles.brandHalo} />
+                        <BrandMarkIcon size={compactHeader ? 40 : 52} />
                       </View>
                     )}
                     <View style={styles.brandTextWrap}>
@@ -272,12 +300,16 @@ export function ScreenShell({
               duration={motion.standard}
             >
               <LinearGradient
-                colors={['rgba(18, 31, 39, 0.96)', 'rgba(10, 18, 24, 0.84)']}
+                colors={['rgba(19, 34, 27, 0.85)', 'rgba(12, 20, 16, 0.65)']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={[styles.hero, compactHero && styles.heroCompact]}
               >
                 <View pointerEvents="none" style={styles.heroTone} />
+                {/* Green bloom inside hero */}
+                <View pointerEvents="none" style={styles.heroBloom} />
+                {/* Top sheen hairline */}
+                <View pointerEvents="none" style={styles.heroSheen} />
                 <View style={styles.heroAccentRow}>
                   <Text style={styles.eyebrow}>{eyebrow}</Text>
                   <View style={styles.heroAccentLine} />
@@ -388,24 +420,29 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     paddingBottom: 128,
   },
+  /* Starfield dots */
+  star: {
+    position: 'absolute',
+    borderRadius: 999,
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     position: 'relative',
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.xs + 4,
     paddingVertical: spacing.md,
     borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    backgroundColor: 'rgba(9, 15, 20, 0.68)',
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.16,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 7,
     overflow: 'hidden',
+  },
+  topBarSheen: {
+    position: 'absolute',
+    top: 0,
+    left: '8%',
+    right: '8%',
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
   },
   backButton: {
     alignSelf: 'flex-start',
@@ -447,124 +484,128 @@ const styles = StyleSheet.create({
     letterSpacing: 0.15,
   },
   topBarCompact: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.sm + 4,
   },
-  topBarTone: {
-    position: 'absolute',
-    top: -54,
-    right: -12,
-    width: 150,
-    height: 150,
-    borderRadius: 75,
-    backgroundColor: 'rgba(245, 200, 106, 0.08)',
-  },
+
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.lg,
     flex: 1,
     minWidth: 0,
   },
   brandRowCompact: {
-    marginBottom: spacing.sm,
+    marginBottom: spacing.sm + 2,
   },
   brandIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 17,
-    backgroundColor: 'rgba(10, 18, 24, 0.94)',
-    borderWidth: 1.25,
-    borderColor: 'rgba(0, 245, 140, 0.18)',
+    width: 72,
+    height: 72,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.primary,
-    shadowOpacity: 0.14,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
   },
   brandIconCompact: {
-    width: 44,
-    height: 44,
-    borderRadius: 15,
+    width: 60,
+    height: 60,
+    borderRadius: 20,
+  },
+  /* Glowing halo ring around the brand mark */
+  brandHalo: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 245, 140, 0.45)',
+    backgroundColor: 'rgba(0, 245, 140, 0.06)',
+    shadowColor: colors.primary,
+    shadowOpacity: 0.35,
+    shadowRadius: 26,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 12,
   },
   brandTextWrap: {
-    gap: 4,
+    gap: 5,
     flex: 1,
     minWidth: 0,
   },
   brandIconPressed: {
-    opacity: 0.8,
+    opacity: 0.85,
     transform: [{ scale: 0.97 }],
   },
   brandTitle: {
     ...textStyles.section,
     color: colors.text,
     fontFamily: fontFamilies.displayMedium,
+    fontSize: 20,
+    lineHeight: 26,
+    letterSpacing: -0.2,
+    textShadowColor: 'rgba(255, 251, 247, 0.18)',
+    textShadowRadius: 24,
+    textShadowOffset: { width: 0, height: 0 },
   },
   brandTitleCompact: {
-    fontSize: 17,
-    lineHeight: 21,
+    fontSize: 18,
+    lineHeight: 23,
   },
   brandSubtitle: {
     ...textStyles.caption,
     color: colors.textSoft,
-    fontSize: 12,
+    fontSize: 10.5,
+    letterSpacing: 2.2,
+    textTransform: 'uppercase',
     flexShrink: 1,
   },
   headerPill: {
-    minHeight: 48,
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs,
-    backgroundColor: 'rgba(14, 23, 30, 0.82)',
-    borderWidth: 1,
-    borderColor: 'rgba(245, 200, 106, 0.14)',
-    borderRadius: radii.md,
+    gap: spacing.xs + 2,
     paddingHorizontal: spacing.md,
     paddingVertical: 7,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 5,
+    borderRadius: radii.pill,
   },
   headerPillCompact: {
     alignSelf: 'flex-start',
-    paddingVertical: 6,
+    paddingVertical: 5,
+    paddingHorizontal: spacing.sm + 4,
   },
   headerPillText: {
     ...textStyles.caption,
     color: colors.goldSoft,
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: 0.5,
   },
   headerPillPressed: {
     opacity: 0.86,
-    transform: [{ scale: 0.98 }],
+    transform: [{ scale: 0.97 }],
   },
   hero: {
     gap: spacing.sm,
     position: 'relative',
-    minHeight: 120,
-    paddingTop: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xl,
-    borderRadius: radii.xl,
+    minHeight: 130,
+    paddingTop: spacing.xl,
+    paddingHorizontal: spacing.lg + 4,
+    paddingVertical: spacing.xl + 2,
+    borderRadius: radii.xl - 6,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.07)',
+    borderColor: 'rgba(143, 255, 209, 0.13)',
     shadowColor: colors.shadow,
-    shadowOpacity: 0.28,
-    shadowRadius: 22,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 10,
+    shadowOpacity: 0.38,
+    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 16 },
+    elevation: 12,
     overflow: 'hidden',
   },
   heroCompact: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.lg,
+    paddingHorizontal: spacing.lg + 2,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
   },
   heroAccentRow: {
     flexDirection: 'row',
@@ -573,40 +614,64 @@ const styles = StyleSheet.create({
   },
   heroTone: {
     position: 'absolute',
-    top: -56,
-    right: -26,
-    width: 184,
-    height: 184,
-    borderRadius: 92,
-    backgroundColor: 'rgba(245, 200, 106, 0.10)',
+    top: -70,
+    right: -50,
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    backgroundColor: 'rgba(0, 245, 140, 0.10)',
+  },
+  /* Green radial bloom inside hero */
+  heroBloom: {
+    position: 'absolute',
+    top: -40,
+    right: -30,
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: 'rgba(232, 160, 0, 0.06)',
+  },
+  /* Top sheen hairline on hero */
+  heroSheen: {
+    position: 'absolute',
+    top: 0,
+    left: '8%',
+    right: '8%',
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
   },
   heroAccentLine: {
     flex: 1,
     height: 1,
-    backgroundColor: 'rgba(245, 200, 106, 0.22)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
   },
   eyebrow: {
     ...textStyles.labelCaps,
-    color: colors.gold,
-    letterSpacing: 0.95,
+    color: colors.textSoft,
+    letterSpacing: 2.5,
+    fontSize: 10.5,
   },
   title: {
     ...textStyles.display,
     color: colors.text,
     fontSize: 30,
     lineHeight: 36,
+    textShadowColor: 'rgba(0, 0, 0, 0.4)',
+    textShadowRadius: 30,
+    textShadowOffset: { width: 0, height: 2 },
   },
   titleCompact: {
-    fontSize: 25,
-    lineHeight: 30,
+    fontSize: 26,
+    lineHeight: 32,
   },
   subtitle: {
     ...textStyles.body,
-    color: colors.textMuted,
+    color: '#A8B5AC',
     lineHeight: 23,
     maxWidth: 560,
   },
   subtitleCompact: {
     lineHeight: 22,
+    fontSize: 14.5,
   },
 });
