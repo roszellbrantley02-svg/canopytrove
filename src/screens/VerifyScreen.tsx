@@ -21,6 +21,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
 import { AppUiIcon, type AppUiIconName } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
@@ -75,6 +76,8 @@ const TONE_STYLES: Record<
     iconBackground: string;
     iconBorder: string;
     accent: string;
+    /** Hex token for IconPuck gradient tint. */
+    puckTone: string | undefined;
   }
 > = {
   primary: {
@@ -82,24 +85,28 @@ const TONE_STYLES: Record<
     iconBackground: 'rgba(0, 245, 140, 0.12)',
     iconBorder: 'rgba(0, 245, 140, 0.22)',
     accent: colors.primary,
+    puckTone: colors.primary,
   },
   cyan: {
     iconColor: '#B8F6FF',
     iconBackground: 'rgba(0, 215, 255, 0.12)',
     iconBorder: 'rgba(0, 215, 255, 0.22)',
     accent: '#B8F6FF',
+    puckTone: colors.cyan,
   },
   gold: {
     iconColor: colors.goldSoft,
     iconBackground: 'rgba(245, 200, 106, 0.12)',
     iconBorder: 'rgba(245, 200, 106, 0.22)',
     accent: colors.goldSoft,
+    puckTone: colors.gold,
   },
   neutral: {
     iconColor: colors.text,
     iconBackground: 'rgba(196, 184, 176, 0.10)',
     iconBorder: colors.borderSoft,
     accent: colors.text,
+    puckTone: undefined as string | undefined,
   },
 };
 
@@ -200,14 +207,13 @@ function MenuCard({
         pressed && styles.cardPressed,
       ]}
     >
-      <View
-        style={[
-          styles.iconWrap,
-          { backgroundColor: tone.iconBackground, borderColor: tone.iconBorder },
-        ]}
-      >
-        <AppUiIcon name={item.iconName} size={22} color={tone.iconColor} />
-      </View>
+      <IconPuck
+        iconName={item.iconName}
+        tone={tone.puckTone}
+        size={44}
+        iconSize={22}
+        iconColor={tone.iconColor}
+      />
       <View style={styles.cardBody}>
         <View style={styles.cardTitleRow}>
           <Text style={[styles.cardTitle, { color: tone.accent }]}>{item.title}</Text>
