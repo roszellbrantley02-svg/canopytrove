@@ -1,10 +1,13 @@
 import React from 'react';
-import { Alert, Linking, Platform, Pressable, StyleSheet, Text, View, Switch } from 'react-native';
+import { Alert, Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AppUiIcon } from '../icons/AppUiIcon';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
+import { IconPuck } from '../components/IconPuck';
+import { HapticPressable, triggerHapticFeedback } from '../components/HapticPressable';
 import { colors, radii, spacing, textStyles, motion } from '../theme/tokens';
 import { useStorefrontProfileController } from '../context/StorefrontController';
 import { useMemberEmailSubscription } from '../hooks/useMemberEmailSubscription';
@@ -31,6 +34,37 @@ type SettingsRowProps = {
   tone?: string;
 };
 
+/** Premium iOS-style toggle used by every settings switch. */
+function PremiumSwitch({
+  value,
+  disabled,
+  onValueChange,
+  label,
+}: {
+  value: boolean;
+  disabled?: boolean;
+  onValueChange: (value: boolean) => void;
+  label: string;
+}) {
+  return (
+    <HapticPressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value, disabled }}
+      onPress={() => {
+        if (disabled) return;
+        triggerHapticFeedback('selection');
+        onValueChange(!value);
+      }}
+      enableScale={false}
+      hitSlop={12}
+      style={[styles.switchTrack, value && styles.switchTrackOn]}
+    >
+      <View style={[styles.switchThumb, value && styles.switchThumbOn]} />
+    </HapticPressable>
+  );
+}
+
 function SettingsRow({
   icon,
   title,
@@ -46,66 +80,69 @@ function SettingsRow({
   const isToggle = typeof value === 'boolean';
   const rowStyle = [styles.row, isLast && styles.rowLast];
   const effectiveTone = isDanger ? colors.danger : (tone ?? colors.accent);
-  const iconTint = `${effectiveTone}1F`;
-  const iconBorder = `${effectiveTone}40`;
+
+  const accessory = isToggle ? (
+    <PremiumSwitch
+      value={value as boolean}
+      disabled={isLoading}
+      onValueChange={(next) => onToggle?.(next)}
+      label={title}
+    />
+  ) : value ? (
+    <View style={styles.rowAccessory}>
+      <Text
+        style={[styles.rowValue, isDanger && styles.rowValueDanger]}
+        numberOfLines={1}
+        ellipsizeMode="middle"
+      >
+        {String(value)}
+      </Text>
+      {onPress ? (
+        <View style={styles.chevronPuck}>
+          <RowChevron />
+        </View>
+      ) : null}
+    </View>
+  ) : onPress ? (
+    <View style={styles.chevronPuck}>
+      <RowChevron />
+    </View>
+  ) : null;
 
   const content = (
     <>
-      <View
-        style={[
-          styles.rowIconWrap,
-          { backgroundColor: iconTint, borderColor: iconBorder },
-          isDanger && styles.rowIconWrapDanger,
-        ]}
-      >
-        <AppUiIcon name={icon} size={22} color={effectiveTone} />
-      </View>
+      <IconPuck
+        iconName={icon}
+        tone={effectiveTone}
+        iconColor={isDanger ? colors.danger : effectiveTone}
+        size={42}
+        iconSize={20}
+        glow={!isDanger && !isToggle}
+      />
 
       <View style={styles.rowContent}>
         <Text style={[styles.rowTitle, isDanger && styles.rowTitleDanger]}>{title}</Text>
         {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
       </View>
 
-      {isToggle ? (
-        <Switch
-          value={value as boolean}
-          onValueChange={onToggle}
-          disabled={isLoading}
-          trackColor={{ false: colors.borderSoft, true: colors.primary }}
-          thumbColor={value ? colors.accent : colors.textSoft}
-          accessibilityRole="switch"
-          accessibilityLabel={title}
-          accessibilityState={{ checked: value }}
-        />
-      ) : value ? (
-        <View style={styles.rowAccessory}>
-          <Text
-            style={[styles.rowValue, isDanger && styles.rowValueDanger]}
-            numberOfLines={1}
-            ellipsizeMode="middle"
-          >
-            {String(value)}
-          </Text>
-          {onPress ? <AppUiIcon name="chevron-forward" size={16} color={colors.textSoft} /> : null}
-        </View>
-      ) : onPress ? (
-        <AppUiIcon name="chevron-forward" size={16} color={colors.textSoft} />
-      ) : null}
+      {accessory}
     </>
   );
 
   if (onPress) {
     return (
-      <Pressable
+      <HapticPressable
         onPress={onPress}
         disabled={isLoading}
+        hapticType="selection"
+        enableScale={false}
         style={({ pressed }) => [rowStyle, pressed && styles.rowPressed]}
         accessibilityRole="button"
         accessibilityLabel={title}
         accessibilityHint={subtitle}
       >
         {content}
-      </Pressable>
+      </HapticPressable>
     );
   }
 
@@ -116,28 +153,44 @@ function SettingsRow({
   );
 }
 
+/** Small chevron glyph in a glass puck — the row's "tap me" affordance. */
+function RowChevron() {
+  return (
+    <AppUiIcon name="chevron-forward" size={14} color={colors.textSoft} />
+  );
+}
+
 type SectionGroupProps = {
   title: string;
   tone: string;
-  emoji: string;
+  icon: AppUiIconName;
   children: React.ReactNode;
 };
 
-function SectionGroup({ title, tone, emoji, children }: SectionGroupProps) {
+/**
+ * Grouped settings block: a glass container with a tone-washed header strip,
+ * a gradient IconPuck for the group, and hairline-divided rows inside.
+ */
+function SectionGroup({ title, tone, icon, children }: SectionGroupProps) {
   return (
     <View style={styles.sectionGroup}>
       <View style={styles.sectionHeaderRow}>
-        <View
-          style={[
-            styles.sectionEmojiPuck,
-            { backgroundColor: `${tone}1F`, borderColor: `${tone}40` },
-          ]}
-        >
-          <Text style={styles.sectionEmoji}>{emoji}</Text>
-        </View>
+        <IconPuck iconName={icon} tone={tone} size={30} iconSize={15} />
         <Text style={[styles.sectionHeader, { color: tone }]}>{title}</Text>
+        <View style={[styles.sectionRule, { backgroundColor: `${tone}2E` }]} />
       </View>
-      <View style={[styles.rowsContainer, { borderColor: `${tone}2A` }]}>{children}</View>
+      <LinearGradient
+        colors={['rgba(23, 31, 38, 0.92)', 'rgba(13, 19, 25, 0.96)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.rowsContainer, { borderColor: `${tone}24` }]}
+      >
+        <View
+          pointerEvents="none"
+          style={[styles.containerGlow, { backgroundColor: `${tone}14` }]}
+        />
+        {children}
+      </LinearGradient>
     </View>
   );
 }
@@ -254,12 +307,12 @@ function SettingsScreenInner() {
         distance={motion.revealDistance}
         duration={motion.standard}
       >
-        <SectionGroup title="Account" tone={colors.accent} emoji="👋">
+        <SectionGroup title="Account" tone={colors.primary} icon="person-circle-outline">
           <SettingsRow
             icon="mail-open-outline"
             title="Email"
             value={memberEmail || 'Not signed in'}
-            tone={colors.accent}
+            tone={colors.cyan}
           />
 
           <SettingsRow
@@ -269,13 +322,13 @@ function SettingsScreenInner() {
               isAuthenticated ? handleSignOut : () => navigation.navigate('CanopyTroveSignIn')
             }
             isDanger={isAuthenticated}
-            tone={colors.accent}
+            tone={colors.primary}
             isLast={!isAuthenticated}
           />
 
           {isAuthenticated ? (
             <SettingsRow
-              icon="close-circle-outline"
+              icon="trash-outline"
               title="Delete account"
               subtitle="Start permanent account deletion"
               onPress={() => navigation.navigate('DeleteAccount')}
@@ -292,9 +345,9 @@ function SettingsScreenInner() {
           distance={motion.revealDistance}
           duration={motion.standard}
         >
-          <SectionGroup title="Notifications" tone={colors.gold} emoji="🔔">
+          <SectionGroup title="Notifications" tone={colors.gold} icon="notifications-outline">
             <SettingsRow
-              icon="notifications-outline"
+              icon="mail-open-outline"
               title="Email updates"
               subtitle="Welcome notes and product news"
               value={emailSubscribed}
@@ -312,27 +365,33 @@ function SettingsScreenInner() {
         distance={motion.revealDistance}
         duration={motion.standard}
       >
-        <SectionGroup title="Safety & Privacy" tone="#4D9CFF" emoji="🛡️">
+        <SectionGroup title="Safety & Privacy" tone={colors.blue} icon="shield-checkmark-outline">
           <SettingsRow
-            icon="shield-checkmark-outline"
+            icon="document-text-outline"
             title="Community guidelines"
+            subtitle={hasAcceptedGuidelines ? 'You have accepted the latest version' : undefined}
             value={hasAcceptedGuidelines ? 'Accepted' : 'Review required'}
-            tone="#4D9CFF"
+            tone={colors.blue}
           />
 
           <SettingsRow
-            icon="close-circle-outline"
+            icon="eye-off-outline"
             title="Blocked authors"
+            subtitle={
+              blockedAuthorCount > 0
+                ? `${blockedAuthorCount} ${blockedAuthorCount === 1 ? 'author' : 'authors'} hidden from your reviews`
+                : undefined
+            }
             value={String(blockedAuthorCount)}
-            tone="#4D9CFF"
+            tone={colors.purple}
           />
 
           <SettingsRow
-            icon="flag-outline"
+            icon="bug-outline"
             title="Report a bug"
             subtitle="Describe what went wrong and we'll look into it"
             onPress={handleReportBug}
-            tone="#4D9CFF"
+            tone={colors.gold}
           />
 
           <SettingsRow
@@ -340,7 +399,7 @@ function SettingsScreenInner() {
             title="Contact support"
             value={supportEmail}
             onPress={handleContactSupport}
-            tone="#4D9CFF"
+            tone={colors.cyan}
             isLast
           />
         </SectionGroup>
@@ -351,7 +410,7 @@ function SettingsScreenInner() {
         distance={motion.revealDistance}
         duration={motion.standard}
       >
-        <SectionGroup title="About" tone={colors.goldSoft} emoji="📖">
+        <SectionGroup title="About" tone={colors.accent} icon="information-circle-outline">
           <SettingsRow
             icon="document-text-outline"
             title="Legal Center"
@@ -360,7 +419,7 @@ function SettingsScreenInner() {
           />
 
           <SettingsRow
-            icon="close-circle-outline"
+            icon="trash-outline"
             title="Delete account"
             subtitle="Start permanent account deletion"
             onPress={() => navigation.navigate('DeleteAccount')}
@@ -371,7 +430,7 @@ function SettingsScreenInner() {
             icon="information-circle-outline"
             title="App version"
             value={appVersion}
-            tone={colors.goldSoft}
+            tone={colors.textSoft}
             isLast
           />
         </SectionGroup>
@@ -384,52 +443,54 @@ export const SettingsScreen = withScreenErrorBoundary(SettingsScreenInner, 'sett
 
 const styles = StyleSheet.create({
   sectionGroup: {
-    gap: spacing.sm,
+    gap: spacing.sm + 2,
     marginBottom: spacing.lg,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
     paddingHorizontal: spacing.xs,
     marginBottom: spacing.xs,
   },
-  sectionEmojiPuck: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  sectionEmoji: {
-    fontSize: 14,
-  },
   sectionHeader: {
     ...textStyles.labelCaps,
-    letterSpacing: 1.2,
+    letterSpacing: 1.4,
     fontWeight: '800',
+    fontSize: 12,
+  },
+  sectionRule: {
+    flex: 1,
+    height: 1,
+    borderRadius: radii.pill,
   },
   rowsContainer: {
-    backgroundColor: colors.surfaceElevated,
     borderRadius: radii.xl,
     borderWidth: 1,
     overflow: 'hidden',
     shadowColor: colors.shadow,
-    shadowOpacity: 0.22,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 5,
+    shadowOpacity: 0.28,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 6,
+  },
+  containerGlow: {
+    position: 'absolute',
+    top: -64,
+    right: -32,
+    width: 160,
+    height: 160,
+    borderRadius: 80,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 68,
+    minHeight: 72,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderSoft,
-    gap: spacing.md,
+    gap: spacing.md + 2,
   },
   rowLast: {
     borderBottomWidth: 0,
@@ -437,30 +498,14 @@ const styles = StyleSheet.create({
   rowPressed: {
     backgroundColor: 'rgba(255, 251, 247, 0.04)',
   },
-  rowIconWrap: {
-    width: 46,
-    height: 46,
-    borderRadius: radii.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.16,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-  },
-  rowIconWrapDanger: {
-    backgroundColor: 'rgba(231, 76, 60, 0.12)',
-    borderColor: 'rgba(231, 76, 60, 0.30)',
-  },
   rowContent: {
     flex: 1,
-    gap: 2,
+    gap: 3,
   },
   rowTitle: {
     ...textStyles.bodyStrong,
     color: colors.text,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
   },
   rowTitleDanger: {
@@ -469,22 +514,62 @@ const styles = StyleSheet.create({
   rowSubtitle: {
     ...textStyles.caption,
     color: colors.textMuted,
-    fontSize: 13,
+    fontSize: 12.5,
     lineHeight: 18,
   },
   rowAccessory: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.sm + 2,
   },
   rowValue: {
     ...textStyles.caption,
     color: colors.textSoft,
-    fontSize: 14,
+    fontSize: 13.5,
     textAlign: 'right',
-    maxWidth: 180,
+    maxWidth: 170,
   },
   rowValueDanger: {
     color: colors.danger,
+  },
+  chevronPuck: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+  },
+  switchTrack: {
+    width: 52,
+    height: 31,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  switchTrackOn: {
+    backgroundColor: 'rgba(0, 245, 140, 0.28)',
+    borderColor: 'rgba(0, 245, 140, 0.55)',
+  },
+  switchThumb: {
+    width: 25,
+    height: 25,
+    borderRadius: 13,
+    backgroundColor: colors.textSoft,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.4,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  switchThumbOn: {
+    backgroundColor: colors.accent,
+    transform: [{ translateX: 21 }],
+    shadowColor: colors.primary,
+    shadowOpacity: 0.55,
   },
 });

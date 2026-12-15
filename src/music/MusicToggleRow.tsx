@@ -1,10 +1,39 @@
 import React from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { HapticPressable, triggerHapticFeedback } from '../components/HapticPressable';
+import { IconPuck } from '../components/IconPuck';
 import { SectionCard } from '../components/SectionCard';
-import { AppUiIcon } from '../icons/AppUiIcon';
 import { colors, radii, spacing, textStyles } from '../theme/tokens';
 import { useMusicPlayer } from './MusicPlayerContext';
+
+/** Premium iOS-style toggle — matches the Settings screen's switch. */
+function MusicSwitch({
+  value,
+  disabled,
+  onValueChange,
+}: {
+  value: boolean;
+  disabled?: boolean;
+  onValueChange: (value: boolean) => void;
+}) {
+  return (
+    <HapticPressable
+      accessibilityRole="switch"
+      accessibilityLabel="Background music"
+      accessibilityState={{ checked: value, disabled }}
+      onPress={() => {
+        if (disabled) return;
+        triggerHapticFeedback('selection');
+        onValueChange(!value);
+      }}
+      enableScale={false}
+      hitSlop={12}
+      style={[styles.switchTrack, value && styles.switchTrackOn]}
+    >
+      <View style={[styles.switchThumb, value && styles.switchThumbOn]} />
+    </HapticPressable>
+  );
+}
 
 /**
  * Profile-screen row that lets any visitor (guest, member, or owner) turn
@@ -27,7 +56,7 @@ export function MusicToggleRow() {
     return 'Background music is off. Turn it on to hear soft tracks while you browse.';
   })();
 
-  const switchValue = isSuppressed ? false : isMusicEnabled;
+  const isActive = isMusicEnabled && !isSuppressed;
 
   const handleToggle = React.useCallback(() => {
     if (isSuppressed) {
@@ -35,17 +64,6 @@ export function MusicToggleRow() {
     }
     setMusicEnabled(!isMusicEnabled);
   }, [isSuppressed, isMusicEnabled, setMusicEnabled]);
-
-  const handleSwitchToggle = React.useCallback(
-    (enabled: boolean) => {
-      if (isSuppressed) {
-        return;
-      }
-      triggerHapticFeedback('selection');
-      setMusicEnabled(enabled);
-    },
-    [isSuppressed, setMusicEnabled],
-  );
 
   return (
     <SectionCard
@@ -55,12 +73,7 @@ export function MusicToggleRow() {
       badgeLabel="Ambient"
       tone="primary"
     >
-      <View
-        style={styles.row}
-        accessibilityRole="switch"
-        accessibilityLabel="Background music"
-        accessibilityState={{ checked: switchValue, disabled: isSuppressed }}
-      >
+      <View style={styles.row}>
         <HapticPressable
           hapticType="selection"
           onPress={handleToggle}
@@ -68,28 +81,25 @@ export function MusicToggleRow() {
           enableScale={false}
           style={({ pressed }) => [styles.copyPress, pressed && !isSuppressed && styles.pressed]}
         >
-          <View style={styles.iconChip}>
-            <AppUiIcon
-              name={isMusicEnabled && !isSuppressed ? 'sparkles' : 'sparkles-outline'}
-              size={20}
-              color={isMusicEnabled && !isSuppressed ? colors.accent : colors.textMuted}
-            />
-          </View>
+          <IconPuck
+            iconName={isActive ? 'sparkles' : 'sparkles-outline'}
+            tone={isActive ? colors.primary : undefined}
+            iconColor={isActive ? colors.accent : colors.textMuted}
+            size={42}
+            iconSize={20}
+            glow={isActive}
+          />
           <View style={styles.copy}>
-            <Text style={styles.title}>
+            <Text style={[styles.title, isActive && styles.titleActive]}>
               {isSuppressed ? 'Music paused' : isMusicEnabled ? 'Music on' : 'Music off'}
             </Text>
             <Text style={styles.body}>{description}</Text>
           </View>
         </HapticPressable>
-        <Switch
-          style={styles.switchControl}
-          value={switchValue}
+        <MusicSwitch
+          value={!isSuppressed && isMusicEnabled}
           disabled={isSuppressed}
-          onValueChange={handleSwitchToggle}
-          trackColor={{ false: colors.surfaceElevated, true: colors.primaryDeep }}
-          thumbColor={switchValue ? colors.accent : colors.textSoft}
-          ios_backgroundColor={colors.surfaceElevated}
+          onValueChange={(next) => setMusicEnabled(next)}
         />
       </View>
     </SectionCard>
@@ -100,7 +110,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.md + 2,
     paddingVertical: spacing.sm,
     width: '100%',
   },
@@ -110,19 +120,10 @@ const styles = StyleSheet.create({
     minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.md + 2,
   },
   pressed: {
     opacity: 0.8,
-  },
-  iconChip: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    backgroundColor: 'rgba(46, 204, 113, 0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
   },
   copy: {
     flex: 1,
@@ -134,12 +135,43 @@ const styles = StyleSheet.create({
     ...textStyles.bodyStrong,
     color: colors.text,
   },
+  titleActive: {
+    color: colors.accent,
+  },
   body: {
     ...textStyles.caption,
     color: colors.textMuted,
     lineHeight: 18,
   },
-  switchControl: {
+  switchTrack: {
+    width: 52,
+    height: 31,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.borderSoft,
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
     flexShrink: 0,
+  },
+  switchTrackOn: {
+    backgroundColor: 'rgba(0, 245, 140, 0.28)',
+    borderColor: 'rgba(0, 245, 140, 0.55)',
+  },
+  switchThumb: {
+    width: 25,
+    height: 25,
+    borderRadius: 13,
+    backgroundColor: colors.textSoft,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.4,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  switchThumbOn: {
+    backgroundColor: colors.accent,
+    transform: [{ translateX: 21 }],
+    shadowColor: colors.primary,
+    shadowOpacity: 0.55,
   },
 });
