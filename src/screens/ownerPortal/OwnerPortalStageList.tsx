@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { AppUiIcon } from '../../icons/AppUiIcon';
+import { colors } from '../../theme/tokens';
 import { ownerPortalStyles as styles } from './ownerPortalStyles';
 
 export type OwnerPortalStageTone = 'complete' | 'current' | 'pending' | 'attention';
@@ -14,14 +15,14 @@ export type OwnerPortalStageItem = {
 function getToneIcon(tone: OwnerPortalStageTone) {
   switch (tone) {
     case 'complete':
-      return { name: 'checkmark-circle' as const, color: '#00F58C', label: 'Complete' };
+      return { name: 'checkmark-circle' as const, color: colors.primary, label: 'Complete' };
     case 'current':
-      return { name: 'radio-button-on' as const, color: '#F5C86A', label: 'Current' };
+      return { name: 'radio-button-on' as const, color: colors.gold, label: 'Current' };
     case 'attention':
-      return { name: 'alert-circle-outline' as const, color: '#FF9F92', label: 'Attention' };
+      return { name: 'alert-circle-outline' as const, color: colors.rose, label: 'Attention' };
     case 'pending':
     default:
-      return { name: 'radio-button-off-outline' as const, color: '#9CC5B4', label: 'Pending' };
+      return { name: 'radio-button-off-outline' as const, color: colors.textSoft, label: 'Pending' };
   }
 }
 

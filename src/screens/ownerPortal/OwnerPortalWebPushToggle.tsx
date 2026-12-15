@@ -1,5 +1,6 @@
 import React from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
+import { HapticPressable } from '../../components/HapticPressable';
 import {
   checkWebPushAvailability,
   disableOwnerPortalWebPush,
@@ -150,17 +151,18 @@ function OwnerPortalWebPushToggleWeb({ preview }: { preview: boolean }) {
   return (
     <View style={[styles.ctaPanel, active ? styles.statusPanelSuccess : styles.statusPanelWarm]}>
       <Text style={styles.helperText}>{helperLine}</Text>
-      <Pressable
+      <HapticPressable
         accessibilityRole="button"
         accessibilityState={{ disabled: isDisabled }}
         disabled={isDisabled}
         onPress={() => {
           void handlePress();
         }}
+        hapticType="selection"
         style={[styles.primaryButton, isDisabled && styles.buttonDisabled]}
       >
         <Text style={styles.primaryButtonText}>{preview ? 'Preview Only' : buttonLabel}</Text>
-      </Pressable>
+      </HapticPressable>
       {statusMessage ? <Text style={styles.helperText}>{statusMessage}</Text> : null}
     </View>
   );
