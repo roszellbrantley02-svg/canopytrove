@@ -1,8 +1,9 @@
 import { colors } from '../theme/tokens';
 import React from 'react';
-import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Linking, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -249,6 +250,7 @@ function OwnerPortalQuickClaimScreenInner() {
       title="Claim your dispensary"
       subtitle="Find your shop, set up an account, and verify ownership in about a minute. We'll call the shop's published phone with a code."
       headerPill="Onboarding"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -288,13 +290,14 @@ function OwnerPortalQuickClaimScreenInner() {
                       returnKeyType="search"
                     />
                   </View>
-                  <Pressable
+                  <HapticPressable
                     disabled={!draftQuery.trim()}
                     onPress={handleSearch}
+                    hapticType="selection"
                     style={[styles.primaryButton, !draftQuery.trim() && styles.buttonDisabled]}
                   >
                     <Text style={styles.primaryButtonText}>Search</Text>
-                  </Pressable>
+                  </HapticPressable>
                 </View>
 
                 {!submittedQuery.trim() ? (
@@ -323,9 +326,10 @@ function OwnerPortalQuickClaimScreenInner() {
                     {searchResults.map((storefront) => {
                       const isPicked = selectedStorefront?.id === storefront.id;
                       return (
-                        <Pressable
+                        <HapticPressable
                           key={storefront.id}
                           onPress={() => handlePickStorefront(storefront)}
+                          hapticType="selection"
                           style={[styles.actionTile, isPicked && styles.onboardingInfoCardSuccess]}
                         >
                           <View style={styles.splitHeaderRow}>
@@ -342,10 +346,10 @@ function OwnerPortalQuickClaimScreenInner() {
                             <AppUiIcon
                               name={isPicked ? 'checkmark-circle-outline' : 'storefront-outline'}
                               size={20}
-                              color={isPicked ? '#00F58C' : '#F5C86A'}
+                              color={isPicked ? colors.primary : colors.gold}
                             />
                           </View>
-                        </Pressable>
+                        </HapticPressable>
                       );
                     })}
                   </View>
@@ -469,11 +473,12 @@ function OwnerPortalQuickClaimScreenInner() {
                       </Text>
                     ) : null}
 
-                    <Pressable
+                    <HapticPressable
                       disabled={!canSubmitClaim || !hasPhonePreview}
                       onPress={() => {
                         void handleConfirmAndSubmit();
                       }}
+                      hapticType="selection"
                       style={[
                         styles.primaryButton,
                         (!canSubmitClaim || !hasPhonePreview) && styles.buttonDisabled,
@@ -482,16 +487,17 @@ function OwnerPortalQuickClaimScreenInner() {
                       <Text style={styles.primaryButtonText}>
                         {isSubmitting ? 'Calling shop…' : 'Confirm and call shop now'}
                       </Text>
-                    </Pressable>
-                    <Pressable
+                    </HapticPressable>
+                    <HapticPressable
                       disabled={!selectedStorefront}
                       onPress={handleStartManualReview}
+                      hapticType="selection"
                       style={[styles.secondaryButton, !selectedStorefront && styles.buttonDisabled]}
                     >
                       <Text style={styles.secondaryButtonText}>
                         I can't answer the shop phone — request manual review
                       </Text>
-                    </Pressable>
+                    </HapticPressable>
                   </View>
                 </SectionCard>
               </MotionInView>
@@ -527,9 +533,10 @@ function OwnerPortalQuickClaimScreenInner() {
                     {MANUAL_REVIEW_REASONS.map((reason) => {
                       const selected = manualReason === reason;
                       return (
-                        <Pressable
+                        <HapticPressable
                           key={reason}
                           onPress={() => setManualReason(reason)}
+                          hapticType="selection"
                           style={[styles.choiceChip, selected && styles.choiceChipSelected]}
                         >
                           <Text
@@ -540,7 +547,7 @@ function OwnerPortalQuickClaimScreenInner() {
                           >
                             {reason}
                           </Text>
-                        </Pressable>
+                        </HapticPressable>
                       );
                     })}
                   </View>
@@ -581,24 +588,26 @@ function OwnerPortalQuickClaimScreenInner() {
                 </Text>
               ) : null}
 
-              <Pressable
+              <HapticPressable
                 disabled={!canSubmitManualReview}
                 onPress={() => {
                   void handleSubmitManualReview();
                 }}
+                hapticType="selection"
                 style={[styles.primaryButton, !canSubmitManualReview && styles.buttonDisabled]}
               >
                 <Text style={styles.primaryButtonText}>
                   {isSubmitting ? 'Submitting…' : 'Submit for manual review'}
                 </Text>
-              </Pressable>
-              <Pressable
+              </HapticPressable>
+              <HapticPressable
                 disabled={isSubmitting}
                 onPress={() => setStage('find_shop')}
+                hapticType="selection"
                 style={styles.secondaryButton}
               >
                 <Text style={styles.secondaryButtonText}>Back to claim</Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </SectionCard>
         </MotionInView>
@@ -615,11 +624,15 @@ function OwnerPortalQuickClaimScreenInner() {
                 <Text style={styles.sectionEyebrow}>Direct help</Text>
                 <Text style={styles.splitHeaderTitle}>{SUPPORT_EMAIL}</Text>
               </View>
-              <AppUiIcon name="mail-open-outline" size={20} color="#F5C86A" />
+              <AppUiIcon name="mail-open-outline" size={20} color={colors.gold} />
             </View>
-            <Pressable onPress={handleEmailSupport} style={styles.secondaryButton}>
+            <HapticPressable
+              onPress={handleEmailSupport}
+              hapticType="selection"
+              style={styles.secondaryButton}
+            >
               <Text style={styles.secondaryButtonText}>Email Support</Text>
-            </Pressable>
+            </HapticPressable>
           </View>
         </SectionCard>
       </MotionInView>
