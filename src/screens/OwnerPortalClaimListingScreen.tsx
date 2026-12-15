@@ -1,9 +1,10 @@
 import { colors } from '../theme/tokens';
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -118,6 +119,7 @@ function OwnerPortalClaimListingScreenInner() {
       title="Claim dispensary listing."
       subtitle="Search the Canopy Trove directory and pick the storefront your team manages."
       headerPill="Onboarding"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -156,13 +158,14 @@ function OwnerPortalClaimListingScreenInner() {
                   style={styles.inputPremium}
                 />
               </View>
-              <Pressable
+              <HapticPressable
                 disabled={!draftQuery.trim()}
                 onPress={handleSubmitSearch}
+                hapticType="selection"
                 style={[styles.primaryButton, !draftQuery.trim() && styles.buttonDisabled]}
               >
                 <Text style={styles.primaryButtonText}>Search Listings</Text>
-              </Pressable>
+              </HapticPressable>
               {statusText ? (
                 <Text
                   style={statusText.includes('submitted') ? styles.successText : styles.errorText}
@@ -222,11 +225,11 @@ function OwnerPortalClaimListingScreenInner() {
                           bulkModeAvailable && isInQueue ? 'checkmark-circle' : 'storefront-outline'
                         }
                         size={20}
-                        color={bulkModeAvailable && isInQueue ? '#2ECC71' : '#F5C86A'}
+                        color={bulkModeAvailable && isInQueue ? colors.primary : colors.gold}
                       />
                     </View>
                     {bulkModeAvailable ? (
-                      <Pressable
+                      <HapticPressable
                         disabled={queueDisabled}
                         onPress={() =>
                           bulkQueue.toggleSelection({
@@ -234,6 +237,7 @@ function OwnerPortalClaimListingScreenInner() {
                             displayName: storefront.displayName,
                           })
                         }
+                        hapticType="selection"
                         style={[styles.secondaryButton, queueDisabled && styles.buttonDisabled]}
                       >
                         <Text style={styles.secondaryButtonText}>
@@ -243,14 +247,15 @@ function OwnerPortalClaimListingScreenInner() {
                               ? `Queue full (${BULK_CLAIM_MAX_SLOTS} max)`
                               : 'Add to queue'}
                         </Text>
-                      </Pressable>
+                      </HapticPressable>
                     ) : (
-                      <Pressable
+                      <HapticPressable
                         disabled={!preview && isSubmittingClaimId === storefront.id}
                         onPress={() => {
                           if (isSubmittingClaimId) return;
                           void handleClaim(storefront.id, storefront.displayName);
                         }}
+                        hapticType="selection"
                         style={[
                           styles.secondaryButton,
                           !preview &&
@@ -265,7 +270,7 @@ function OwnerPortalClaimListingScreenInner() {
                               ? 'Submitting...'
                               : 'Claim Listing'}
                         </Text>
-                      </Pressable>
+                      </HapticPressable>
                     )}
                   </View>
                 );
@@ -283,11 +288,12 @@ function OwnerPortalClaimListingScreenInner() {
           >
             <View style={styles.sectionStack}>
               {bulkQueue.slots.some((slot) => slot.phase === 'idle') ? (
-                <Pressable
+                <HapticPressable
                   disabled={bulkQueue.hasInFlightWork || !authSession.uid}
                   onPress={() => {
                     void handleSubmitBulk();
                   }}
+                  hapticType="selection"
                   style={[
                     styles.primaryButton,
                     (bulkQueue.hasInFlightWork || !authSession.uid) && styles.buttonDisabled,
@@ -300,7 +306,7 @@ function OwnerPortalClaimListingScreenInner() {
                         : 'claims'
                     }`}
                   </Text>
-                </Pressable>
+                </HapticPressable>
               ) : null}
               <BulkClaimQueueChips
                 slots={bulkQueue.slots}
@@ -308,12 +314,13 @@ function OwnerPortalClaimListingScreenInner() {
                 onResetSlot={bulkQueue.resetSlot}
               />
               {bulkQueue.slots.every((slot) => slot.phase === 'verified') ? (
-                <Pressable
+                <HapticPressable
                   onPress={() => navigation.replace('OwnerPortalHome')}
+                  hapticType="selection"
                   style={styles.primaryButton}
                 >
                   <Text style={styles.primaryButtonText}>Continue to Owner Home</Text>
-                </Pressable>
+                </HapticPressable>
               ) : null}
             </View>
           </SectionCard>

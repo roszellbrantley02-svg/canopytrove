@@ -300,7 +300,7 @@ function OwnerPortalHomeScreenInner() {
           <MotionInView delay={85}>
             <View style={localStyles.tierUpgradeBanner}>
               <View style={localStyles.tierUpgradeContent}>
-                <AppUiIcon name="lock-closed-outline" size={20} color="#E8A000" />
+                <AppUiIcon name="lock-closed-outline" size={20} color={colors.gold} />
                 <Text style={localStyles.tierUpgradeText}>{tierUpgradePrompt.message}</Text>
               </View>
               <View style={localStyles.tierUpgradeActions}>
@@ -339,7 +339,7 @@ function OwnerPortalHomeScreenInner() {
             hapticType="selection"
           >
             <View style={localStyles.bootstrapBannerIconWrap}>
-              <AppUiIcon name="sparkles" size={20} color="#F5C86A" />
+              <AppUiIcon name="sparkles" size={20} color={colors.gold} />
             </View>
             <View style={localStyles.bootstrapBannerCopy}>
               <Text style={localStyles.bootstrapBannerTitle}>Set up your shop in 60 seconds</Text>
@@ -348,7 +348,7 @@ function OwnerPortalHomeScreenInner() {
                 Free for verified shops.
               </Text>
             </View>
-            <AppUiIcon name="chevron-forward" size={18} color="#C4B8B0" />
+            <AppUiIcon name="chevron-forward" size={18} color={colors.textMuted} />
           </HapticPressable>
         </MotionInView>
 
@@ -398,7 +398,7 @@ function OwnerPortalHomeScreenInner() {
               <View style={localStyles.unlockGrid}>
                 <View style={localStyles.unlockCard}>
                   <View style={localStyles.unlockCardHeader}>
-                    <AppUiIcon name="shield-checkmark-outline" size={22} color="#F5C86A" />
+                    <AppUiIcon name="shield-checkmark-outline" size={22} color={colors.gold} />
                     <Text style={localStyles.unlockCardKicker}>For your profile</Text>
                   </View>
                   <Text style={localStyles.unlockCardTitle}>Add your business license</Text>
@@ -478,7 +478,7 @@ function OwnerPortalHomeScreenInner() {
                 </View>
               ) : isGrowthOrAbove ? (
                 <View style={localStyles.emptyState}>
-                  <AppUiIcon name="megaphone-outline" size={32} color="#9CC5B4" />
+                  <AppUiIcon name="megaphone-outline" size={32} color={colors.textSoft} />
                   <Text style={localStyles.emptyStateText}>
                     {isAndroid
                       ? 'Create your first update to keep customers informed'
@@ -499,7 +499,7 @@ function OwnerPortalHomeScreenInner() {
                 </View>
               ) : (
                 <View style={localStyles.lockedFeature}>
-                  <AppUiIcon name="lock-closed-outline" size={24} color="#C4B8B0" />
+                  <AppUiIcon name="lock-closed-outline" size={24} color={colors.textMuted} />
                   <Text style={localStyles.lockedFeatureText}>
                     {isAndroid
                       ? 'Updates require the Growth plan or higher.'
@@ -526,7 +526,7 @@ function OwnerPortalHomeScreenInner() {
               <SectionCard title="Suggestions" body="A short list of next moves for this week.">
                 <View style={localStyles.aiCard}>
                   <View style={localStyles.aiCardHeader}>
-                    <AppUiIcon name="sparkles-outline" size={20} color="#F5C86A" />
+                    <AppUiIcon name="sparkles-outline" size={20} color={colors.gold} />
                     <Text style={localStyles.aiCardTitle}>{actionPlan.headline}</Text>
                   </View>
                   {actionPlan.priorities?.[0] ? (
@@ -558,7 +558,7 @@ function OwnerPortalHomeScreenInner() {
             ) : !isProTier ? (
               <SectionCard title="Suggestions" body="Available on the Pro plan.">
                 <View style={localStyles.lockedFeature}>
-                  <AppUiIcon name="lock-closed-outline" size={24} color="#C4B8B0" />
+                  <AppUiIcon name="lock-closed-outline" size={24} color={colors.textMuted} />
                   <Text style={localStyles.lockedFeatureText}>
                     AI-powered action plans and review replies are available on the Pro plan.
                   </Text>

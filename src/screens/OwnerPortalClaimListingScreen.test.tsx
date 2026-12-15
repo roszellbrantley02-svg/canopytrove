@@ -67,6 +67,10 @@ vi.mock('@react-navigation/native', () => ({
   }),
 }));
 
+vi.mock('../components/HapticPressable', () => ({
+  HapticPressable: 'HapticPressable',
+}));
+
 vi.mock('../components/MotionInView', () => ({
   MotionInView: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -137,8 +141,10 @@ vi.mock('./ownerPortal/ownerPortalPreviewData', () => ({
   ],
 }));
 
-import { Pressable, Text, TextInput } from 'react-native';
+import { Text, TextInput } from 'react-native';
 import { OwnerPortalClaimListingScreen } from './OwnerPortalClaimListingScreen';
+
+const HapticPressable = 'HapticPressable' as unknown as string;
 
 describe('OwnerPortalClaimListingScreen', () => {
   let renderer: ReactTestRenderer | null = null;
@@ -184,7 +190,7 @@ describe('OwnerPortalClaimListingScreen', () => {
     }
 
     const searchInput = renderer.root.findByType(TextInput as any);
-    const searchButton = renderer.root.findAllByType(Pressable as any)[0];
+    const searchButton = renderer.root.findAllByType(HapticPressable as any)[0];
 
     await act(async () => {
       searchInput.props.onChangeText('Preview');
@@ -201,7 +207,7 @@ describe('OwnerPortalClaimListingScreen', () => {
 
     expect(renderedText).toContain('Preview Dispensary');
 
-    const claimButton = renderer.root.findAllByType(Pressable as any)[1];
+    const claimButton = renderer.root.findAllByType(HapticPressable as any)[1];
 
     await act(async () => {
       claimButton.props.onPress();
@@ -242,7 +248,7 @@ describe('OwnerPortalClaimListingScreen', () => {
     await act(async () => {
       searchInput.props.onChangeText('shop');
     });
-    const searchButton = renderer.root.findAllByType(Pressable as any)[0];
+    const searchButton = renderer.root.findAllByType(HapticPressable as any)[0];
     await act(async () => {
       searchButton.props.onPress();
     });
@@ -284,7 +290,7 @@ describe('OwnerPortalClaimListingScreen', () => {
     await act(async () => {
       searchInput.props.onChangeText('shop');
     });
-    const searchButton = renderer.root.findAllByType(Pressable as any)[0];
+    const searchButton = renderer.root.findAllByType(HapticPressable as any)[0];
     await act(async () => {
       searchButton.props.onPress();
     });
@@ -296,7 +302,7 @@ describe('OwnerPortalClaimListingScreen', () => {
     expect(buttonText).toContain('Add to queue');
     expect(buttonText).not.toContain('Claim Listing');
 
-    const queueToggle = renderer.root.findAllByType(Pressable as any)[1];
+    const queueToggle = renderer.root.findAllByType(HapticPressable as any)[1];
     await act(async () => {
       queueToggle.props.onPress();
     });

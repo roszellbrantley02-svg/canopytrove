@@ -1,6 +1,7 @@
 import { colors } from '../theme/tokens';
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -41,6 +42,7 @@ function OwnerPortalForgotPasswordScreenInner() {
       title="Reset owner password."
       subtitle="We will send a secure reset link so you can get back into your business account."
       headerPill="Owner"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -93,19 +95,20 @@ function OwnerPortalForgotPasswordScreenInner() {
                   <Text style={styles.sectionEyebrow}>Recovery action</Text>
                   <Text style={styles.splitHeaderTitle}>Send secure reset link</Text>
                 </View>
-                <AppUiIcon name="mail-open-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="mail-open-outline" size={20} color={colors.gold} />
               </View>
-              <Pressable
+              <HapticPressable
                 disabled={!canSubmit}
                 onPress={() => {
                   void handleSubmit();
                 }}
+                hapticType="selection"
                 style={[styles.primaryButton, !canSubmit && styles.buttonDisabled]}
               >
                 <Text style={styles.primaryButtonText}>
                   {isSubmitting ? 'Sending...' : 'Send Reset Email'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </View>
         </SectionCard>
