@@ -2,12 +2,13 @@ import { colors } from '../theme/tokens';
 import React from 'react';
 import type { RouteProp } from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
-import { Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { HapticPressable } from '../components/HapticPressable';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import type {
@@ -175,6 +176,7 @@ function OwnerPortalPromotionsScreenInner() {
           : 'Create offers, spotlight the most important ones, and compare performance over time.'
       }
       headerPill={isAndroid ? 'Updates' : 'Hot Deals'}
+      showHero={false}
     >
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
@@ -264,7 +266,7 @@ function OwnerPortalPromotionsScreenInner() {
                 <AppUiIcon
                   name={editingPromotionId ? 'create-outline' : 'sparkles-outline'}
                   size={20}
-                  color={editingPromotionId ? '#00F58C' : '#F5C86A'}
+                  color={editingPromotionId ? colors.primary : colors.gold}
                 />
               </View>
               <View style={styles.summaryStrip}>
@@ -305,7 +307,7 @@ function OwnerPortalPromotionsScreenInner() {
                 </View>
               </View>
               {aiErrorText ? <Text style={styles.errorText}>{aiErrorText}</Text> : null}
-              <Pressable
+              <HapticPressable
                 accessibilityRole="button"
                 accessibilityLabel={isAndroid ? 'Draft update with AI' : 'Draft promotion with AI'}
                 accessibilityHint={
@@ -331,12 +333,13 @@ function OwnerPortalPromotionsScreenInner() {
                     })
                     .catch(ignoreAsyncError);
                 }}
+                hapticType="selection"
                 style={[styles.secondaryButton, (preview || isAiLoading) && styles.buttonDisabled]}
               >
                 <Text style={styles.secondaryButtonText}>
                   {preview ? 'Preview Only' : isAiLoading ? 'Drafting...' : 'Draft With AI'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             </View>
 
             {isLoading ? (
@@ -360,7 +363,7 @@ function OwnerPortalPromotionsScreenInner() {
                     {isAndroid ? 'update' : 'deal'} or an owner highlight.
                   </Text>
                 </View>
-                <AppUiIcon name="megaphone-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="megaphone-outline" size={20} color={colors.gold} />
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>
@@ -428,7 +431,7 @@ function OwnerPortalPromotionsScreenInner() {
                       : 'Choose whether this should appear as a regular offer or as a featured story.'}
                   </Text>
                 </View>
-                <AppUiIcon name="options-outline" size={20} color="#8EDCFF" />
+                <AppUiIcon name="options-outline" size={20} color={colors.cyan} />
               </View>
 
               <View style={styles.fieldGroup}>
@@ -466,7 +469,7 @@ function OwnerPortalPromotionsScreenInner() {
                   {PROMOTION_AUDIENCE_OPTIONS.map((option) => {
                     const isSelected = audiences.includes(option.value);
                     return (
-                      <Pressable
+                      <HapticPressable
                         key={option.value}
                         accessibilityRole="button"
                         accessibilityLabel={`${isSelected ? 'Remove' : 'Add'} audience ${option.label}`}
@@ -483,6 +486,7 @@ function OwnerPortalPromotionsScreenInner() {
                               : [...current, option.value],
                           )
                         }
+                        hapticType="selection"
                         style={[styles.choiceChip, isSelected && styles.choiceChipSelected]}
                       >
                         <Text
@@ -493,7 +497,7 @@ function OwnerPortalPromotionsScreenInner() {
                         >
                           {option.label}
                         </Text>
-                      </Pressable>
+                      </HapticPressable>
                     );
                   })}
                 </View>
@@ -503,7 +507,7 @@ function OwnerPortalPromotionsScreenInner() {
                 <Text style={styles.fieldLabel}>Card lane</Text>
                 <View style={styles.wrapRow}>
                   {PROMOTION_CARD_TONE_OPTIONS.map((option) => (
-                    <Pressable
+                    <HapticPressable
                       key={option.value}
                       accessibilityRole="button"
                       accessibilityLabel={`Set card tone to ${option.label}`}
@@ -514,6 +518,7 @@ function OwnerPortalPromotionsScreenInner() {
                       }
                       accessibilityState={cardTone === option.value ? { selected: true } : {}}
                       onPress={() => setCardTone(option.value)}
+                      hapticType="selection"
                       style={[
                         styles.choiceChip,
                         cardTone === option.value && styles.choiceChipSelected,
@@ -527,7 +532,7 @@ function OwnerPortalPromotionsScreenInner() {
                       >
                         {option.label}
                       </Text>
-                    </Pressable>
+                    </HapticPressable>
                   ))}
                 </View>
                 <Text style={styles.fieldHint}>
@@ -551,7 +556,7 @@ function OwnerPortalPromotionsScreenInner() {
                   {PROMOTION_PLACEMENT_SURFACE_OPTIONS.map((option) => {
                     const isSelected = placementSurfaces.includes(option.value);
                     return (
-                      <Pressable
+                      <HapticPressable
                         key={option.value}
                         accessibilityRole="button"
                         accessibilityLabel={`${isSelected ? 'Remove' : 'Add'} placement surface ${option.label}`}
@@ -568,6 +573,7 @@ function OwnerPortalPromotionsScreenInner() {
                               : current.concat(option.value),
                           )
                         }
+                        hapticType="selection"
                         style={[styles.choiceChip, isSelected && styles.choiceChipSelected]}
                       >
                         <Text
@@ -578,7 +584,7 @@ function OwnerPortalPromotionsScreenInner() {
                         >
                           {option.label}
                         </Text>
-                      </Pressable>
+                      </HapticPressable>
                     );
                   })}
                 </View>
@@ -593,7 +599,7 @@ function OwnerPortalPromotionsScreenInner() {
                 <Text style={styles.fieldLabel}>Highlight reach</Text>
                 <View style={styles.wrapRow}>
                   {PROMOTION_PLACEMENT_SCOPE_OPTIONS.map((option) => (
-                    <Pressable
+                    <HapticPressable
                       key={option.value}
                       accessibilityRole="button"
                       accessibilityLabel={`Set placement scope to ${option.label}`}
@@ -604,6 +610,7 @@ function OwnerPortalPromotionsScreenInner() {
                       }
                       accessibilityState={placementScope === option.value ? { selected: true } : {}}
                       onPress={() => setPlacementScope(option.value)}
+                      hapticType="selection"
                       style={[
                         styles.choiceChip,
                         placementScope === option.value && styles.choiceChipSelected,
@@ -617,7 +624,7 @@ function OwnerPortalPromotionsScreenInner() {
                       >
                         {option.label}
                       </Text>
-                    </Pressable>
+                    </HapticPressable>
                   ))}
                 </View>
               </View>
@@ -654,11 +661,11 @@ function OwnerPortalPromotionsScreenInner() {
                 <AppUiIcon
                   name={alertFollowersOnStart ? 'notifications' : 'notifications-off-outline'}
                   size={20}
-                  color={alertFollowersOnStart ? '#00F58C' : '#9CC5B4'}
+                  color={alertFollowersOnStart ? colors.primary : colors.textSoft}
                 />
               </View>
 
-              <Pressable
+              <HapticPressable
                 accessibilityRole="switch"
                 accessibilityLabel={
                   isAndroid
@@ -672,6 +679,7 @@ function OwnerPortalPromotionsScreenInner() {
                 }
                 accessibilityState={{ checked: alertFollowersOnStart }}
                 onPress={() => setAlertFollowersOnStart((current) => !current)}
+                hapticType="selection"
                 style={[
                   styles.actionTile,
                   alertFollowersOnStart ? styles.statusPanelSuccess : styles.statusPanel,
@@ -692,10 +700,10 @@ function OwnerPortalPromotionsScreenInner() {
                   <AppUiIcon
                     name={alertFollowersOnStart ? 'radio-button-on' : 'radio-button-off-outline'}
                     size={20}
-                    color={alertFollowersOnStart ? '#00F58C' : '#9CC5B4'}
+                    color={alertFollowersOnStart ? colors.primary : colors.textSoft}
                   />
                 </View>
-              </Pressable>
+              </HapticPressable>
 
               {isAtPromotionLimit ? (
                 <Text style={styles.limitNotice}>
@@ -710,7 +718,7 @@ function OwnerPortalPromotionsScreenInner() {
               ) : null}
 
               <View style={styles.buttonRow}>
-                <Pressable
+                <HapticPressable
                   accessibilityRole="button"
                   accessibilityLabel={
                     isAtPromotionLimit
@@ -768,19 +776,21 @@ function OwnerPortalPromotionsScreenInner() {
                         }
                       });
                   }}
+                  hapticType="selection"
                   style={[styles.primaryButton, ctaDisabled && styles.buttonDisabled]}
                 >
                   <Text style={styles.primaryButtonText}>{saveButtonLabel}</Text>
-                </Pressable>
-                <Pressable
+                </HapticPressable>
+                <HapticPressable
                   accessibilityRole="button"
                   accessibilityLabel={isAndroid ? 'Reset update form' : 'Reset promotion form'}
                   accessibilityHint="Clears the editor and returns it to the default state."
                   onPress={resetForm}
+                  hapticType="selection"
                   style={styles.secondaryButton}
                 >
                   <Text style={styles.secondaryButtonText}>Reset Form</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             </View>
           </View>
@@ -812,7 +822,7 @@ function OwnerPortalPromotionsScreenInner() {
                       <Text style={styles.actionTileTitle}>{promotion.title}</Text>
                       <Text style={styles.actionTileBody}>{promotion.description}</Text>
                     </View>
-                    <AppUiIcon name="pricetag-outline" size={20} color="#F5C86A" />
+                    <AppUiIcon name="pricetag-outline" size={20} color={colors.gold} />
                   </View>
 
                   <View style={styles.tagRow}>
@@ -855,7 +865,7 @@ function OwnerPortalPromotionsScreenInner() {
                   </Text>
 
                   <View style={styles.promotionActionsRow}>
-                    <Pressable
+                    <HapticPressable
                       accessibilityRole="button"
                       accessibilityLabel={
                         isAndroid
@@ -871,13 +881,14 @@ function OwnerPortalPromotionsScreenInner() {
                         setEditingPromotionId(promotion.id);
                         applyPlannerState(getPromotionPlannerStateFromPromotion(promotion));
                       }}
+                      hapticType="selection"
                       style={[styles.secondaryButton, styles.promotionActionFlex]}
                     >
                       <Text style={styles.secondaryButtonText}>
                         Edit This {isAndroid ? 'Update' : 'Offer'}
                       </Text>
-                    </Pressable>
-                    <Pressable
+                    </HapticPressable>
+                    <HapticPressable
                       accessibilityRole="button"
                       accessibilityLabel={
                         isAndroid
@@ -912,12 +923,13 @@ function OwnerPortalPromotionsScreenInner() {
                           }
                         });
                       }}
+                      hapticType="selection"
                       style={[styles.secondaryButton, styles.promotionDeleteButton]}
                     >
                       <Text style={[styles.secondaryButtonText, styles.promotionDeleteText]}>
                         Delete
                       </Text>
-                    </Pressable>
+                    </HapticPressable>
                   </View>
                 </View>
               ))}
@@ -1001,7 +1013,7 @@ function OwnerPortalPromotionsScreenInner() {
                           : 'This promotion is setting the pace on action rate right now while still carrying meaningful storefront visibility.'}
                       </Text>
                     </View>
-                    <AppUiIcon name="ribbon-outline" size={22} color="#F5C86A" />
+                    <AppUiIcon name="ribbon-outline" size={22} color={colors.gold} />
                   </View>
                   <Text style={styles.analyticsSpotlightValue}>
                     {formatRate(topPerformance.metrics.actionRate)}

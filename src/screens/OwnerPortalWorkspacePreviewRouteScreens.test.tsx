@@ -20,6 +20,13 @@ vi.mock('react-native', () => ({
     OS: 'web' as const,
   },
   Pressable: 'Pressable',
+  Animated: {
+    Value: class MockValue {
+      constructor(public value: number) {}
+      setValue(v: number) { this.value = v; }
+    },
+    spring: () => ({ start: (cb?: () => void) => cb?.(), stop: () => undefined }),
+  },
   ScrollView: 'ScrollView',
   StyleSheet: {
     create: <T,>(styles: T): T => styles,
