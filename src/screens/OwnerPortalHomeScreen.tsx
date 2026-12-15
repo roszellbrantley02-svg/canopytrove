@@ -2,7 +2,7 @@ import React from 'react';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
@@ -26,8 +26,10 @@ import { OwnerPortalStageList } from './ownerPortal/OwnerPortalStageList';
 import { useOwnerPortalHomeScreenModel } from './ownerPortal/useOwnerPortalHomeScreenModel';
 import { useOwnerPortalWorkspace } from './ownerPortal/useOwnerPortalWorkspace';
 import { OwnerLocationSwitcher } from '../components/OwnerLocationSwitcher';
+import { HapticPressable } from '../components/HapticPressable';
 import type { OwnerPortalWorkspaceDocument } from '../types/ownerPortal';
 import type { AppUiIconName } from '../icons/AppUiIcon';
+import { colors, radii, spacing, textStyles, typography } from '../theme/tokens';
 
 type OwnerPortalHomeRoute = RouteProp<RootStackParamList, 'OwnerPortalHome'>;
 
@@ -107,8 +109,7 @@ function OwnerPortalHomeScreenInner() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<OwnerPortalHomeRoute>();
   const preview = route.params?.preview ?? false;
-  const scrollViewRef = React.useRef<ScrollView>(null);
-  const roiSectionY = React.useRef(0);
+  const roiSectionRef = React.useRef<View>(null);
   const {
     accessState,
     authSession,
@@ -194,7 +195,21 @@ function OwnerPortalHomeScreenInner() {
       label: 'Activity',
       iconName: 'stats-chart-outline',
       onPress: () => {
-        scrollViewRef.current?.scrollTo({ y: roiSectionY.current, animated: true });
+        roiSectionRef.current?.measureInWindow((_x, y) => {
+          // measureInWindow gives viewport coords; ScreenShell's ScrollView is
+          // the only scroller on this screen so scroll to just above it.
+          const scroller = (globalThis as any).document
+            ? [...(globalThis as any).document.querySelectorAll('div')].find(
+                (d: Element) =>
+                  ['auto', 'scroll'].includes(
+                    getComputedStyle(d).overflowY,
+                  ) && d.scrollHeight > 500,
+              )
+            : null;
+          if (scroller) {
+            scroller.scrollTop = Math.max(0, y - 120);
+          }
+        });
       },
     },
     {
@@ -253,12 +268,9 @@ function OwnerPortalHomeScreenInner() {
           : 'Gallery, reviews, offers, hours, and billing in one place.'
       }
       headerPill="Business"
+      showHero={false}
     >
-      <ScrollView
-        ref={scrollViewRef}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={localStyles.scrollContent}
-      >
+      <View style={localStyles.scrollContent}>
         {/* 1. Hero */}
         <MotionInView delay={70}>
           <OwnerPortalHomeHero
@@ -292,20 +304,23 @@ function OwnerPortalHomeScreenInner() {
                 <Text style={localStyles.tierUpgradeText}>{tierUpgradePrompt.message}</Text>
               </View>
               <View style={localStyles.tierUpgradeActions}>
-                <Pressable
+                <HapticPressable
                   accessibilityRole="button"
                   onPress={() => navigation.navigate('OwnerPortalSubscription', undefined)}
                   style={localStyles.upgradeButton}
+                  hapticType="selection"
                 >
                   <Text style={localStyles.upgradeButtonText}>View Plans</Text>
-                </Pressable>
-                <Pressable
+                </HapticPressable>
+                <HapticPressable
                   accessibilityRole="button"
                   onPress={dismissTierUpgradePrompt}
                   style={localStyles.dismissButton}
+                  hapticType="selection"
+                  enableScale={false}
                 >
                   <Text style={localStyles.dismissButtonText}>Dismiss</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             </View>
           </MotionInView>
@@ -316,11 +331,12 @@ function OwnerPortalHomeScreenInner() {
             docs/AI_SHOP_BOOTSTRAP.md. Always visible at top so the
             owner can re-bootstrap any time their site changes. */}
         <MotionInView delay={92}>
-          <Pressable
+          <HapticPressable
             accessibilityRole="button"
             accessibilityLabel="Set up your shop in 60 seconds with AI"
             onPress={() => navigation.navigate('OwnerPortalShopBootstrap', undefined)}
             style={localStyles.bootstrapBanner}
+            hapticType="selection"
           >
             <View style={localStyles.bootstrapBannerIconWrap}>
               <AppUiIcon name="sparkles" size={20} color="#F5C86A" />
@@ -333,7 +349,7 @@ function OwnerPortalHomeScreenInner() {
               </Text>
             </View>
             <AppUiIcon name="chevron-forward" size={18} color="#C4B8B0" />
-          </Pressable>
+          </HapticPressable>
         </MotionInView>
 
         {/* 2. Attention Bar - only show if there are items */}
@@ -391,13 +407,14 @@ function OwnerPortalHomeScreenInner() {
                     file. Helps if a customer ever disputes your listing or you contact support
                     about a billing issue.
                   </Text>
-                  <Pressable
+                  <HapticPressable
                     accessibilityRole="button"
                     onPress={() => navigation.navigate('OwnerPortalBusinessVerification', {})}
                     style={localStyles.unlockCardButton}
+                    hapticType="selection"
                   >
                     <Text style={localStyles.unlockCardButtonText}>Upload documents</Text>
-                  </Pressable>
+                  </HapticPressable>
                 </View>
               </View>
             </SectionCard>
@@ -467,17 +484,18 @@ function OwnerPortalHomeScreenInner() {
                       ? 'Create your first update to keep customers informed'
                       : 'Create your first deal to attract customers'}
                   </Text>
-                  <Pressable
+                  <HapticPressable
                     accessibilityRole="button"
                     onPress={() => {
                       navigation.navigate('OwnerPortalPromotions', undefined);
                     }}
                     style={localStyles.primaryButton}
+                    hapticType="selection"
                   >
                     <Text style={localStyles.primaryButtonText}>
                       {isAndroid ? 'Create Update' : 'Create Deal'}
                     </Text>
-                  </Pressable>
+                  </HapticPressable>
                 </View>
               ) : (
                 <View style={localStyles.lockedFeature}>
@@ -487,13 +505,14 @@ function OwnerPortalHomeScreenInner() {
                       ? 'Updates require the Growth plan or higher.'
                       : 'Deals require the Growth plan or higher.'}
                   </Text>
-                  <Pressable
+                  <HapticPressable
                     accessibilityRole="button"
                     onPress={() => navigation.navigate('OwnerPortalSubscription', undefined)}
                     style={localStyles.upgradeButton}
+                    hapticType="selection"
                   >
                     <Text style={localStyles.upgradeButtonText}>Upgrade to Growth</Text>
-                  </Pressable>
+                  </HapticPressable>
                 </View>
               )}
             </SectionCard>
@@ -521,18 +540,19 @@ function OwnerPortalHomeScreenInner() {
                       </Text>
                     </View>
                   ) : null}
-                  <Pressable
+                  <HapticPressable
                     accessibilityRole="button"
                     onPress={() => {
                       void refreshActionPlan().catch(logSilentError('refreshActionPlan'));
                     }}
                     style={localStyles.secondaryButton}
                     disabled={isAiLoading}
+                    hapticType="selection"
                   >
                     <Text style={localStyles.secondaryButtonText}>
                       {isAiLoading ? 'Loading\u2026' : 'See All Suggestions'}
                     </Text>
-                  </Pressable>
+                  </HapticPressable>
                 </View>
               </SectionCard>
             ) : !isProTier ? (
@@ -542,13 +562,14 @@ function OwnerPortalHomeScreenInner() {
                   <Text style={localStyles.lockedFeatureText}>
                     AI-powered action plans and review replies are available on the Pro plan.
                   </Text>
-                  <Pressable
+                  <HapticPressable
                     accessibilityRole="button"
                     onPress={() => navigation.navigate('OwnerPortalSubscription', undefined)}
                     style={localStyles.upgradeButton}
+                    hapticType="selection"
                   >
                     <Text style={localStyles.upgradeButtonText}>Upgrade to Pro</Text>
-                  </Pressable>
+                  </HapticPressable>
                 </View>
               </SectionCard>
             ) : null}
@@ -570,11 +591,7 @@ function OwnerPortalHomeScreenInner() {
 
         {/* 8. ROI Section */}
         {ownerProfile?.dispensaryId && (workspace?.metrics || isWorkspaceLoading) ? (
-          <View
-            onLayout={(e) => {
-              roiSectionY.current = e.nativeEvent.layout.y;
-            }}
-          >
+          <View ref={roiSectionRef} collapsable={false}>
             <MotionInView delay={280}>
               <SectionCard
                 title="Customer activity"
@@ -612,7 +629,7 @@ function OwnerPortalHomeScreenInner() {
             fired through reliably on web + native). Owners can sign out
             from the member-side Profile tab. Re-add here only after the
             session-reset path is stabilized. */}
-      </ScrollView>
+      </View>
     </ScreenShell>
   );
 }
@@ -624,226 +641,225 @@ export const OwnerPortalHomeScreen = withScreenErrorBoundary(
 
 const localStyles = StyleSheet.create({
   scrollContent: {
-    paddingBottom: 40,
+    gap: spacing.xl,
   },
   sectionSpaced: {
-    gap: 12,
-    marginBottom: 24,
+    gap: spacing.md,
   },
   unlockGrid: {
-    gap: 12,
+    gap: spacing.md,
   },
   unlockCard: {
-    borderRadius: 12,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: 'rgba(245, 200, 106, 0.22)',
     backgroundColor: 'rgba(245, 200, 106, 0.06)',
-    padding: 16,
-    gap: 8,
+    padding: spacing.lg,
+    gap: spacing.sm,
   },
   unlockCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.sm,
   },
   unlockCardKicker: {
-    color: '#F5C86A',
+    color: colors.gold,
     fontSize: 11,
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
   unlockCardTitle: {
-    color: '#FFFBF7',
-    fontSize: 16,
-    fontWeight: '900',
+    ...textStyles.bodyStrong,
+    color: colors.text,
+    fontSize: typography.body + 1,
   },
   unlockCardBody: {
-    color: '#C4B8B0',
-    fontSize: 14,
+    ...textStyles.caption,
+    color: colors.textMuted,
     lineHeight: 20,
   },
   unlockCardButton: {
-    marginTop: 4,
+    marginTop: spacing.xs,
     minHeight: 44,
-    borderRadius: 8,
+    borderRadius: radii.sm - 4,
     borderWidth: 1,
     borderColor: 'rgba(245, 200, 106, 0.4)',
     backgroundColor: 'rgba(245, 200, 106, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.lg,
   },
   unlockCardButtonText: {
-    color: '#F5C86A',
+    ...textStyles.button,
+    color: colors.gold,
     fontSize: 14,
-    fontWeight: '700',
   },
   metricsGrid: {
     flexDirection: 'row',
-    gap: 12,
+    gap: spacing.md,
   },
   metricTile: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    backgroundColor: 'rgba(46, 204, 113, 0.08)',
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.sm - 4,
+    backgroundColor: 'rgba(0, 245, 140, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(46, 204, 113, 0.18)',
+    borderColor: 'rgba(0, 245, 140, 0.18)',
   },
   metricLabel: {
-    fontSize: 11,
-    color: '#C4B8B0',
-    fontWeight: '500',
-    marginBottom: 8,
+    ...textStyles.caption,
+    color: colors.textMuted,
+    marginBottom: spacing.sm,
   },
   metricValue: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#FFFBF7',
+    ...textStyles.title,
+    fontSize: typography.section + 2,
+    lineHeight: 24,
+    color: colors.text,
   },
   promotionCard: {
-    paddingVertical: 12,
-    gap: 8,
+    paddingVertical: spacing.md,
+    gap: spacing.sm,
   },
   promotionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFBF7',
+    ...textStyles.bodyStrong,
+    color: colors.text,
   },
   promotionBody: {
-    fontSize: 13,
-    color: '#C4B8B0',
+    ...textStyles.caption,
+    color: colors.textMuted,
     lineHeight: 18,
   },
   promotionMeta: {
+    ...textStyles.caption,
     fontSize: 11,
-    color: '#9CC5B4',
-    marginTop: 4,
+    color: colors.accent,
+    marginTop: spacing.xs,
   },
   emptyState: {
     alignItems: 'center',
-    paddingVertical: 24,
-    gap: 12,
+    paddingVertical: spacing.xl,
+    gap: spacing.md,
   },
   emptyStateText: {
-    fontSize: 14,
-    color: '#C4B8B0',
+    ...textStyles.caption,
+    color: colors.textMuted,
     textAlign: 'center',
   },
   aiCard: {
-    gap: 16,
-    paddingVertical: 8,
+    gap: spacing.lg,
+    paddingVertical: spacing.sm,
   },
   aiCardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
   },
   aiCardTitle: {
+    ...textStyles.bodyStrong,
+    color: colors.text,
     fontSize: 14,
-    fontWeight: '600',
-    color: '#FFFBF7',
     flex: 1,
   },
   aiPriority: {
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderRadius: 8,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.sm - 4,
     backgroundColor: 'rgba(245, 200, 106, 0.08)',
     borderWidth: 1,
     borderColor: 'rgba(245, 200, 106, 0.18)',
-    gap: 6,
+    gap: spacing.xs + 2,
   },
   aiPriorityLabel: {
+    ...textStyles.caption,
     fontSize: 11,
-    color: '#F5C86A',
+    color: colors.gold,
     fontWeight: '500',
   },
   aiPriorityTitle: {
+    ...textStyles.bodyStrong,
+    color: colors.text,
     fontSize: 13,
-    fontWeight: '600',
-    color: '#FFFBF7',
   },
   aiPriorityBody: {
-    fontSize: 12,
-    color: '#C4B8B0',
+    ...textStyles.caption,
+    color: colors.textMuted,
     lineHeight: 16,
   },
   primaryButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: '#2ECC71',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.sm - 4,
+    backgroundColor: colors.primary,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    ...textStyles.button,
+    color: colors.backgroundDeep,
     fontSize: 14,
-    fontWeight: '600',
   },
   secondaryButton: {
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: 8,
+    borderRadius: radii.sm - 4,
     borderWidth: 1,
-    borderColor: '#9CC5B4',
+    borderColor: colors.borderSoft,
     alignItems: 'center',
   },
   secondaryButtonText: {
-    color: '#9CC5B4',
+    ...textStyles.button,
+    color: colors.textMuted,
     fontSize: 13,
-    fontWeight: '600',
   },
   lockedFeature: {
     alignItems: 'center',
-    paddingVertical: 24,
-    gap: 12,
+    paddingVertical: spacing.xl,
+    gap: spacing.md,
   },
   lockedFeatureText: {
-    fontSize: 13,
-    color: '#C4B8B0',
+    ...textStyles.caption,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: 18,
   },
   upgradeButton: {
     paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    backgroundColor: '#E8A000',
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.sm - 4,
+    backgroundColor: colors.gold,
     alignItems: 'center',
   },
   upgradeButtonText: {
-    color: '#121614',
+    ...textStyles.button,
+    color: colors.backgroundDeep,
     fontSize: 13,
-    fontWeight: '700',
   },
   tierUpgradeBanner: {
-    marginBottom: 16,
-    padding: 16,
-    borderRadius: 12,
+    padding: spacing.lg,
+    borderRadius: radii.sm,
     backgroundColor: 'rgba(232, 160, 0, 0.1)',
     borderWidth: 1,
     borderColor: 'rgba(232, 160, 0, 0.25)',
-    gap: 12,
+    gap: spacing.md,
   },
   tierUpgradeContent: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 12,
+    gap: spacing.md,
   },
   tierUpgradeText: {
     flex: 1,
-    fontSize: 13,
-    color: '#FFFBF7',
+    ...textStyles.caption,
+    color: colors.text,
     lineHeight: 18,
   },
   tierUpgradeActions: {
     flexDirection: 'row',
-    gap: 12,
+    gap: spacing.md,
     alignItems: 'center',
   },
   dismissButton: {
@@ -851,22 +867,21 @@ const localStyles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   dismissButtonText: {
-    color: '#C4B8B0',
-    fontSize: 13,
+    ...textStyles.caption,
+    color: colors.textMuted,
     fontWeight: '500',
   },
   // AI Shop Bootstrap CTA banner — see OwnerPortalShopBootstrap screen
   // and docs/AI_SHOP_BOOTSTRAP.md for the underlying flow.
   bootstrapBanner: {
-    marginBottom: 16,
-    padding: 16,
-    borderRadius: 12,
+    padding: spacing.lg,
+    borderRadius: radii.sm,
     backgroundColor: 'rgba(245, 200, 106, 0.08)',
     borderWidth: 1,
     borderColor: 'rgba(245, 200, 106, 0.25)',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
   },
   bootstrapBannerIconWrap: {
     width: 36,
@@ -881,13 +896,13 @@ const localStyles = StyleSheet.create({
     gap: 2,
   },
   bootstrapBannerTitle: {
-    color: '#FFFBF7',
+    ...textStyles.bodyStrong,
+    color: colors.text,
     fontSize: 14,
-    fontWeight: '600',
   },
   bootstrapBannerBody: {
-    color: '#C4B8B0',
-    fontSize: 12,
+    ...textStyles.caption,
+    color: colors.textMuted,
     lineHeight: 16,
   },
 });
