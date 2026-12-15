@@ -1,7 +1,9 @@
 import React from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
+import { colors } from '../theme/tokens';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -64,6 +66,7 @@ function OwnerPortalAccessScreenInner() {
       title="Owner access"
       subtitle="Sign in to manage a licensed storefront from one private business space."
       headerPill="Business"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -135,14 +138,15 @@ function OwnerPortalAccessScreenInner() {
                     Find your shop and verify in one screen
                   </Text>
                 </View>
-                <AppUiIcon name="storefront-outline" size={20} color="#00F58C" />
+                <AppUiIcon name="storefront-outline" size={20} color={colors.primary} />
               </View>
-              <Pressable
+              <HapticPressable
                 onPress={() => navigation.navigate('OwnerPortalQuickClaim')}
+                hapticType="selection"
                 style={styles.primaryButton}
               >
                 <Text style={styles.primaryButtonText}>Claim My Shop</Text>
-              </Pressable>
+              </HapticPressable>
               <Text style={styles.helperText}>
                 We'll call the phone Google has listed for your shop. Pick up, hear a 6-digit code,
                 type it in. Done.
@@ -155,20 +159,22 @@ function OwnerPortalAccessScreenInner() {
                   <Text style={styles.sectionEyebrow}>Already have an account</Text>
                   <Text style={styles.splitHeaderTitle}>Sign in to your business workspace</Text>
                 </View>
-                <AppUiIcon name="lock-closed-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="lock-closed-outline" size={20} color={colors.gold} />
               </View>
-              <Pressable
+              <HapticPressable
                 onPress={() => navigation.navigate('OwnerPortalSignIn')}
+                hapticType="selection"
                 style={styles.primaryButton}
               >
                 <Text style={styles.primaryButtonText}>Sign In</Text>
-              </Pressable>
-              <Pressable
+              </HapticPressable>
+              <HapticPressable
                 onPress={() => navigation.navigate('OwnerPortalSignUp')}
+                hapticType="selection"
                 style={styles.secondaryButton}
               >
                 <Text style={styles.secondaryButtonText}>More signup options</Text>
-              </Pressable>
+              </HapticPressable>
               <Text style={styles.helperText}>
                 Sign-up flow with separate business-detail and verification steps for multi-location
                 operators.
@@ -230,12 +236,13 @@ function OwnerPortalAccessScreenInner() {
           <SectionCard title="Business dashboard" body="Your account is approved.">
             <View style={[styles.ctaPanel, styles.onboardingInfoCardSuccess]}>
               <Text style={styles.splitHeaderTitle}>Your business side is ready</Text>
-              <Pressable
+              <HapticPressable
                 onPress={() => navigation.navigate('OwnerPortalHome')}
+                hapticType="selection"
                 style={styles.primaryButton}
               >
                 <Text style={styles.primaryButtonText}>Open Business Dashboard</Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </SectionCard>
         </MotionInView>
