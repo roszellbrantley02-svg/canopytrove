@@ -6,7 +6,7 @@ const BADGE_ICON_TO_V4C: Partial<Record<string, V4cAssetName>> = {
   'beaker-outline': 'CT_Badge_Lantern',
   'brush-outline': 'CT_Trophy_Hammer',
   camera: 'CT_Badge_Eye',
-  'camera-outline': 'CT_Badge_Eye',
+  'camera-outline': 'AppNav_Verify',
   'chatbubble-ellipses-outline': 'AppNav_Chat',
   'chatbubbles-outline': 'AppNav_Chat',
   'checkmark-circle-outline': 'AppNav_Verify',

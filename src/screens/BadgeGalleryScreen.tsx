@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View, FlatList } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
@@ -8,6 +8,11 @@ import { useProfileDerivedState } from './profile/useProfileDerivedState';
 import { useStorefrontProfileController } from '../context/StorefrontController';
 import { BadgeMedallion } from '../components/BadgeMedallion';
 import { colors, spacing, textStyles, motion, radii } from '../theme/tokens';
+
+/** Tier when present (e.g. "bronze"), otherwise the category — pills render uppercase. */
+function tierLabel(badge: { tier?: string | null; category?: string }): string {
+  return badge.tier ?? badge.category ?? 'badge';
+}
 
 function BadgeGalleryScreenInner() {
   const { badgeDefinitions, gamificationState, levelTitle } = useStorefrontRewardsController();
@@ -35,95 +40,6 @@ function BadgeGalleryScreenInner() {
     );
   }, [badgeDefinitions, earnedBadges, nextBadges]);
 
-  const renderEarnedBadgeCard = ({
-    item,
-    index,
-  }: {
-    item: (typeof earnedBadges)[0];
-    index: number;
-  }) => (
-    <MotionInView key={item.id} dense delay={Math.min(index, 8) * 40}>
-      <View
-        style={[
-          styles.badgeCard,
-          { borderColor: `${item.color}55`, backgroundColor: `${item.color}12` },
-        ]}
-      >
-        <BadgeMedallion icon={item.icon} tier={item.tier} color={item.color} size={84} />
-        <Text style={styles.badgeName} numberOfLines={2}>
-          {item.name}
-        </Text>
-        <Text style={styles.badgeDescription} numberOfLines={3}>
-          {item.description}
-        </Text>
-        <View style={styles.badgeTierPill}>
-          <Text style={styles.badgeTierPillText}>{item.tier ? item.tier : item.category}</Text>
-        </View>
-      </View>
-    </MotionInView>
-  );
-
-  const renderNextBadgeCard = ({
-    item,
-    index,
-  }: {
-    item: (typeof nextBadges)[0];
-    index: number;
-  }) => (
-    <MotionInView key={item.badge.id} dense delay={Math.min(index, 8) * 40}>
-      <View style={styles.progressCard}>
-        <View style={styles.progressHeader}>
-          <BadgeMedallion icon={item.badge.icon} tier={item.badge.tier} color={item.badge.color} size={52} />
-          <View style={styles.progressText}>
-            <Text style={styles.progressTitle}>{item.badge.name}</Text>
-            <Text style={styles.progressDescription} numberOfLines={2}>
-              {item.badge.description}
-            </Text>
-          </View>
-          <Text style={styles.progressLabel}>{item.label}</Text>
-        </View>
-        <View style={styles.progressTrack}>
-          <View
-            style={[
-              styles.progressFill,
-              {
-                width: `${Math.max(6, item.progress * 100)}%`,
-                backgroundColor: item.badge.color,
-              },
-            ]}
-          />
-        </View>
-      </View>
-    </MotionInView>
-  );
-
-  const renderLockedBadgeCard = ({
-    item,
-    index,
-  }: {
-    item: (typeof lockedBadges)[0];
-    index: number;
-  }) => (
-    <MotionInView key={item.id} dense delay={Math.min(index, 8) * 40}>
-      <View style={[styles.badgeCard, styles.badgeCardLocked]}>
-        <BadgeMedallion icon={item.icon} tier={item.tier} color={colors.textMuted} size={76} locked />
-        <Text style={[styles.badgeName, styles.badgeNameLocked]} numberOfLines={2}>
-          {item.name}
-        </Text>
-        <Text style={styles.badgeDescription} numberOfLines={3}>
-          {item.description}
-        </Text>
-        <View style={[styles.badgeTierPill, styles.badgeTierPillLocked]}>
-          <Text style={[styles.badgeTierPillText, styles.badgeTierPillTextLocked]}>
-            {item.tier ? item.tier : item.category}
-          </Text>
-        </View>
-      </View>
-    </MotionInView>
-  );
-
-  const numColumns = 2;
-  const columnWrapperStyle = { gap: spacing.md };
   const totalDefinitions = badgeDefinitions.length;
   const subtitle =
     earnedBadges.length > 0
@@ -152,19 +68,31 @@ function BadgeGalleryScreenInner() {
                 <Text style={styles.sectionTitle}>Earned Badges</Text>
                 <Text style={styles.sectionCount}>{earnedBadges.length}</Text>
               </View>
-              <FlatList
-                data={earnedBadges}
-                renderItem={renderEarnedBadgeCard}
-                keyExtractor={(item) => item.id}
-                scrollEnabled={false}
-                numColumns={numColumns}
-                columnWrapperStyle={columnWrapperStyle}
-                contentContainerStyle={styles.badgeGrid}
-                initialNumToRender={6}
-                maxToRenderPerBatch={4}
-                windowSize={3}
-                removeClippedSubviews
-              />
+              <View style={styles.badgeGrid}>
+                {earnedBadges.map((item, index) => (
+                  <View key={item.id} style={styles.gridColumn}>
+                    <MotionInView dense delay={Math.min(index, 8) * 40}>
+                      <View
+                        style={[
+                          styles.badgeCard,
+                          { borderColor: `${item.color}55`, backgroundColor: `${item.color}12` },
+                        ]}
+                      >
+                        <BadgeMedallion icon={item.icon} tier={item.tier} color={item.color} size={84} />
+                        <Text style={styles.badgeName} numberOfLines={2}>
+                          {item.name}
+                        </Text>
+                        <Text style={styles.badgeDescription} numberOfLines={3}>
+                          {item.description}
+                        </Text>
+                        <View style={styles.badgeTierPill}>
+                          <Text style={styles.badgeTierPillText}>{tierLabel(item)}</Text>
+                        </View>
+                      </View>
+                    </MotionInView>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
 
@@ -174,17 +102,35 @@ function BadgeGalleryScreenInner() {
                 <Text style={styles.sectionTitle}>In Progress</Text>
                 <Text style={styles.sectionCount}>{nextBadges.length}</Text>
               </View>
-              <FlatList
-                data={nextBadges}
-                renderItem={renderNextBadgeCard}
-                keyExtractor={(item) => item.badge.id}
-                scrollEnabled={false}
-                contentContainerStyle={styles.progressList}
-                initialNumToRender={6}
-                maxToRenderPerBatch={4}
-                windowSize={3}
-                removeClippedSubviews
-              />
+              <View style={styles.progressList}>
+                {nextBadges.map((item, index) => (
+                  <MotionInView key={item.badge.id} dense delay={Math.min(index, 8) * 40}>
+                    <View style={styles.progressCard}>
+                      <View style={styles.progressHeader}>
+                        <BadgeMedallion icon={item.badge.icon} tier={item.badge.tier} color={item.badge.color} size={52} />
+                        <View style={styles.progressText}>
+                          <Text style={styles.progressTitle}>{item.badge.name}</Text>
+                          <Text style={styles.progressDescription} numberOfLines={2}>
+                            {item.badge.description}
+                          </Text>
+                        </View>
+                        <Text style={styles.progressLabel}>{item.label}</Text>
+                      </View>
+                      <View style={styles.progressTrack}>
+                        <View
+                          style={[
+                            styles.progressFill,
+                            {
+                              width: `${Math.max(6, item.progress * 100)}%`,
+                              backgroundColor: item.badge.color,
+                            },
+                          ]}
+                        />
+                      </View>
+                    </View>
+                  </MotionInView>
+                ))}
+              </View>
             </View>
           )}
 
@@ -194,19 +140,28 @@ function BadgeGalleryScreenInner() {
                 <Text style={styles.sectionTitle}>Locked</Text>
                 <Text style={styles.sectionCount}>{lockedBadges.length}</Text>
               </View>
-              <FlatList
-                data={lockedBadges}
-                renderItem={renderLockedBadgeCard}
-                keyExtractor={(item) => item.id}
-                scrollEnabled={false}
-                numColumns={numColumns}
-                columnWrapperStyle={columnWrapperStyle}
-                contentContainerStyle={styles.badgeGrid}
-                initialNumToRender={6}
-                maxToRenderPerBatch={4}
-                windowSize={3}
-                removeClippedSubviews
-              />
+              <View style={styles.badgeGrid}>
+                {lockedBadges.map((item, index) => (
+                  <View key={item.id} style={styles.gridColumn}>
+                    <MotionInView dense delay={Math.min(index, 8) * 40}>
+                      <View style={[styles.badgeCard, styles.badgeCardLocked]}>
+                        <BadgeMedallion icon={item.icon} tier={item.tier} color={colors.textMuted} size={76} locked />
+                        <Text style={[styles.badgeName, styles.badgeNameLocked]} numberOfLines={2}>
+                          {item.name}
+                        </Text>
+                        <Text style={styles.badgeDescription} numberOfLines={3}>
+                          {item.description}
+                        </Text>
+                        <View style={[styles.badgeTierPill, styles.badgeTierPillLocked]}>
+                          <Text style={[styles.badgeTierPillText, styles.badgeTierPillTextLocked]}>
+                            {tierLabel(item)}
+                          </Text>
+                        </View>
+                      </View>
+                    </MotionInView>
+                  </View>
+                ))}
+              </View>
             </View>
           )}
         </View>
@@ -246,11 +201,23 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   badgeGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.md,
+  },
+  /** Equal-width grid cell — the fix for FlatList numColumns cards that
+   *  sized to content on web and left ragged rows. */
+  gridColumn: {
+    flexGrow: 1,
+    flexBasis: '46%',
+    minWidth: 150,
   },
   badgeCard: {
     flex: 1,
     alignItems: 'center',
+    // minHeight absorbs 1-vs-2-line description differences so every card in
+    // a row ends at the same height instead of staggering by 16px.
+    minHeight: 233,
     gap: spacing.md,
     padding: spacing.lg,
     borderRadius: radii.xl,
@@ -263,19 +230,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 5,
     overflow: 'hidden',
-  },
-  badgeIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'rgba(255, 251, 247, 0.14)',
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
   },
   badgeName: {
     ...textStyles.body,
@@ -311,10 +265,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(8, 14, 19, 0.55)',
     borderColor: 'rgba(255, 251, 247, 0.08)',
   },
-  badgeIconLocked: {
-    backgroundColor: 'rgba(255, 251, 247, 0.08)',
-    borderColor: 'rgba(255, 251, 247, 0.10)',
-  },
   badgeNameLocked: {
     color: colors.textMuted,
   },
@@ -324,19 +274,6 @@ const styles = StyleSheet.create({
   },
   badgeTierPillTextLocked: {
     color: colors.textMuted,
-  },
-  lockPip: {
-    position: 'absolute',
-    bottom: -4,
-    right: -4,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.goldSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.background,
   },
   progressList: {
     gap: spacing.md,
@@ -357,15 +294,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-  },
-  progressBadgeIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    borderWidth: 1,
   },
   progressText: {
     flex: 1,

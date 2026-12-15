@@ -293,6 +293,10 @@ export function ScreenShell({
             </MotionInView>
           ) : null}
 
+          {/* Page header: the full hero card when showHero, otherwise a slim
+              title block so screens with showHero={false} (e.g. Trophy Case)
+              still announce themselves instead of dropping straight into the
+              back pill + sections. */}
           {showHero ? (
             <MotionInView
               delay={motion.sectionStagger}
@@ -327,7 +331,20 @@ export function ScreenShell({
                 ) : null}
               </LinearGradient>
             </MotionInView>
-          ) : null}
+          ) : (
+            <MotionInView delay={motion.quick} distance={10} duration={motion.standard}>
+              <View style={styles.slimHeader}>
+                <View style={styles.heroAccentRow}>
+                  <Text style={styles.eyebrow}>{eyebrow}</Text>
+                  <View style={styles.heroAccentLine} />
+                </View>
+                <Text style={styles.slimTitle} accessibilityRole="header">
+                  {title}
+                </Text>
+                {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+              </View>
+            </MotionInView>
+          )}
           {children}
         </ScrollView>
       </SafeAreaView>
@@ -673,5 +690,18 @@ const styles = StyleSheet.create({
   subtitleCompact: {
     lineHeight: 22,
     fontSize: 14.5,
+  },
+  /* Slim page header for showHero={false} screens */
+  slimHeader: {
+    gap: spacing.xs + 2,
+  },
+  slimTitle: {
+    ...textStyles.display,
+    color: colors.text,
+    fontSize: 24,
+    lineHeight: 30,
+    textShadowColor: 'rgba(0, 0, 0, 0.4)',
+    textShadowRadius: 30,
+    textShadowOffset: { width: 0, height: 2 },
   },
 });
