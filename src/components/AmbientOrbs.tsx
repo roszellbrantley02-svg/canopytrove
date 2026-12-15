@@ -1,5 +1,6 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
+import type { DimensionValue } from 'react-native';
 import Animated, {
   Easing,
   useSharedValue,
@@ -11,20 +12,92 @@ import Animated, {
 import { colors } from '../theme/tokens';
 
 /**
- * Slow-drifting ambient orbs for the ScreenShell background.
+ * Ambient background layer for ScreenShell: drifting orbs + twinkling stars.
  *
- * Two large translucent circles (green + gold) gently float up and down on
- * offset loops (~20s each) with a subtle opacity "breathe" that makes them
- * feel alive without demanding attention.
+ * Orbs — two large translucent circles (green + gold) that float up and down
+ * on offset loops (~20s each) with a subtle opacity breathe.
+ * Stars — a seeded galaxy field of tiny white/green/gold dots, each twinkling
+ * on its own duration/delay so the sky shimmers instead of blinking in sync.
  *
  * Native: Reanimated worklets (withRepeat/withTiming) run on the UI thread —
  *   zero JS frames per tick, no jank during scroll.
- * Web:    Reanimated 4 CSS animations compile to pure CSS @keyframes injected
- *         into a <style> tag — GPU-composited transform+opacity, no babel
- *         worklet plugin needed, no JS frames at all.
+ * Web:    CSS @keyframes injected once into <style> tags; each star gets an
+ *         inline `animation` with a negative delay so they start mid-cycle.
+ *         GPU-composited opacity loops, no babel worklet plugin needed.
  */
 
 const isWeb = Platform.OS === 'web';
+
+// ---------------------------------------------------------------------------
+// Seeded starfield generation (stable positions across renders/reloads)
+// ---------------------------------------------------------------------------
+
+/** Deterministic PRNG so the sky looks identical every mount. */
+function mulberry32(seed: number) {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+type StarConfig = {
+  top: DimensionValue;
+  left: DimensionValue;
+  size: number;
+  color: string;
+  /** Twinkle cycle duration in ms. */
+  durationMs: number;
+  /** Opacity at the bright peak of the twinkle. */
+  peakOpacity: number;
+  /** Dimmest point — never fully zero so stars feel permanent, not flashing. */
+  lowOpacity: number;
+  /** True for the handful of "bright" stars that get a soft glow halo. */
+  glow: boolean;
+};
+
+/** Mostly warm white, sprinkled with green + gold tints for depth. */
+function starColor(rand: () => number): string {
+  const roll = rand();
+  if (roll < 0.72) return 'rgba(255,251,247,1)'; // warm white
+  if (roll < 0.86) return 'rgba(143,255,209,1)'; // canopy green
+  if (roll < 0.95) return 'rgba(245,200,106,1)'; // gold
+  return 'rgba(184,246,255,1)'; // icy cyan
+}
+
+const STAR_COUNT = 52;
+
+function buildStarfield(): StarConfig[] {
+  const rand = mulberry32(0xc47e5);
+  const stars: StarConfig[] = [];
+  for (let i = 0; i < STAR_COUNT; i += 1) {
+    // Bias sizes small — a galaxy is mostly faint dust with few bright stars.
+    const sizeRoll = rand();
+    const size = sizeRoll < 0.62 ? 1 : sizeRoll < 0.9 ? 1.5 : sizeRoll < 0.98 ? 2 : 3;
+    // Slightly larger stars twinkle brighter and glow more often.
+    const bright = size >= 2 && rand() < 0.7;
+    stars.push({
+      top: `${Math.round(rand() * 96 + 1)}%`,
+      left: `${Math.round(rand() * 96 + 1)}%`,
+      size,
+      color: starColor(rand),
+      durationMs: Math.round(2600 + rand() * 4800), // 2.6s – 7.4s
+      peakOpacity: bright ? 0.55 + rand() * 0.35 : 0.3 + rand() * 0.3,
+      lowOpacity: 0.06 + rand() * 0.12,
+      glow: bright && size >= 2,
+    });
+  }
+  return stars;
+}
+
+const STARS = buildStarfield();
+
+// ---------------------------------------------------------------------------
+// Drifting orbs (config shared by native worklet + web CSS paths)
+// ---------------------------------------------------------------------------
 
 type OrbConfig = {
   top: number;
@@ -72,8 +145,23 @@ const ORBS: OrbConfig[] = [
   },
 ];
 
+function orbBaseStyle(config: OrbConfig) {
+  return {
+    top: config.top,
+    right: config.right ?? undefined,
+    left: config.left ?? undefined,
+    width: config.size,
+    height: config.size,
+    backgroundColor: config.color,
+    shadowColor: config.shadowColor,
+    shadowOpacity: config.shadowOpacity,
+    shadowRadius: config.shadowRadius,
+    elevation: config.elevation,
+  } as const;
+}
+
 // ---------------------------------------------------------------------------
-// Native: Reanimated worklet loop
+// Native paths — Reanimated worklet loops (UI thread)
 // ---------------------------------------------------------------------------
 
 function NativeDriftingOrb({ config }: { config: OrbConfig }) {
@@ -119,89 +207,136 @@ function NativeDriftingOrb({ config }: { config: OrbConfig }) {
     opacity: breathe.value,
   }));
 
+  return <Animated.View pointerEvents="none" style={[styles.orb, orbBaseStyle(config), animatedStyle]} />;
+}
+
+function NativeTwinkleStar({ config }: { config: StarConfig }) {
+  const twinkle = useSharedValue(config.lowOpacity);
+
+  React.useEffect(() => {
+    // Reverse-repeat ping-pong between dim and peak — smooth sine-ish shimmer.
+    twinkle.set(
+      withRepeat(
+        withSequence(
+          withTiming(config.peakOpacity, {
+            duration: config.durationMs / 2,
+            easing: Easing.inOut(Easing.sin),
+          }),
+          withTiming(config.lowOpacity, {
+            duration: config.durationMs / 2,
+            easing: Easing.inOut(Easing.sin),
+          }),
+        ),
+        -1,
+      ),
+    );
+  }, [config, twinkle]);
+
+  const animatedStyle = useAnimatedStyle(() => ({ opacity: twinkle.value }));
+
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.orb, orbBaseStyle(config), animatedStyle]}
+      style={[styles.star, starBaseStyle(config), animatedStyle]}
     />
   );
 }
 
 // ---------------------------------------------------------------------------
-// Web: CSS animation via inline <style> + keyframes
+// Web paths — CSS keyframes injected once into document head
 // ---------------------------------------------------------------------------
 
-/** Inject a single @keyframes rule per orb into the document head (once). */
-function useWebKeyframes(config: OrbConfig, index: number) {
-  const name = `ct-orb-drift-${index}`;
-
+/** Inject the shared twinkle keyframe variants + orb drift rules (once). */
+function useWebAmbientKeyframes() {
   React.useEffect(() => {
     if (!isWeb || typeof document === 'undefined') return;
 
-    const id = `${name}-kf`;
+    const id = 'ct-ambient-kf';
     if (document.getElementById(id)) return;
+
+    // Two twinkle variants with different curves so no two stars look alike.
+    const rules: string[] = [
+      `@keyframes ct-star-tw-a { 0% { opacity: var(--lo); } 50% { opacity: var(--hi); } 100% { opacity: var(--lo); } }`,
+      `@keyframes ct-star-tw-b { 0% { opacity: var(--lo); } 38% { opacity: var(--hi); } 62% { opacity: calc(var(--hi) * 0.55); } 100% { opacity: var(--lo); } }`,
+    ];
+
+    ORBS.forEach((orb, i) => {
+      const up = orb.driftUp;
+      rules.push(`
+        @keyframes ct-orb-drift-${i} {
+          0%   { transform: translateY(0); opacity: ${orb.baseOpacity * 0.85}; }
+          25%  { transform: translateY(${up}px); opacity: ${orb.baseOpacity}; }
+          50%  { transform: translateY(0); opacity: ${orb.baseOpacity * 0.72}; }
+          75%  { transform: translateY(${up * 0.6}px); opacity: ${orb.baseOpacity * 0.9}; }
+          100% { transform: translateY(0); opacity: ${orb.baseOpacity * 0.85}; }
+        }
+      `);
+    });
 
     const style = document.createElement('style');
     style.id = id;
-    // Combine drift + breathe into one keyframe so they share a timeline.
-    // Drift: 0% → 50% up, 50% → 100% back. Breathe: independent sine-ish.
-    style.textContent = `
-      @keyframes ${name} {
-        0%   { transform: translateY(0); opacity: ${config.baseOpacity * 0.85}; }
-        25%  { transform: translateY(${config.driftUp}px); opacity: ${config.baseOpacity}; }
-        50%  { transform: translateY(0); opacity: ${config.baseOpacity * 0.72}; }
-        75%  { transform: translateY(${config.driftUp * 0.6}px); opacity: ${config.baseOpacity * 0.9}; }
-        100% { transform: translateY(0); opacity: ${config.baseOpacity * 0.85}; }
-      }
-    `;
+    style.textContent = rules.join('\n');
     document.head.appendChild(style);
-  }, [config, name]);
-
-  return name;
+  }, []);
 }
 
 function WebDriftingOrb({ config, index }: { config: OrbConfig; index: number }) {
-  const animName = useWebKeyframes(config, index);
-
-  // react-native-web applies `animation`/`willChange` straight through to the
-  // DOM; RN's ViewStyle types don't declare them yet, hence the cast.
+  // react-native-web passes `animation`/`willChange` straight to the DOM;
+  // RN's ViewStyle types don't declare them yet, hence the cast.
   const webAnimStyle = {
-    animation: `${animName} ${config.durationMs}ms ease-in-out infinite`,
+    animation: `ct-orb-drift-${index} ${config.durationMs}ms ease-in-out infinite`,
     willChange: 'transform, opacity',
   } as unknown as React.ComponentProps<typeof View>['style'];
 
-  return (
-    <View pointerEvents="none" style={[styles.orb, orbBaseStyle(config), webAnimStyle]} />
-  );
+  return <View pointerEvents="none" style={[styles.orb, orbBaseStyle(config), webAnimStyle]} />;
+}
+
+function WebTwinkleStar({ config, index }: { config: StarConfig; index: number }) {
+  const variant = index % 2 === 0 ? 'ct-star-tw-a' : 'ct-star-tw-b';
+  // Negative delay starts each star mid-cycle so the sky is already shimmering
+  // on first paint instead of blinking in unison.
+  const webAnimStyle = {
+    animation: `${variant} ${config.durationMs}ms ease-in-out infinite`,
+    animationDelay: `-${Math.round((index * 733) % config.durationMs)}ms`,
+    '--lo': config.lowOpacity,
+    '--hi': config.peakOpacity,
+  } as unknown as React.ComponentProps<typeof View>['style'];
+
+  return <View pointerEvents="none" style={[styles.star, starBaseStyle(config), webAnimStyle]} />;
 }
 
 // ---------------------------------------------------------------------------
-// Shared base style + export
+// Shared base styles + export
 // ---------------------------------------------------------------------------
 
-function orbBaseStyle(config: OrbConfig) {
+function starBaseStyle(config: StarConfig) {
+  const glowTint = config.glow ? config.color : undefined;
   return {
     top: config.top,
-    right: config.right ?? undefined,
-    left: config.left ?? undefined,
+    left: config.left,
     width: config.size,
     height: config.size,
     backgroundColor: config.color,
-    shadowColor: config.shadowColor,
-    shadowOpacity: config.shadowOpacity,
-    shadowRadius: config.shadowRadius,
-    elevation: config.elevation,
-  } as const;
+    opacity: config.lowOpacity + (config.peakOpacity - config.lowOpacity) * 0.5,
+    ...(glowTint
+      ? { shadowColor: glowTint, shadowOpacity: 0.8, shadowRadius: config.size * 2.5 }
+      : null),
+  };
 }
 
 export function AmbientOrbs() {
+  useWebAmbientKeyframes();
+
   return (
     <>
       {ORBS.map((config, i) =>
+        isWeb ? <WebDriftingOrb key={`orb-${i}`} config={config} index={i} /> : <NativeDriftingOrb key={`orb-${i}`} config={config} />,
+      )}
+      {STARS.map((config, i) =>
         isWeb ? (
-          <WebDriftingOrb key={i} config={config} index={i} />
+          <WebTwinkleStar key={`star-${i}`} config={config} index={i} />
         ) : (
-          <NativeDriftingOrb key={i} config={config} />
+          <NativeTwinkleStar key={`star-${i}`} config={config} />
         ),
       )}
     </>
@@ -210,6 +345,10 @@ export function AmbientOrbs() {
 
 const styles = StyleSheet.create({
   orb: {
+    position: 'absolute',
+    borderRadius: 999,
+  },
+  star: {
     position: 'absolute',
     borderRadius: 999,
   },

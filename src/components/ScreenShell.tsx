@@ -11,7 +11,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import type { DimensionValue } from 'react-native';
+
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { brand } from '../config/brand';
@@ -23,20 +23,6 @@ import { MotionInView } from './MotionInView';
 import { buildWebBackResetState, getWebBackLabel } from './screenShellNavigation';
 import { colors, fontFamilies, motion, radii, spacing, textStyles } from '../theme/tokens';
 import { useAdaptiveMotion } from '../hooks/useAdaptiveMotion';
-
-/** Fixed star positions for the deep-space ambient layer. */
-const STARS: Array<{ top: DimensionValue; left: DimensionValue; size: number; color: string }> = [
-  { top: '6%', left: '20%', size: 1.5, color: 'rgba(255,251,247,0.45)' },
-  { top: '4%', left: '65%', size: 1.5, color: 'rgba(255,251,247,0.3)' },
-  { top: '12%', left: '82%', size: 2, color: 'rgba(143,255,209,0.45)' },
-  { top: '14%', left: '38%', size: 1.5, color: 'rgba(255,251,247,0.25)' },
-  { top: '24%', left: '6%', size: 1.5, color: 'rgba(245,200,106,0.4)' },
-  { top: '32%', left: '90%', size: 2, color: 'rgba(255,251,247,0.25)' },
-  { top: '42%', left: '28%', size: 1.5, color: 'rgba(255,251,247,0.18)' },
-  { top: '56%', left: '58%', size: 1.5, color: 'rgba(143,255,209,0.24)' },
-  { top: '68%', left: '13%', size: 1.5, color: 'rgba(255,251,247,0.16)' },
-  { top: '74%', left: '78%', size: 2, color: 'rgba(245,200,106,0.25)' },
-];
 
 type ScreenShellProps = PropsWithChildren<{
   eyebrow: string;
@@ -178,16 +164,6 @@ export function ScreenShell({
               },
         ]}
       >
-        {/* Starfield — deep space texture */}
-        {STARS.map((star, i) => (
-          <View
-            key={i}
-            style={[
-              styles.star,
-              { top: star.top, left: star.left, width: star.size, height: star.size, backgroundColor: star.color },
-            ]}
-          />
-        ))}
         {isAndroid ? <View style={[styles.ambientHalo, styles.ambientHaloPrimary]} /> : null}
         {isAndroid ? <View style={[styles.ambientHalo, styles.ambientHaloWarm]} /> : null}
         {/* Slow-drifting ambient orbs — Reanimated UI-thread loops */}
@@ -437,11 +413,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
     paddingBottom: 128,
-  },
-  /* Starfield dots */
-  star: {
-    position: 'absolute',
-    borderRadius: 999,
   },
   topBar: {
     flexDirection: 'row',
