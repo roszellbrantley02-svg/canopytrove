@@ -15,6 +15,15 @@ const modelMocks = vi.hoisted(() => ({
 
 vi.mock('react-native', () => ({
   Pressable: 'Pressable',
+  Animated: {
+    View: 'AnimatedView',
+    Value: class MockValue {
+      constructor(public value: number) {}
+      setValue(v: number) { this.value = v; }
+    },
+    spring: () => ({ start: (cb?: () => void) => cb?.(), stop: () => undefined }),
+  },
+  Vibration: { vibrate: () => undefined },
   StyleSheet: {
     create: <T,>(styles: T): T => styles,
   },

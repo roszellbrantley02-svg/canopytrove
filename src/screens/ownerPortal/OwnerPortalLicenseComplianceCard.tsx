@@ -1,6 +1,7 @@
 import React from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { HapticPressable } from '../../components/HapticPressable';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import { colors, radii, spacing, typography } from '../../theme/tokens';
 import type {
@@ -226,22 +227,24 @@ export function OwnerPortalLicenseComplianceCard({ workspace, isSaving = false, 
         ) : null}
 
         <View style={styles.buttonRow}>
-          <Pressable
+          <HapticPressable
             onPress={() => {
               void handleSave();
             }}
+            hapticType="selection"
             style={[styles.primaryButton, (!hasChanges || isSaving) && styles.buttonDisabled]}
           >
             <Text style={styles.primaryButtonText}>
               {isSaving ? 'Saving…' : 'Save renewal record'}
             </Text>
-          </Pressable>
-          <Pressable
+          </HapticPressable>
+          <HapticPressable
             onPress={resetDraft}
+            hapticType="selection"
             style={[styles.secondaryButton, (!hasChanges || isSaving) && styles.buttonDisabled]}
           >
             <Text style={styles.secondaryButtonText}>Reset</Text>
-          </Pressable>
+          </HapticPressable>
         </View>
       </View>
 

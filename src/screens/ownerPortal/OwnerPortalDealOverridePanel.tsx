@@ -1,6 +1,7 @@
 import { colors } from '../../theme/tokens';
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
+import { HapticPressable } from '../../components/HapticPressable';
 import {
   clearAllStorefrontPromotionOverrides,
   saveStorefrontPromotionOverrides,
@@ -231,9 +232,10 @@ export function OwnerPortalDealOverridePanel({
           {visibleStorefronts.map((storefront) => {
             const selected = storefront.id === selectedStorefront.id;
             return (
-              <Pressable
+              <HapticPressable
                 key={storefront.id}
                 onPress={() => setSelectedStorefrontId(storefront.id)}
+                hapticType="selection"
                 style={[styles.resultCard, selected && styles.resultCardSelected]}
               >
                 <View style={styles.resultBody}>
@@ -245,7 +247,7 @@ export function OwnerPortalDealOverridePanel({
                 <Text style={styles.helperText}>
                   {selected ? 'Selected below' : 'Choose this storefront'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             );
           })}
         </View>
@@ -285,9 +287,10 @@ export function OwnerPortalDealOverridePanel({
             style={[styles.input, styles.inlineInput]}
             maxLength={24}
           />
-          <Pressable
+          <HapticPressable
             disabled={!canAddBatchBadge}
             onPress={() => handleAddBatchBadge(batchBadgeDraft)}
+            hapticType="selection"
             style={[
               styles.secondaryButton,
               styles.inlineButton,
@@ -295,15 +298,16 @@ export function OwnerPortalDealOverridePanel({
             ]}
           >
             <Text style={styles.secondaryButtonText}>Add Badge</Text>
-          </Pressable>
+          </HapticPressable>
         </View>
 
         <View style={styles.row}>
           {QUICK_BADGES.map((badge) => (
-            <Pressable
+            <HapticPressable
               key={badge}
               disabled={normalizedBatchBadges.length >= MAX_STOREFRONT_PROMOTION_BADGES}
               onPress={() => handleAddBatchBadge(badge)}
+              hapticType="selection"
               style={[
                 styles.choiceChip,
                 normalizedBatchBadges.includes(badge) && styles.choiceChipSelected,
@@ -321,22 +325,23 @@ export function OwnerPortalDealOverridePanel({
               >
                 {badge}
               </Text>
-            </Pressable>
+            </HapticPressable>
           ))}
         </View>
 
         <View style={styles.wrapRow}>
           {normalizedBatchBadges.length ? (
             normalizedBatchBadges.map((badge) => (
-              <Pressable
+              <HapticPressable
                 key={badge}
                 onPress={() => handleRemoveBatchBadge(badge)}
+                hapticType="selection"
                 style={[styles.liveBadgeChip, styles.liveBadgeChipActive]}
               >
                 <Text numberOfLines={1} style={styles.liveBadgeChipText}>
                   {badge} x
                 </Text>
-              </Pressable>
+              </HapticPressable>
             ))
           ) : (
             <Text style={styles.helperText}>
@@ -351,15 +356,16 @@ export function OwnerPortalDealOverridePanel({
             {DURATION_OPTIONS.map((option) => {
               const selected = option.hours === durationHours;
               return (
-                <Pressable
+                <HapticPressable
                   key={option.label}
                   onPress={() => setDurationHours(option.hours)}
+                  hapticType="selection"
                   style={[styles.choiceChip, selected && styles.choiceChipSelected]}
                 >
                   <Text style={[styles.choiceChipText, selected && styles.choiceChipTextSelected]}>
                     {option.label}
                   </Text>
-                </Pressable>
+                </HapticPressable>
               );
             })}
           </View>
@@ -373,12 +379,13 @@ export function OwnerPortalDealOverridePanel({
               style={[styles.input, styles.inlineInput]}
               maxLength={3}
             />
-            <Pressable
+            <HapticPressable
               disabled={!hasCustomDuration}
               onPress={() => {
                 setDurationHours(customDurationHours);
                 setStatusText(null);
               }}
+              hapticType="selection"
               style={[
                 styles.secondaryButton,
                 styles.inlineButton,
@@ -386,7 +393,7 @@ export function OwnerPortalDealOverridePanel({
               ]}
             >
               <Text style={styles.secondaryButtonText}>Use Custom</Text>
-            </Pressable>
+            </HapticPressable>
           </View>
           <Text style={styles.helperText}>Custom duration accepts 1 to 720 hours.</Text>
         </View>
@@ -394,11 +401,12 @@ export function OwnerPortalDealOverridePanel({
         {statusText ? <Text style={styles.helperText}>{statusText}</Text> : null}
 
         <View style={styles.inlineActionRow}>
-          <Pressable
+          <HapticPressable
             disabled={isSavingAll}
             onPress={() => {
               void handleApplyToAll();
             }}
+            hapticType="selection"
             style={[
               styles.primaryButton,
               styles.inlineButtonPrimary,
@@ -408,12 +416,13 @@ export function OwnerPortalDealOverridePanel({
             <Text style={styles.primaryButtonText}>
               {isSavingAll ? 'Saving...' : 'Apply To Every Card'}
             </Text>
-          </Pressable>
-          <Pressable
+          </HapticPressable>
+          <HapticPressable
             disabled={isSavingAll}
             onPress={() => {
               void handleClearAll();
             }}
+            hapticType="selection"
             style={[
               styles.secondaryButton,
               styles.inlineButton,
@@ -421,7 +430,7 @@ export function OwnerPortalDealOverridePanel({
             ]}
           >
             <Text style={styles.secondaryButtonText}>Clear All</Text>
-          </Pressable>
+          </HapticPressable>
         </View>
       </View>
     </View>

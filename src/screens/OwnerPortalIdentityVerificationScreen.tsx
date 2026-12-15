@@ -3,7 +3,8 @@ import { colors } from '../theme/tokens';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -34,6 +35,7 @@ function OwnerPortalIdentityVerificationPreview() {
       title="Identity verification."
       subtitle="Review the identity step with preview data."
       headerPill="Preview"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
@@ -98,12 +100,13 @@ function OwnerPortalIdentityVerificationPreview() {
               ]}
             />
             <View style={styles.ctaPanel}>
-              <Pressable
+              <HapticPressable
                 onPress={() => navigation.navigate('OwnerPortalSubscription')}
+                hapticType="selection"
                 style={styles.primaryButton}
               >
                 <Text style={styles.primaryButtonText}>Continue To Owner Access</Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </View>
         </SectionCard>
@@ -139,6 +142,7 @@ function OwnerPortalIdentityVerificationLive() {
       title="Identity verification."
       subtitle="Verify your identity securely through Stripe. Scan your government-issued ID and take a selfie."
       headerPill="Verification"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
@@ -233,7 +237,7 @@ function OwnerPortalIdentityVerificationLive() {
                             Driver's license, state ID, or passport.
                           </Text>
                         </View>
-                        <AppUiIcon name="document-text-outline" size={20} color="#F5C86A" />
+                        <AppUiIcon name="document-text-outline" size={20} color={colors.gold} />
                       </View>
                     </View>
 
@@ -246,7 +250,7 @@ function OwnerPortalIdentityVerificationLive() {
                             Live camera capture matches your face to your ID photo.
                           </Text>
                         </View>
-                        <AppUiIcon name="camera-outline" size={20} color="#F5C86A" />
+                        <AppUiIcon name="camera-outline" size={20} color={colors.gold} />
                       </View>
                     </View>
 
@@ -259,7 +263,7 @@ function OwnerPortalIdentityVerificationLive() {
                             Stripe checks authenticity and biometric match automatically.
                           </Text>
                         </View>
-                        <AppUiIcon name="checkmark-circle-outline" size={20} color="#F5C86A" />
+                        <AppUiIcon name="checkmark-circle-outline" size={20} color={colors.gold} />
                       </View>
                     </View>
                   </View>
@@ -278,16 +282,21 @@ function OwnerPortalIdentityVerificationLive() {
                       : 'Start identity verification'}
                   </Text>
                 </View>
-                <AppUiIcon name="person-circle-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="person-circle-outline" size={20} color={colors.gold} />
               </View>
               {verificationStarted || isProcessing ? (
-                <Pressable onPress={checkStatus} style={styles.primaryButton}>
+                <HapticPressable
+                  onPress={checkStatus}
+                  hapticType="selection"
+                  style={styles.primaryButton}
+                >
                   <Text style={styles.primaryButtonText}>Check Verification Status</Text>
-                </Pressable>
+                </HapticPressable>
               ) : (
-                <Pressable
+                <HapticPressable
                   disabled={isSubmitDisabled}
                   onPress={startVerification}
+                  hapticType="selection"
                   style={[styles.primaryButton, isSubmitDisabled && styles.buttonDisabled]}
                 >
                   <Text style={styles.primaryButtonText}>
@@ -297,7 +306,7 @@ function OwnerPortalIdentityVerificationLive() {
                         ? 'Identity Verified'
                         : 'Verify My Identity'}
                   </Text>
-                </Pressable>
+                </HapticPressable>
               )}
             </View>
           </View>

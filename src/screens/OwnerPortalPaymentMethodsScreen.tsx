@@ -1,7 +1,8 @@
 import React from 'react';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { HapticPressable } from '../components/HapticPressable';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { InlineFeedbackPanel } from '../components/InlineFeedbackPanel';
 import { MotionInView } from '../components/MotionInView';
@@ -216,6 +217,7 @@ function OwnerPortalPaymentMethodsScreenInner() {
         title="Payment methods"
         subtitle="Loading your current declaration..."
         headerPill="Payments"
+        showHero={false}
       />
     );
   }
@@ -226,8 +228,9 @@ function OwnerPortalPaymentMethodsScreenInner() {
       title="Payment methods"
       subtitle="Tell shoppers exactly what you accept. Your declaration overrides automated signals from Google and community reports."
       headerPill="Payments"
+      showHero={false}
     >
-      <ScrollView contentContainerStyle={sharedStyles.form}>
+      <View style={sharedStyles.form}>
         {errorText ? <InlineFeedbackPanel title="Error" tone="danger" body={errorText} /> : null}
         {noticeText ? (
           <InlineFeedbackPanel title="Payment methods" tone="info" body={noticeText} />
@@ -243,14 +246,15 @@ function OwnerPortalPaymentMethodsScreenInner() {
                   Self-declaring accepted payment methods is a Growth ($149/mo) feature. Upgrade to
                   override Google Places data and stamp your listing as owner-verified.
                 </Text>
-                <Pressable
+                <HapticPressable
                   accessibilityRole="button"
                   accessibilityLabel="Review Growth plan"
                   onPress={() => navigation.navigate('OwnerPortalSubscription', undefined)}
+                  hapticType="selection"
                   style={localStyles.upgradeButton}
                 >
                   <Text style={localStyles.upgradeButtonText}>Review Growth plan</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             </View>
           </MotionInView>
@@ -263,11 +267,12 @@ function OwnerPortalPaymentMethodsScreenInner() {
           >
             <View style={localStyles.methodList}>
               {METHOD_ROWS.map((row) => (
-                <Pressable
+                <HapticPressable
                   key={row.id}
                   accessibilityRole="switch"
                   accessibilityLabel={`${row.label} accepted`}
                   accessibilityState={{ checked: methods[row.id], disabled: !isGrowthOrAbove }}
+                  hapticType="selection"
                   onPress={() => {
                     if (!isGrowthOrAbove) {
                       navigation.navigate('OwnerPortalSubscription', undefined);
@@ -290,7 +295,7 @@ function OwnerPortalPaymentMethodsScreenInner() {
                   <View style={methods[row.id] ? localStyles.toggleOn : localStyles.toggleOff}>
                     <View style={localStyles.toggleThumb} />
                   </View>
-                </Pressable>
+                </HapticPressable>
               ))}
             </View>
           </SectionCard>
@@ -301,13 +306,14 @@ function OwnerPortalPaymentMethodsScreenInner() {
         ) : null}
 
         <MotionInView delay={140}>
-          <Pressable
+          <HapticPressable
             accessibilityRole="button"
             accessibilityLabel={isGrowthOrAbove ? 'Save payment methods' : 'Upgrade to Growth'}
             accessibilityState={{
               disabled: isSaving || (isGrowthOrAbove && !hasUnsavedChanges),
             }}
             disabled={isSaving || (isGrowthOrAbove && !hasUnsavedChanges)}
+            hapticType="selection"
             onPress={handleSave}
             style={[
               sharedStyles.primaryButton,
@@ -321,9 +327,9 @@ function OwnerPortalPaymentMethodsScreenInner() {
                   ? 'Save payment methods'
                   : 'Upgrade to Growth'}
             </Text>
-          </Pressable>
+          </HapticPressable>
         </MotionInView>
-      </ScrollView>
+      </View>
     </ScreenShell>
   );
 }

@@ -3,7 +3,8 @@ import React from 'react';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -50,6 +51,7 @@ function OwnerPortalBusinessVerificationPreview() {
       title="Business verification."
       subtitle="Review the business proof step with preview files."
       headerPill="Preview"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
@@ -187,7 +189,7 @@ function OwnerPortalBusinessVerificationPreview() {
                       Business license proof for layout review.
                     </Text>
                   </View>
-                  <AppUiIcon name="document-text-outline" size={20} color="#F5C86A" />
+                  <AppUiIcon name="document-text-outline" size={20} color={colors.gold} />
                 </View>
               </View>
 
@@ -200,18 +202,19 @@ function OwnerPortalBusinessVerificationPreview() {
                       Registration proof for preview review.
                     </Text>
                   </View>
-                  <AppUiIcon name="document-attach-outline" size={20} color="#F5C86A" />
+                  <AppUiIcon name="document-attach-outline" size={20} color={colors.gold} />
                 </View>
               </View>
             </View>
 
             <View style={styles.ctaPanel}>
-              <Pressable
+              <HapticPressable
                 onPress={() => navigation.navigate('OwnerPortalIdentityVerification')}
+                hapticType="selection"
                 style={styles.primaryButton}
               >
                 <Text style={styles.primaryButtonText}>Continue To Identity Review</Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </View>
         </SectionCard>
@@ -229,6 +232,7 @@ function OwnerPortalBusinessVerificationLive() {
       title="Business verification."
       subtitle="Upload business proof so Canopy Trove can confirm your storefront claim."
       headerPill="Verification"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
@@ -391,11 +395,15 @@ function OwnerPortalBusinessVerificationLive() {
                         </Text>
                         <Text style={styles.onboardingFileHint}>Upload business license.</Text>
                       </View>
-                      <AppUiIcon name="document-text-outline" size={20} color="#F5C86A" />
+                      <AppUiIcon name="document-text-outline" size={20} color={colors.gold} />
                     </View>
-                    <Pressable onPress={model.chooseLicenseFile} style={styles.secondaryButton}>
+                    <HapticPressable
+                      onPress={model.chooseLicenseFile}
+                      hapticType="selection"
+                      style={styles.secondaryButton}
+                    >
                       <Text style={styles.secondaryButtonText}>Choose License File</Text>
-                    </Pressable>
+                    </HapticPressable>
                   </View>
 
                   <View style={styles.onboardingFileCard}>
@@ -407,11 +415,15 @@ function OwnerPortalBusinessVerificationLive() {
                         </Text>
                         <Text style={styles.onboardingFileHint}>Upload registration proof.</Text>
                       </View>
-                      <AppUiIcon name="document-attach-outline" size={20} color="#F5C86A" />
+                      <AppUiIcon name="document-attach-outline" size={20} color={colors.gold} />
                     </View>
-                    <Pressable onPress={model.chooseBusinessDocFile} style={styles.secondaryButton}>
+                    <HapticPressable
+                      onPress={model.chooseBusinessDocFile}
+                      hapticType="selection"
+                      style={styles.secondaryButton}
+                    >
                       <Text style={styles.secondaryButtonText}>Choose Business Document</Text>
-                    </Pressable>
+                    </HapticPressable>
                   </View>
                 </View>
               </>
@@ -424,17 +436,18 @@ function OwnerPortalBusinessVerificationLive() {
                 <View style={styles.splitHeaderCopy}>
                   <Text style={styles.sectionEyebrow}>Submit business review</Text>
                 </View>
-                <AppUiIcon name="shield-checkmark-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="shield-checkmark-outline" size={20} color={colors.gold} />
               </View>
-              <Pressable
+              <HapticPressable
                 disabled={model.isSubmitDisabled}
                 onPress={model.submit}
+                hapticType="selection"
                 style={[styles.primaryButton, model.isSubmitDisabled && styles.buttonDisabled]}
               >
                 <Text style={styles.primaryButtonText}>
                   {model.isSubmitting ? 'Submitting...' : 'Submit Business Verification'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </View>
         </SectionCard>

@@ -1,6 +1,7 @@
 import { colors } from '../../theme/tokens';
 import React from 'react';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
+import { HapticPressable } from '../../components/HapticPressable';
 import { StorefrontRouteCard } from '../../components/StorefrontRouteCard';
 import {
   clearStorefrontPromotionOverride,
@@ -200,9 +201,10 @@ export function OwnerPortalDealBadgeEditor({ storefront }: OwnerPortalDealBadgeE
           style={[styles.input, styles.inlineInput]}
           maxLength={24}
         />
-        <Pressable
+        <HapticPressable
           disabled={!canAddBadge}
           onPress={() => handleAddBadge(badgeDraft)}
+          hapticType="selection"
           style={[
             styles.secondaryButton,
             styles.inlineButton,
@@ -210,15 +212,16 @@ export function OwnerPortalDealBadgeEditor({ storefront }: OwnerPortalDealBadgeE
           ]}
         >
           <Text style={styles.secondaryButtonText}>Add Badge</Text>
-        </Pressable>
+        </HapticPressable>
       </View>
 
       <View style={styles.row}>
         {quickBadges.map((badge) => (
-          <Pressable
+          <HapticPressable
             key={badge}
             disabled={normalizedBadges.length >= MAX_STOREFRONT_PROMOTION_BADGES}
             onPress={() => handleAddBadge(badge)}
+            hapticType="selection"
             style={[
               styles.choiceChip,
               normalizedBadges.includes(badge) && styles.choiceChipSelected,
@@ -236,22 +239,23 @@ export function OwnerPortalDealBadgeEditor({ storefront }: OwnerPortalDealBadgeE
             >
               {badge}
             </Text>
-          </Pressable>
+          </HapticPressable>
         ))}
       </View>
 
       <View style={styles.wrapRow}>
         {normalizedBadges.length ? (
           normalizedBadges.map((badge) => (
-            <Pressable
+            <HapticPressable
               key={badge}
               onPress={() => handleRemoveBadge(badge)}
+              hapticType="selection"
               style={[styles.liveBadgeChip, styles.liveBadgeChipActive]}
             >
               <Text numberOfLines={1} style={styles.liveBadgeChipText}>
                 {badge} x
               </Text>
-            </Pressable>
+            </HapticPressable>
           ))
         ) : (
           <Text style={styles.helperText}>
@@ -272,15 +276,16 @@ export function OwnerPortalDealBadgeEditor({ storefront }: OwnerPortalDealBadgeE
           {DURATION_OPTIONS.map((option) => {
             const selected = option.hours === durationHours;
             return (
-              <Pressable
+              <HapticPressable
                 key={option.label}
                 onPress={() => setDurationHours(option.hours)}
+                hapticType="selection"
                 style={[styles.choiceChip, selected && styles.choiceChipSelected]}
               >
                 <Text style={[styles.choiceChipText, selected && styles.choiceChipTextSelected]}>
                   {option.label}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             );
           })}
         </View>
@@ -294,12 +299,13 @@ export function OwnerPortalDealBadgeEditor({ storefront }: OwnerPortalDealBadgeE
             style={[styles.input, styles.inlineInput]}
             maxLength={3}
           />
-          <Pressable
+          <HapticPressable
             disabled={!hasCustomDuration}
             onPress={() => {
               setDurationHours(customDurationHours);
               setStatusText(null);
             }}
+            hapticType="selection"
             style={[
               styles.secondaryButton,
               styles.inlineButton,
@@ -307,7 +313,7 @@ export function OwnerPortalDealBadgeEditor({ storefront }: OwnerPortalDealBadgeE
             ]}
           >
             <Text style={styles.secondaryButtonText}>Use Custom</Text>
-          </Pressable>
+          </HapticPressable>
         </View>
         <Text style={styles.helperText}>Custom duration accepts 1 to 720 hours.</Text>
       </View>
@@ -318,11 +324,12 @@ export function OwnerPortalDealBadgeEditor({ storefront }: OwnerPortalDealBadgeE
       {statusText ? <Text style={styles.helperText}>{statusText}</Text> : null}
 
       <View style={styles.inlineActionRow}>
-        <Pressable
+        <HapticPressable
           disabled={isSaving}
           onPress={() => {
             void handleSave();
           }}
+          hapticType="selection"
           style={[
             styles.primaryButton,
             styles.inlineButtonPrimary,
@@ -332,12 +339,13 @@ export function OwnerPortalDealBadgeEditor({ storefront }: OwnerPortalDealBadgeE
           <Text style={styles.primaryButtonText}>
             {isSaving ? 'Saving...' : isAndroid ? 'Save Update' : 'Save Deal'}
           </Text>
-        </Pressable>
-        <Pressable
+        </HapticPressable>
+        <HapticPressable
           disabled={isSaving || normalizedBadges.length === 0}
           onPress={() => {
             void handleClear();
           }}
+          hapticType="selection"
           style={[
             styles.secondaryButton,
             styles.inlineButton,
@@ -347,7 +355,7 @@ export function OwnerPortalDealBadgeEditor({ storefront }: OwnerPortalDealBadgeE
           <Text style={styles.secondaryButtonText}>
             {isAndroid ? 'Clear Update' : 'Clear Hot Deal'}
           </Text>
-        </Pressable>
+        </HapticPressable>
       </View>
     </View>
   );

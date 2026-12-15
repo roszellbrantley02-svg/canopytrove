@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { HapticPressable } from '../../components/HapticPressable';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import { SectionCard } from '../../components/SectionCard';
 import {
@@ -104,15 +105,16 @@ export function OwnerPortalBrandActivityCard({
         <View style={styles.stateBlock}>
           <AppUiIcon name="warning-outline" size={18} color={colors.danger} />
           <Text style={[styles.stateText, styles.errorText]}>{errorText}</Text>
-          <Pressable
+          <HapticPressable
             onPress={() => {
               void load();
             }}
+            hapticType="selection"
             accessibilityRole="button"
             style={styles.retryButton}
           >
             <Text style={styles.retryButtonText}>Try again</Text>
-          </Pressable>
+          </HapticPressable>
         </View>
       ) : null}
 
@@ -146,17 +148,18 @@ export function OwnerPortalBrandActivityCard({
         <Text style={styles.footerMeta}>
           {generatedLabel ? `Updated ${generatedLabel}.` : 'Scans are aggregated anonymously.'}
         </Text>
-        <Pressable
+        <HapticPressable
           onPress={() => {
             void load();
           }}
           disabled={isLoading}
+          hapticType="selection"
           accessibilityRole="button"
           accessibilityLabel={isLoading ? 'Refreshing brand activity' : 'Refresh brand activity'}
           style={[styles.refreshButton, isLoading && styles.refreshButtonDisabled]}
         >
           <Text style={styles.refreshButtonText}>{isLoading ? 'Refreshing…' : 'Refresh'}</Text>
-        </Pressable>
+        </HapticPressable>
       </View>
     </SectionCard>
   );
