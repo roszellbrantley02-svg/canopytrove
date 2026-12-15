@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import type { AppUiIconName } from '../icons/AppUiIcon';
-import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from './IconPuck';
 import { HapticPressable } from './HapticPressable';
 import { colors, radii, spacing, textStyles } from '../theme/tokens';
 
@@ -110,8 +110,6 @@ export function QuickActionsRow({ actions }: QuickActionsRowProps) {
           : (action.tone ?? PALETTE[originalIndex % PALETTE.length]);
         const tileBg = `${tone}1A`;
         const tileBorder = `${tone}4D`;
-        const puckBg = `${tone}33`;
-        const puckBorder = `${tone}66`;
 
         return (
           <HapticPressable
@@ -138,11 +136,13 @@ export function QuickActionsRow({ actions }: QuickActionsRowProps) {
               pointerEvents="none"
               style={[styles.topShine, { backgroundColor: `${tone}22` }]}
             />
-            <View style={[styles.iconPuck, { backgroundColor: puckBg, borderColor: puckBorder }]}>
-              <AppUiIcon
-                name={isLocked ? 'lock-closed-outline' : action.iconName}
-                size={26}
-                color={tone}
+            <View style={styles.puckWrap}>
+              <IconPuck
+                iconName={isLocked ? 'lock-closed-outline' : action.iconName}
+                tone={isLocked ? undefined : tone}
+                iconColor={tone}
+                size={52}
+                iconSize={26}
               />
               {!isLocked && action.badge != null && action.badge > 0 ? (
                 <View style={styles.badgeDot}>
@@ -208,17 +208,11 @@ const styles = StyleSheet.create({
   tileLocked: {
     opacity: 0.7,
   },
-  iconPuck: {
+  puckWrap: {
     width: 52,
     height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.22,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
+    alignItems: 'center',
   },
   badgeDot: {
     position: 'absolute',

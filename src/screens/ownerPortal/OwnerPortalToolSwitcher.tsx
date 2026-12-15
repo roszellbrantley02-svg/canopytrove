@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { AppUiIcon } from '../../icons/AppUiIcon';
+import { IconPuck } from '../../components/IconPuck';
 import { HapticPressable } from '../../components/HapticPressable';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import type { AppUiIconName } from '../../icons/AppUiIcon';
@@ -112,21 +112,39 @@ export function OwnerPortalToolSwitcher({ activeRoute }: OwnerPortalToolSwitcher
             hapticType="selection"
             style={[
               styles.toolChip,
-              isActive && { backgroundColor: `${tone}1A`, borderColor: `${tone}4D` },
+              isActive && { backgroundColor: `${tone}14`, borderColor: `${tone}4D` },
             ]}
           >
+            {/* Top shine — same glass highlight language as the quick-action tiles. */}
             <View
               pointerEvents="none"
-              style={[styles.iconPuck, isActive && { backgroundColor: `${tone}33` }]}
-            >
-              <AppUiIcon name={tool.iconName} size={20} color={isActive ? tone : colors.textMuted} />
-            </View>
-            <Text
-              numberOfLines={1}
-              style={[styles.toolLabel, isActive && { color: tone }]}
-            >
+              style={[styles.topShine, isActive && { backgroundColor: `${tone}1F` }]}
+            />
+            <IconPuck
+              iconName={tool.iconName}
+              tone={isActive ? tone : undefined}
+              iconColor={isActive ? tone : colors.textMuted}
+              size={38}
+              iconSize={19}
+              glow={isActive}
+            />
+            <Text numberOfLines={1} style={[styles.toolLabel, isActive && { color: tone }]}>
               {tool.label}
             </Text>
+            {/* Active indicator bar */}
+            <View
+              pointerEvents="none"
+              style={[
+                styles.indicator,
+                isActive && {
+                  backgroundColor: tone,
+                  shadowColor: tone,
+                  shadowOpacity: 0.6,
+                  shadowRadius: 8,
+                  shadowOffset: { width: 0, height: 2 },
+                },
+              ]}
+            />
           </HapticPressable>
         );
       })}
@@ -141,7 +159,7 @@ const styles = StyleSheet.create({
   },
   toolChip: {
     flex: 1,
-    minHeight: 72,
+    minHeight: 84,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs + 2,
@@ -151,18 +169,34 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.03)',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.md,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.24,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 4,
+    overflow: 'hidden',
   },
-  iconPuck: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+  topShine: {
+    position: 'absolute',
+    top: -34,
+    left: -8,
+    right: -8,
+    height: 60,
+    borderBottomLeftRadius: 70,
+    borderBottomRightRadius: 70,
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+  },
+  indicator: {
+    width: 18,
+    height: 3,
+    borderRadius: radii.pill,
+    backgroundColor: 'transparent',
   },
   toolLabel: {
     ...textStyles.caption,
     color: colors.textMuted,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '800',
+    letterSpacing: 0.3,
   },
 });

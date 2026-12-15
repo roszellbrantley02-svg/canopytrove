@@ -45,6 +45,13 @@ vi.mock('../components/HapticPressable', () => ({
   HapticPressable: 'HapticPressable',
 }));
 
+// The tool switcher renders a real IconPuck, which pulls in
+// expo-linear-gradient — its source isn't parseable by rolldown outside the
+// Expo preset, so stub it with a passthrough that keeps children.
+vi.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ children }: { children?: React.ReactNode }) => children ?? null,
+}));
+
 vi.mock('@react-navigation/native', () => ({
   useNavigation: () => ({
     navigate: navigationMocks.navigate,

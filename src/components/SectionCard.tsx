@@ -3,7 +3,7 @@ import React from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 import type { AppUiIconName } from '../icons/AppUiIcon';
-import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from './IconPuck';
 import { colors, radii, spacing, textStyles } from '../theme/tokens';
 
 type SectionCardTone = 'gold' | 'primary' | 'cyan' | 'neutral';
@@ -25,8 +25,6 @@ const toneStyles: Record<
     badgeBorder: string;
     badgeText: string;
     glow: string;
-    iconBackground: string;
-    iconBorder: string;
     iconColor: string;
   }
 > = {
@@ -36,8 +34,6 @@ const toneStyles: Record<
     badgeBorder: 'rgba(245, 200, 106, 0.24)',
     badgeText: colors.goldSoft,
     glow: 'rgba(245, 200, 106, 0.10)',
-    iconBackground: 'rgba(245, 200, 106, 0.12)',
-    iconBorder: 'rgba(245, 200, 106, 0.20)',
     iconColor: colors.goldSoft,
   },
   primary: {
@@ -46,8 +42,6 @@ const toneStyles: Record<
     badgeBorder: 'rgba(0, 245, 140, 0.22)',
     badgeText: colors.accent,
     glow: 'rgba(0, 245, 140, 0.10)',
-    iconBackground: 'rgba(0, 245, 140, 0.12)',
-    iconBorder: 'rgba(0, 245, 140, 0.20)',
     iconColor: colors.accent,
   },
   cyan: {
@@ -56,8 +50,6 @@ const toneStyles: Record<
     badgeBorder: 'rgba(0, 215, 255, 0.22)',
     badgeText: '#B8F6FF',
     glow: 'rgba(0, 215, 255, 0.10)',
-    iconBackground: 'rgba(0, 215, 255, 0.12)',
-    iconBorder: 'rgba(0, 215, 255, 0.20)',
     iconColor: '#B8F6FF',
   },
   neutral: {
@@ -66,8 +58,6 @@ const toneStyles: Record<
     badgeBorder: colors.borderSoft,
     badgeText: colors.textSoft,
     glow: 'rgba(143, 255, 209, 0.08)',
-    iconBackground: 'rgba(255, 255, 255, 0.04)',
-    iconBorder: colors.borderSoft,
     iconColor: colors.textSoft,
   },
 };
@@ -122,17 +112,14 @@ export function SectionCard({
         {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
         <View style={styles.titleRow}>
           {iconName ? (
-            <View
-              style={[
-                styles.iconWrap,
-                {
-                  backgroundColor: toneStyle.iconBackground,
-                  borderColor: toneStyle.iconBorder,
-                },
-              ]}
-            >
-              <AppUiIcon name={iconName} size={16} color={toneStyle.iconColor} />
-            </View>
+            <IconPuck
+              iconName={iconName}
+              tone={tone === 'neutral' ? undefined : toneStyle.accent}
+              iconColor={toneStyle.iconColor}
+              size={40}
+              iconSize={18}
+              glow={tone !== 'neutral'}
+            />
           ) : null}
           <View style={styles.titleCopy}>
             <Text style={styles.title}>{title}</Text>
@@ -206,15 +193,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing.md,
   },
-  iconWrap: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-  },
+
   titleCopy: {
     flex: 1,
     gap: spacing.sm,

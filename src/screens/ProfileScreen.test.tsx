@@ -48,6 +48,13 @@ vi.mock('../components/SectionCard', () => ({
   SectionCard: ({ children }: { children: React.ReactNode }) => children,
 }));
 
+// ProfileScreen renders a real IconPuck, which pulls in
+// expo-linear-gradient — its source isn't parseable by rolldown outside the
+// Expo preset, so stub it with a passthrough that keeps children.
+vi.mock('expo-linear-gradient', () => ({
+  LinearGradient: ({ children }: { children?: React.ReactNode }) => children ?? null,
+}));
+
 vi.mock('../components/SectionHeader', () => ({
   SectionHeader: () => null,
 }));

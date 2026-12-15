@@ -24,7 +24,7 @@ import { ownerPortalAccessAvailable } from '../config/ownerPortalConfig';
 import { useStorefrontProfileController } from '../context/StorefrontController';
 import { useOwnerPortalAccessState } from '../hooks/useOwnerPortalAccessState';
 import { MusicToggleRow } from '../music/MusicToggleRow';
-import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 import { BadgeMedallion } from '../components/BadgeMedallion';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { colors, radii, motion, spacing, textStyles } from '../theme/tokens';
@@ -126,9 +126,7 @@ function ProfileEntryWorkspace() {
           body="Use the member side for saved storefronts, reviews, badges, and personal settings."
         >
           <View style={internalStyles.entryCardHeader}>
-            <View style={internalStyles.entryIconMember}>
-              <AppUiIcon name="person-circle-outline" size={20} color={colors.accent} />
-            </View>
+            <IconPuck iconName="person-circle-outline" tone={colors.primary} size={40} iconSize={20} />
             <View style={internalStyles.entryCopy}>
               <Text style={internalStyles.entryTitle}>Customer account</Text>
               <Text style={internalStyles.entryBody}>
@@ -200,9 +198,7 @@ function ProfileEntryWorkspace() {
             body="Use the owner side for storefront photos, profile updates, reviews, offers, and billing."
           >
             <View style={internalStyles.entryCardHeader}>
-              <View style={internalStyles.entryIconOwner}>
-                <AppUiIcon name="storefront-outline" size={20} color={colors.goldSoft} />
-              </View>
+              <IconPuck iconName="storefront-outline" tone={colors.gold} size={40} iconSize={20} />
               <View style={internalStyles.entryCopy}>
                 <Text style={internalStyles.entryTitle}>Business account</Text>
                 <Text style={internalStyles.entryBody}>
@@ -953,24 +949,6 @@ const internalStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.md,
-  },
-  entryIconMember: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    backgroundColor: 'rgba(46, 204, 113, 0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  entryIconOwner: {
-    width: 40,
-    height: 40,
-    borderRadius: radii.md,
-    backgroundColor: 'rgba(245, 200, 106, 0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
   },
   entryCopy: {
     flex: 1,
