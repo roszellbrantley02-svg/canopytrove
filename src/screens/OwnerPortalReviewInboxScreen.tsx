@@ -6,6 +6,7 @@ import { Platform, Text, TextInput, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
+import { OwnerPortalToolSwitcher } from './ownerPortal/OwnerPortalToolSwitcher';
 import { SectionCard } from '../components/SectionCard';
 import { AppUiIcon } from '../icons/AppUiIcon';
 import { HapticPressable } from '../components/HapticPressable';
@@ -74,6 +75,8 @@ function OwnerPortalReviewInboxScreenInner() {
       headerPill={'Reviews'}
       showHero={false}
     >
+      <OwnerPortalToolSwitcher activeRoute="OwnerPortalReviewInbox" />
+
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
           <View style={styles.portalHeroGlow} />

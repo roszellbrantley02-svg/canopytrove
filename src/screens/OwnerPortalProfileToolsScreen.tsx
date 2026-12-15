@@ -9,6 +9,7 @@ import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { InlineFeedbackPanel } from '../components/InlineFeedbackPanel';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
+import { OwnerPortalToolSwitcher } from './ownerPortal/OwnerPortalToolSwitcher';
 import { SectionCard } from '../components/SectionCard';
 import { useStorefrontProfileController } from '../context/StorefrontController';
 import { AppUiIcon } from '../icons/AppUiIcon';
@@ -450,6 +451,8 @@ function OwnerPortalProfileToolsScreenInner() {
       headerPill={'Storefront'}
       showHero={false}
     >
+      <OwnerPortalToolSwitcher activeRoute="OwnerPortalProfileTools" />
+
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
           <View style={styles.portalHeroGlow} />

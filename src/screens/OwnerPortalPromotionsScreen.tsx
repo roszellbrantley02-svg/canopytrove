@@ -6,6 +6,7 @@ import { Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
+import { OwnerPortalToolSwitcher } from './ownerPortal/OwnerPortalToolSwitcher';
 import { SectionCard } from '../components/SectionCard';
 import { AppUiIcon } from '../icons/AppUiIcon';
 import { HapticPressable } from '../components/HapticPressable';
@@ -178,6 +179,8 @@ function OwnerPortalPromotionsScreenInner() {
       headerPill={isAndroid ? 'Updates' : 'Hot Deals'}
       showHero={false}
     >
+      <OwnerPortalToolSwitcher activeRoute="OwnerPortalPromotions" />
+
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
           <View style={styles.portalHeroGlow} />

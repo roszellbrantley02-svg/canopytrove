@@ -76,6 +76,10 @@ vi.mock('../icons/AppUiIcon', () => ({
   AppUiIcon: 'AppUiIcon',
 }));
 
+vi.mock('./ownerPortal/OwnerPortalToolSwitcher', () => ({
+  OwnerPortalToolSwitcher: 'OwnerPortalToolSwitcher',
+}));
+
 vi.mock('./ownerPortal/OwnerPortalAnalyticsCard', () => ({
   OwnerPortalAnalyticsCard: 'OwnerPortalAnalyticsCard',
 }));
