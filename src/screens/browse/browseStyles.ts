@@ -177,6 +177,10 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
   },
+  emptyActionButtonActive: {
+    borderColor: 'rgba(46, 204, 113, 0.5)',
+    backgroundColor: 'rgba(46, 204, 113, 0.12)',
+  },
   emptyActionButtonText: {
     ...textStyles.labelCaps,
     color: colors.text,

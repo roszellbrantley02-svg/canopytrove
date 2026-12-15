@@ -106,6 +106,13 @@ export function useStorefrontDetailDerivedState({
   // App Store link is owner-entered and platform-safe everywhere (see the
   // matching note in useStorefrontDetailActions) — no outbound-link filter.
   const hasAppStore = Boolean(detailData.appStoreUrl);
+  // Delivery: detail doc wins when present; fall back to the summary flag so
+  // the row still resolves before details hydrate (or on Android where detail
+  // commerce fields can be stripped).
+  const supportsDelivery =
+    typeof detailData.supportsDelivery === 'boolean'
+      ? detailData.supportsDelivery
+      : storefront.supportsDelivery === true;
   const isAndroid = Platform.OS === 'android';
   const editorialSummary = isPlaceholderEditorialSummary(detailData.editorialSummary)
     ? null
@@ -213,6 +220,17 @@ export function useStorefrontDetailDerivedState({
           status: getOperationalStatus(hasAppStore),
         },
         {
+          id: 'delivery',
+          icon: 'send-outline' as const,
+          label: 'Delivery',
+          value: supportsDelivery
+            ? 'Delivers to your door'
+            : isOperationalDataPending
+              ? 'Checking...'
+              : 'Not offered',
+          status: getOperationalStatus(supportsDelivery),
+        },
+        {
           id: 'hours',
           icon: 'time-outline' as const,
           label: 'Hours',
@@ -228,7 +246,7 @@ export function useStorefrontDetailDerivedState({
           row,
         ): row is {
           id: string;
-          icon: 'restaurant-outline' | 'globe-outline' | 'call-outline' | 'time-outline' | 'phone-portrait-outline';
+          icon: 'restaurant-outline' | 'globe-outline' | 'call-outline' | 'time-outline' | 'phone-portrait-outline' | 'send-outline';
           label: string;
           value: string;
           status: 'available' | 'checking' | 'unavailable';
@@ -246,6 +264,7 @@ export function useStorefrontDetailDerivedState({
       isAndroid,
       normalizedHours,
       safeOutboundLinks.websiteUrl,
+      supportsDelivery,
     ],
   );
   const operationalCardBody = isOperationalDataPending
@@ -293,6 +312,7 @@ export function useStorefrontDetailDerivedState({
     previewStatusTone,
     previewTone,
     ratingDisplay,
+    supportsDelivery,
     lockedPhotoCount,
     visiblePhotoCount,
   };

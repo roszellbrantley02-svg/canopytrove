@@ -292,6 +292,20 @@ export function StorefrontRouteCardBody({
               <Text style={styles.metaChipText}>{storefront.distanceMiles.toFixed(1)} mi</Text>
             </View>
           ) : null}
+          {/* Delivery — owner-declared or website-scan detected. */}
+          {storefront.supportsDelivery === true ? (
+            <View style={[styles.metaChip, styles.metaChipDelivery]}>
+              <IconPuck
+                iconName="car-sport-outline"
+                tone="#2ECC71"
+                iconColor="#8FF2C3"
+                size={20}
+                iconSize={11}
+                solid
+              />
+              <Text style={[styles.metaChipText, styles.metaChipDeliveryText]}>Delivers</Text>
+            </View>
+          ) : null}
           {/* Owner-entered App Store link — tappable chip that opens the
               shop's own app in the Apple App Store. */}
           {storefront.appStoreUrl ? (

@@ -184,6 +184,7 @@ export function useStorefrontDetailScreenModel(
     previewStatusTone: derivedState.previewStatusTone,
     previewTone: derivedState.previewTone,
     ratingDisplay: derivedState.ratingDisplay,
+    supportsDelivery: derivedState.supportsDelivery,
     lockedPhotoCount: derivedState.lockedPhotoCount,
     visiblePhotoCount: derivedState.visiblePhotoCount,
     profileId,

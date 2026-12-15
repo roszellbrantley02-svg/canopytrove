@@ -26,6 +26,8 @@ export type StorefrontSummaryDocument = {
   menuUrl?: string | null;
   /** Apple App Store URL for the shop's own customer-facing app (owner-entered). */
   appStoreUrl?: string | null;
+  /** True when this storefront delivers to customers' doors. Owner toggle wins over website-scan detection. */
+  supportsDelivery?: boolean | null;
   verifiedOwnerBadgeLabel?: string | null;
   ownerFeaturedBadges?: string[];
   ownerCardSummary?: string | null;
@@ -48,6 +50,7 @@ export type StorefrontDetailDocument = {
   menuUrl?: string | null;
   /** Apple App Store URL for the shop's own customer-facing app (owner-entered). */
   appStoreUrl?: string | null;
+  supportsDelivery?: boolean | null;
   verifiedOwnerBadgeLabel?: string | null;
   favoriteFollowerCount?: number | null;
   ownerFeaturedBadges?: string[];

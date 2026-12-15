@@ -1158,6 +1158,14 @@ export const ownerPortalStyles = StyleSheet.create({
     color: colors.primary,
     letterSpacing: 0.2,
   },
+  /** Active state for the delivery declaration segmented control. */
+  deliveryToggleActive: {
+    backgroundColor: '#2ECC71',
+    borderColor: '#2ECC71',
+  },
+  deliveryToggleTextActive: {
+    color: colors.backgroundDeep,
+  },
   uploadPreview: {
     width: 80,
     height: 80,

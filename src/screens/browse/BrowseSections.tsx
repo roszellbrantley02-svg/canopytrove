@@ -106,60 +106,75 @@ export function BrowseSkeletonList({ count, delayBase }: { count: number; delayB
 export function BrowseEmptyState({
   searchQuery,
   hotDealsOnly,
+  deliveriesOnly = false,
   locationLabel,
   errorText,
   showClearSearch,
   showClearHotDeals,
   onClearSearch,
   onClearHotDeals,
+  onClearDeliveries,
 }: {
   searchQuery: string;
   hotDealsOnly: boolean;
+  deliveriesOnly?: boolean;
   locationLabel: string;
   errorText?: string | null;
   showClearSearch: boolean;
   showClearHotDeals: boolean;
   onClearSearch: () => void;
   onClearHotDeals: () => void;
+  onClearDeliveries?: () => void;
 }) {
   const isAndroid = Platform.OS === 'android';
   const activeSearchQuery = searchQuery.trim();
+  const deliveriesActive = !hotDealsOnly && deliveriesOnly;
   const title = activeSearchQuery
     ? hotDealsOnly
       ? isAndroid
         ? `No updates match "${activeSearchQuery}".`
         : `No deals match "${activeSearchQuery}".`
-      : `No results for "${activeSearchQuery}".`
+      : deliveriesActive
+        ? `No delivering shops match "${activeSearchQuery}".`
+        : `No results for "${activeSearchQuery}".`
     : hotDealsOnly
       ? isAndroid
         ? 'No updates right now.'
         : 'No deals right now.'
-      : 'No storefronts found.';
+      : deliveriesActive
+        ? 'No delivering storefronts found.'
+        : 'No storefronts found.';
   const body = activeSearchQuery
     ? hotDealsOnly
       ? isAndroid
         ? 'Try a broader search or turn off Updates to see more results.'
         : 'Try a broader search or turn off Hot Deals to see more results.'
-      : 'Try a broader search, a different location, or clear the search to see more storefronts.'
+      : deliveriesActive
+        ? 'Delivery coverage changes shop by shop. Turn off Deliveries, widen the area, or clear the search to see more storefronts.'
+        : 'Try a broader search, a different location, or clear the search to see more storefronts.'
     : hotDealsOnly
       ? isAndroid
         ? 'None of these storefronts are showing a recent owner update right now.'
         : 'None of these storefronts are showing a live deal right now.'
-      : `Try another location near ${locationLabel}.`;
+      : deliveriesActive
+        ? `Fewer than expected shops near ${locationLabel} deliver right now. Owners can confirm delivery on their storefront profile.`
+        : `Try another location near ${locationLabel}.`;
 
   return (
     <CustomerStateCard
       title={errorText ? 'Browse could not refresh right now.' : title}
       body={errorText ?? body}
-      tone={errorText ? 'danger' : showClearHotDeals ? 'warm' : 'info'}
+      tone={errorText ? 'danger' : showClearHotDeals ? 'warm' : deliveriesActive ? 'success' : 'info'}
       iconName={
         errorText
           ? 'alert-circle-outline'
           : showClearHotDeals
             ? 'pricetag-outline'
-            : activeSearchQuery
-              ? 'search-outline'
-              : 'compass-outline'
+            : deliveriesActive
+              ? 'car-sport-outline'
+              : activeSearchQuery
+                ? 'search-outline'
+                : 'compass-outline'
       }
       eyebrow={
         errorText
@@ -168,9 +183,11 @@ export function BrowseEmptyState({
             ? isAndroid
               ? 'Updates'
               : 'Hot Deals'
-            : activeSearchQuery
-              ? 'Search results'
-              : 'Browse'
+            : deliveriesActive
+              ? 'Deliveries'
+              : activeSearchQuery
+                ? 'Search results'
+                : 'Browse'
       }
       note={
         errorText
@@ -199,6 +216,16 @@ export function BrowseEmptyState({
             accessibilityRole="button"
             accessibilityLabel="Show all storefronts"
             accessibilityHint="Removes the deals filter to show all storefronts"
+          >
+            <Text style={styles.emptyActionButtonText}>Show All Storefronts</Text>
+          </Pressable>
+        ) : deliveriesActive ? (
+          <Pressable
+            onPress={() => onClearDeliveries?.()}
+            style={[styles.emptyActionButton, styles.emptyActionButtonActive]}
+            accessibilityRole="button"
+            accessibilityLabel="Turn off delivery filter"
+            accessibilityHint="Removes the deliveries filter to show all storefronts"
           >
             <Text style={styles.emptyActionButtonText}>Show All Storefronts</Text>
           </Pressable>

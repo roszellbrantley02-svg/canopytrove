@@ -31,6 +31,8 @@ type BrowseFiltersBarProps = {
   onSelectSort: (value: BrowseSortKey) => void;
   hotDealsOnly: boolean;
   onToggleHotDeals: () => void;
+  deliveriesOnly?: boolean;
+  onToggleDeliveries?: () => void;
 };
 
 const SORT_OPTIONS: Array<{
@@ -59,6 +61,8 @@ function BrowseFiltersBarComponent({
   onSelectSort,
   hotDealsOnly,
   onToggleHotDeals,
+  deliveriesOnly = false,
+  onToggleDeliveries,
 }: BrowseFiltersBarProps) {
   const { width } = useWindowDimensions();
   const compactLayout = width < 390;
@@ -253,6 +257,29 @@ function BrowseFiltersBarComponent({
             />
             <Text style={[styles.sortChipText, hotDealsOnly && styles.hotDealsChipTextActive]}>
               Hot Deals
+            </Text>
+          </Pressable>
+        ) : null}
+        {onToggleDeliveries ? (
+          <Pressable
+            onPress={onToggleDeliveries}
+            style={[styles.sortChip, deliveriesOnly && styles.deliveriesChipActive]}
+            accessibilityRole="button"
+            accessibilityLabel="Toggle deliveries filter"
+            accessibilityHint="Shows only storefronts that deliver."
+            accessibilityState={{ selected: deliveriesOnly }}
+          >
+            <IconPuck
+              iconName="car-sport-outline"
+              tone={deliveriesOnly ? undefined : '#2ECC71'}
+              iconColor={deliveriesOnly ? colors.backgroundDeep : '#8FF2C3'}
+              size={22}
+              iconSize={12}
+              solid={!deliveriesOnly}
+              glow={deliveriesOnly}
+            />
+            <Text style={[styles.sortChipText, deliveriesOnly && styles.deliveriesChipTextActive]}>
+              Deliveries
             </Text>
           </Pressable>
         ) : null}
@@ -508,6 +535,13 @@ const styles = StyleSheet.create({
     borderColor: colors.danger,
   },
   hotDealsChipTextActive: {
+    color: colors.backgroundDeep,
+  },
+  deliveriesChipActive: {
+    backgroundColor: '#2ECC71',
+    borderColor: '#2ECC71',
+  },
+  deliveriesChipTextActive: {
     color: colors.backgroundDeep,
   },
 });

@@ -189,6 +189,7 @@ async function pickOwnerMediaImage(source: 'library' | 'camera' = 'library') {
 function buildNormalizedProfileToolsInput(input: {
   menuUrl: string;
   appStoreUrl: string;
+  supportsDelivery: boolean | null;
   cardPhotoUrl: string;
   featuredPhotoUrlsInput: string;
   cardPhotoPath: string | null;
@@ -212,6 +213,7 @@ function buildNormalizedProfileToolsInput(input: {
   return {
     menuUrl: menuUrlCandidates[0] ?? null,
     appStoreUrl: extractHttpUrls(input.appStoreUrl)[0] ?? null,
+    supportsDelivery: input.supportsDelivery,
     cardPhotoUrl: normalizedCardPhotoUrl,
     featuredPhotoUrls: normalizedFeaturedPhotoUrls,
     cardPhotoPath: input.cardPhotoPath,
@@ -269,6 +271,8 @@ function OwnerPortalProfileToolsScreenInner() {
   } = useOwnerPortalWorkspace(preview);
   const [menuUrl, setMenuUrl] = React.useState('');
   const [appStoreUrl, setAppStoreUrl] = React.useState('');
+  // null = no owner declaration (fall back to website-scan detection); true/false = explicit.
+  const [supportsDelivery, setSupportsDelivery] = React.useState<boolean | null>(null);
   const [cardPhotoUrl, setCardPhotoUrl] = React.useState('');
   const [verifiedBadgeLabel, setVerifiedBadgeLabel] = React.useState('');
   const [featuredBadgesInput, setFeaturedBadgesInput] = React.useState('');
@@ -291,6 +295,7 @@ function OwnerPortalProfileToolsScreenInner() {
     return [
       pt.menuUrl,
       pt.appStoreUrl ?? '',
+      typeof pt.supportsDelivery === 'boolean' ? String(pt.supportsDelivery) : 'unset',
       pt.cardPhotoUrl,
       pt.cardPhotoPath,
       pt.verifiedBadgeLabel,
@@ -309,6 +314,9 @@ function OwnerPortalProfileToolsScreenInner() {
 
     setMenuUrl(profileTools.menuUrl ?? '');
     setAppStoreUrl(profileTools.appStoreUrl ?? '');
+    setSupportsDelivery(
+      typeof profileTools.supportsDelivery === 'boolean' ? profileTools.supportsDelivery : null,
+    );
     setCardPhotoUrl(profileTools.cardPhotoUrl ?? '');
     setCardPhotoPath(profileTools.cardPhotoPath ?? null);
     setVerifiedBadgeLabel(profileTools.verifiedBadgeLabel ?? '');
@@ -328,6 +336,7 @@ function OwnerPortalProfileToolsScreenInner() {
       buildNormalizedProfileToolsInput({
         menuUrl,
         appStoreUrl,
+        supportsDelivery,
         cardPhotoUrl,
         featuredPhotoUrlsInput,
         cardPhotoPath,
@@ -345,6 +354,7 @@ function OwnerPortalProfileToolsScreenInner() {
       featuredPhotoPaths,
       featuredPhotoUrlsInput,
       menuUrl,
+      supportsDelivery,
       verifiedBadgeLabel,
     ],
   );
@@ -650,6 +660,43 @@ function OwnerPortalProfileToolsScreenInner() {
                   keyboardType="url"
                   editable={isUploadingMedia === null}
                 />
+              </View>
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Delivery</Text>
+                <Text numberOfLines={2} style={styles.fieldHint}>
+                  Do you deliver to customers' doors? Your answer overrides what the site scan
+                  detects and powers the Deliveries filter in Browse.
+                </Text>
+                <View style={styles.toolbarRow}>
+                  {(
+                    [
+                      { value: true, label: 'We deliver' },
+                      { value: false, label: 'Pickup only' },
+                      { value: null, label: 'No preference' },
+                    ] as const
+                  ).map((option) => {
+                    const isActive = supportsDelivery === option.value;
+                    return (
+                      <HapticPressable
+                        key={option.label}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Delivery: ${option.label}`}
+                        onPress={() => setSupportsDelivery(option.value)}
+                        hapticType="selection"
+                        style={[styles.uploadButton, isActive && styles.deliveryToggleActive]}
+                      >
+                        <Text
+                          style={[
+                            styles.uploadButtonText,
+                            isActive && styles.deliveryToggleTextActive,
+                          ]}
+                        >
+                          {option.label}
+                        </Text>
+                      </HapticPressable>
+                    );
+                  })}
+                </View>
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>Hero photo</Text>
@@ -1140,6 +1187,14 @@ function OwnerPortalProfileToolsScreenInner() {
               <Text style={styles.resultMeta}>App Store Link</Text>
               <Text numberOfLines={1} style={styles.helperText}>
                 {workspace?.profileTools?.appStoreUrl ?? 'Not set'}
+              </Text>
+              <Text style={styles.resultMeta}>Delivery</Text>
+              <Text numberOfLines={1} style={styles.helperText}>
+                {typeof workspace?.profileTools?.supportsDelivery === 'boolean'
+                  ? workspace.profileTools.supportsDelivery
+                    ? 'Delivers to your door'
+                    : 'Pickup only'
+                  : 'No preference — using site scan'}
               </Text>
             </View>
 

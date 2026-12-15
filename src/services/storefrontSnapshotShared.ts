@@ -124,7 +124,7 @@ export function createBrowseSnapshotKey(
   sortKey: BrowseSortKey,
   limit: number,
 ) {
-  return `${BROWSE_SNAPSHOT_PREFIX}:${query.areaId}:${query.searchQuery.trim().toLowerCase()}:${query.hotDealsOnly ? 'deals' : 'all'}:${query.origin.latitude.toFixed(3)}:${query.origin.longitude.toFixed(3)}:${sortKey}:${limit}:${getStorefrontMemberAccessCacheKey()}`;
+  return `${BROWSE_SNAPSHOT_PREFIX}:${query.areaId}:${query.searchQuery.trim().toLowerCase()}:${query.hotDealsOnly ? 'deals' : query.deliveriesOnly ? 'deliveries' : 'all'}:${query.origin.latitude.toFixed(3)}:${query.origin.longitude.toFixed(3)}:${sortKey}:${limit}:${getStorefrontMemberAccessCacheKey()}`;
 }
 
 export function createDetailSnapshotKey(storefrontId: string) {

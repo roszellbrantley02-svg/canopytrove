@@ -298,6 +298,14 @@ export const styles = StyleSheet.create({
   metaChipAppStoreText: {
     color: '#C4B5FD',
   },
+  /** Delivery-capable storefront — green wash matching the accent token. */
+  metaChipDelivery: {
+    borderColor: 'rgba(46,204,113,0.30)',
+    backgroundColor: 'rgba(46,204,113,0.08)',
+  },
+  metaChipDeliveryText: {
+    color: '#8FF2C3',
+  },
   ratingHelperText: {
     ...textStyles.caption,
     fontFamily: fontFamilies.bodyMedium,

@@ -189,6 +189,27 @@ const iconRenderers = {
       />
     </>
   ),
+  'car-sport-outline': ({ color, strokeWidth }) => (
+    <>
+      <Path
+        d="M3.6 14.4v-2.05c0-.42.14-.82.4-1.15l1.9-2.4a2.6 2.6 0 0 1 2.05-1h4.7c.8 0 1.56.34 2.05.94l1.98 2.42c.27.33.42.75.42 1.18v2.06"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M3 14.4h14.6a.9.9 0 0 1 .9.9v1.2a.9.9 0 0 1-.9.9H3a.9.9 0 0 1-.9-.9v-1.2a.9.9 0 0 1 .9-.9Z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx="5.7" cy="17.4" r="1.35" fill={color} />
+      <Circle cx="14.9" cy="17.4" r="1.35" fill={color} />
+      <Path d="M6.2 8.9h8.1l1.5 2.3H4.9Z" stroke={color} strokeWidth={strokeWidth * 0.8} strokeLinejoin="round" />
+    </>
+  ),
   navigate: ({ color, strokeWidth }) => (
     <Path
       d="M5.25 18.75 9 6.15a1 1 0 0 1 1.82-.19l4.28 7.25 3.65 1.64a1 1 0 0 1-.16 1.88L5.25 18.75Z"

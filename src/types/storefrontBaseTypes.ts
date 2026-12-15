@@ -125,6 +125,8 @@ export type StorefrontSummary = {
   menuUrl?: string | null;
   /** Apple App Store URL for the shop's own customer-facing app (owner-entered). */
   appStoreUrl?: string | null;
+  /** True when this storefront delivers to customers' doors. Owner toggle wins over website-scan detection. */
+  supportsDelivery?: boolean | null;
   verifiedOwnerBadgeLabel?: string | null;
   ownerFeaturedBadges?: string[];
   ownerCardSummary?: string | null;
@@ -155,11 +157,13 @@ export type StorefrontDetails = {
   hours: string[];
   openNow: boolean | null;
   hasOwnerClaim: boolean;
+  favoriteFollowerCount?: number | null;
   menuUrl?: string | null;
   /** Apple App Store URL for the shop's own customer-facing app (owner-entered). */
   appStoreUrl?: string | null;
+  /** True when this storefront delivers to customers' doors. Owner toggle wins over website-scan detection. */
+  supportsDelivery?: boolean | null;
   verifiedOwnerBadgeLabel?: string | null;
-  favoriteFollowerCount?: number | null;
   ownerFeaturedBadges?: string[];
   activePromotions?: StorefrontActivePromotion[];
   photoCount?: number;
@@ -200,4 +204,6 @@ export type StorefrontListQuery = {
   origin: Coordinates;
   locationLabel: string;
   hotDealsOnly?: boolean;
+  /** Restrict results to storefronts that deliver. */
+  deliveriesOnly?: boolean;
 };

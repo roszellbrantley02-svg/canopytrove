@@ -16,6 +16,7 @@ export function shouldPersistBrowseSnapshot(
   return Boolean(
     query.searchQuery.trim() ||
     query.hotDealsOnly ||
+    query.deliveriesOnly ||
     (normalizedAreaId && normalizedAreaId !== 'all' && normalizedAreaId !== 'nearby'),
   );
 }

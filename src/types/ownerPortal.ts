@@ -316,6 +316,8 @@ export type OwnerStorefrontProfileToolsDocument = {
   menuUrl: string | null;
   /** Apple App Store URL for the shop's own customer-facing app. */
   appStoreUrl?: string | null;
+  /** Owner-declared delivery status. `null`/undefined = no declaration, fall back to website-scan detection. */
+  supportsDelivery?: boolean | null;
   featuredPhotoUrls: string[];
   cardPhotoUrl: string | null;
   featuredPhotoPaths?: string[];
@@ -460,6 +462,8 @@ export type OwnerPortalProfileToolsInput = {
   menuUrl?: string | null;
   /** Apple App Store URL for the shop's own customer-facing app. */
   appStoreUrl?: string | null;
+  /** Owner-declared delivery status. Omitted/undefined = keep current declaration. */
+  supportsDelivery?: boolean | null;
   featuredPhotoUrls?: string[];
   cardPhotoUrl?: string | null;
   featuredPhotoPaths?: string[];

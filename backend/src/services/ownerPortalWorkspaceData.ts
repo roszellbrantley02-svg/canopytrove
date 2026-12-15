@@ -583,6 +583,10 @@ export async function applyOwnerWorkspaceSummaryEnhancements(
     appStoreUrl: profileToolsResolved
       ? (profileTools?.appStoreUrl ?? summary.appStoreUrl ?? null)
       : (summary.appStoreUrl ?? null),
+    supportsDelivery:
+      typeof profileTools?.supportsDelivery === 'boolean'
+        ? profileTools.supportsDelivery
+        : (summary.supportsDelivery ?? null),
     verifiedOwnerBadgeLabel: profileToolsResolved
       ? (profileTools?.verifiedBadgeLabel ?? null)
       : (summary.verifiedOwnerBadgeLabel ?? null),
@@ -688,6 +692,10 @@ export async function applyOwnerWorkspaceDetailEnhancements(
     appStoreUrl: profileToolsResolved
       ? (profileTools?.appStoreUrl ?? detail.appStoreUrl ?? null)
       : (detail.appStoreUrl ?? null),
+    supportsDelivery:
+      typeof profileTools?.supportsDelivery === 'boolean'
+        ? profileTools.supportsDelivery
+        : (detail.supportsDelivery ?? null),
     verifiedOwnerBadgeLabel: profileToolsResolved
       ? (profileTools?.verifiedBadgeLabel ?? null)
       : (detail.verifiedOwnerBadgeLabel ?? null),

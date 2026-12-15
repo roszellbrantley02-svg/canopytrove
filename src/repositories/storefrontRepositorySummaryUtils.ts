@@ -110,6 +110,14 @@ export function filterHotDeals(items: StorefrontSummary[], hotDealsOnly?: boolea
   );
 }
 
+export function filterDeliveries(items: StorefrontSummary[], deliveriesOnly?: boolean) {
+  if (!deliveriesOnly) {
+    return items;
+  }
+
+  return items.filter((item) => item.supportsDelivery === true);
+}
+
 export function matchesSearchQuery(item: StorefrontSummary, searchQuery: string) {
   const searchValue = searchQuery.trim().toLowerCase();
   if (!searchValue) {
@@ -184,7 +192,12 @@ export async function getAllBrowseCandidates(query: StorefrontListQuery, sortKey
     normalizedAreaId && areaMatchedItems.length === 0 ? searchMatchedItems : areaMatchedItems;
 
   return sortSummariesByPriorityPlacement(
-    sortBrowseResults(dedupeById(filterHotDeals(candidateItems, query.hotDealsOnly)), sortKey),
+    sortBrowseResults(
+      dedupeById(
+        filterDeliveries(filterHotDeals(candidateItems, query.hotDealsOnly), query.deliveriesOnly),
+      ),
+      sortKey,
+    ),
     {
       surface: query.hotDealsOnly ? 'hot_deals' : 'browse',
       areaId: normalizedAreaId,
@@ -302,7 +315,7 @@ export async function getBrowsePage(
 ) {
   const normalizedAreaId = normalizeBrowseAreaId(query.areaId);
 
-  if (query.hotDealsOnly) {
+  if (query.hotDealsOnly || query.deliveriesOnly) {
     return paginateItems(await getAllBrowseCandidates(query, sortKey), limit, offset);
   }
 

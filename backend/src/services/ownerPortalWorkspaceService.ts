@@ -318,6 +318,10 @@ export async function applyOwnerWorkspaceSummaryEnhancements(
   const enhancement: Partial<StorefrontSummaryApiDocument> = {
     menuUrl: liveProfileTools?.menuUrl ?? summary.menuUrl ?? null,
     appStoreUrl: liveProfileTools?.appStoreUrl ?? summary.appStoreUrl ?? null,
+    supportsDelivery:
+      typeof liveProfileTools?.supportsDelivery === 'boolean'
+        ? (liveProfileTools.supportsDelivery as boolean)
+        : (summary.supportsDelivery ?? null),
     verifiedOwnerBadgeLabel:
       liveProfileTools?.verifiedBadgeLabel ?? summary.verifiedOwnerBadgeLabel ?? null,
     ownerFeaturedBadges: liveProfileTools?.featuredBadges ?? summary.ownerFeaturedBadges ?? [],
@@ -439,6 +443,10 @@ export async function applyOwnerWorkspaceDetailEnhancements(
   const enhancement: Partial<StorefrontDetailApiDocument> = {
     menuUrl: liveProfileTools?.menuUrl ?? detail.menuUrl ?? null,
     appStoreUrl: liveProfileTools?.appStoreUrl ?? detail.appStoreUrl ?? null,
+    supportsDelivery:
+      typeof liveProfileTools?.supportsDelivery === 'boolean'
+        ? (liveProfileTools.supportsDelivery as boolean)
+        : (detail.supportsDelivery ?? null),
     verifiedOwnerBadgeLabel:
       liveProfileTools?.verifiedBadgeLabel ?? detail.verifiedOwnerBadgeLabel ?? null,
     favoriteFollowerCount: subscriptionActive ? followerCount : (detail.favoriteFollowerCount ?? 0),

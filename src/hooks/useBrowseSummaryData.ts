@@ -38,9 +38,11 @@ export function useBrowseSummaries(
       },
       locationLabel: query.locationLabel,
       hotDealsOnly: query.hotDealsOnly,
+      deliveriesOnly: query.deliveriesOnly,
     }),
     [
       query.areaId,
+      query.deliveriesOnly,
       query.hotDealsOnly,
       query.locationLabel,
       query.origin.latitude,

@@ -48,6 +48,7 @@ function buildBrowseQueryIdentity(
   longitude: number,
   sortKey: string,
   hotDealsOnly: boolean,
+  deliveriesOnly?: string,
 ): string {
   return [
     areaId ?? 'all',
@@ -56,6 +57,7 @@ function buildBrowseQueryIdentity(
     longitude.toFixed(3),
     sortKey,
     hotDealsOnly ? '1' : '0',
+    deliveriesOnly ?? '0',
   ].join(':');
 }
 
@@ -104,14 +106,18 @@ function BrowseScreenInner() {
   const isMemberAuthenticated = authSession.status === 'authenticated';
   const effectiveBrowseHotDealsOnly =
     supportsStorefrontPromotionUi && isMemberAuthenticated ? browseHotDealsOnly : false;
+  // Deliveries filter lives in local state (like the sort key) rather than the
+  // persisted query controller — it's a discovery lens, not a saved preference.
+  const [deliveriesFilter, setDeliveriesFilter] = React.useState(false);
 
   const query = React.useMemo(
     () => ({
       ...storefrontQuery,
       areaId: undefined,
       hotDealsOnly: effectiveBrowseHotDealsOnly,
+      deliveriesOnly: deliveriesFilter,
     }),
-    [effectiveBrowseHotDealsOnly, storefrontQuery],
+    [deliveriesFilter, effectiveBrowseHotDealsOnly, storefrontQuery],
   );
 
   const { data, error, isLoading } = useBrowseSummaries(query, browseSortKey, PAGE_SIZE, offset, {
@@ -129,9 +135,11 @@ function BrowseScreenInner() {
         query.origin.longitude,
         browseSortKey,
         effectiveBrowseHotDealsOnly,
+        deliveriesFilter ? '1' : '0',
       ),
     [
       browseSortKey,
+      deliveriesFilter,
       effectiveBrowseHotDealsOnly,
       query.areaId,
       query.origin.latitude,
@@ -389,6 +397,8 @@ function BrowseScreenInner() {
           }}
           hotDealsOnly={effectiveBrowseHotDealsOnly}
           onToggleHotDeals={handleToggleHotDeals}
+          deliveriesOnly={deliveriesFilter}
+          onToggleDeliveries={() => setDeliveriesFilter((current) => !current)}
         />
       </MotionInView>
 
@@ -416,12 +426,14 @@ function BrowseScreenInner() {
           <BrowseEmptyState
             searchQuery={searchQuery}
             hotDealsOnly={effectiveBrowseHotDealsOnly}
+            deliveriesOnly={deliveriesFilter}
             locationLabel={activeLocationLabel}
             errorText={error}
             showClearSearch={Boolean(searchQuery.trim())}
             showClearHotDeals={effectiveBrowseHotDealsOnly}
             onClearSearch={handleClearSearch}
             onClearHotDeals={handleClearHotDeals}
+            onClearDeliveries={() => setDeliveriesFilter(false)}
           />
         </MotionInView>
       ) : (
