@@ -118,6 +118,13 @@ export function useStorefrontDetailScreenModel(
       if (row.id === 'menu' && derivedState.hasMenu) {
         return { ...row, onPress: actions.openMenu, accessibilityHint: 'Opens the menu.' };
       }
+      if (row.id === 'app_store' && derivedState.hasAppStore) {
+        return {
+          ...row,
+          onPress: actions.openAppStore,
+          accessibilityHint: 'Opens this storefront app in the App Store.',
+        };
+      }
       if (row.id === 'hours' && derivedState.hasHours) {
         return {
           ...row,
@@ -134,9 +141,11 @@ export function useStorefrontDetailScreenModel(
     });
   }, [
     actions.callStore,
+    actions.openAppStore,
     actions.openMenu,
     actions.openWebsite,
     derivedState.detailData.hours,
+    derivedState.hasAppStore,
     derivedState.hasHours,
     derivedState.hasMenu,
     derivedState.hasPhone,
@@ -188,6 +197,7 @@ export function useStorefrontDetailScreenModel(
     goNow: actions.goNow,
     openWebsite: actions.openWebsite,
     openMenu: actions.openMenu,
+    openAppStore: actions.openAppStore,
     callStore: actions.callStore,
     writeReview: actions.writeReview,
     writeReviewLabel: myReview ? 'Edit Review' : 'Write Review',

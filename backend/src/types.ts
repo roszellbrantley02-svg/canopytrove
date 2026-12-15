@@ -163,6 +163,8 @@ export type StorefrontSummaryApiDocument = {
   activePromotionCount?: number | null;
   favoriteFollowerCount?: number | null;
   menuUrl?: string | null;
+  /** Apple App Store URL for the shop's own customer-facing app (owner-entered). */
+  appStoreUrl?: string | null;
   verifiedOwnerBadgeLabel?: string | null;
   ownerFeaturedBadges?: string[];
   ownerCardSummary?: string | null;
@@ -251,6 +253,8 @@ export type StorefrontDetailApiDocument = {
   openNow: boolean | null;
   hasOwnerClaim: boolean;
   menuUrl?: string | null;
+  /** Apple App Store URL for the shop's own customer-facing app (owner-entered). */
+  appStoreUrl?: string | null;
   verifiedOwnerBadgeLabel?: string | null;
   favoriteFollowerCount?: number | null;
   ownerFeaturedBadges?: string[];

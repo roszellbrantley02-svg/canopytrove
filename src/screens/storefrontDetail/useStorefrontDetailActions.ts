@@ -36,6 +36,7 @@ type UseStorefrontDetailActionsArgs = {
     phone: string | null;
     website: string | null;
     menuUrl?: string | null;
+    appStoreUrl?: string | null;
   };
   navigation: NativeStackNavigationProp<RootStackParamList>;
   appProfile: AppProfile | null;
@@ -242,6 +243,33 @@ export function useStorefrontDetailActions({
     );
     await openUrl(safeOutboundLinks.menuUrl);
   }, [isRapidRetap, safeOutboundLinks.menuUrl, storefront.activePromotionId, storefront.id]);
+
+  // Owner-entered Apple App Store link for the shop's own customer-facing
+  // app. Deliberately NOT run through getPlatformSafeStorefrontOutboundLinks:
+  // that helper exists to strip marketplace/menu links on Android (Play
+  // policy), but an apps.apple.com deep link is the opposite — it opens the
+  // App Store natively and is allowed everywhere.
+  const openAppStore = React.useCallback(async () => {
+    if (!detailData.appStoreUrl) {
+      return;
+    }
+    if (isRapidRetap('app_store', storefront.id)) {
+      return;
+    }
+
+    trackAnalyticsEvent(
+      'app_store_tapped',
+      {
+        sourceScreen: 'StorefrontDetail',
+      },
+      {
+        screen: 'StorefrontDetail',
+        storefrontId: storefront.id,
+        dealId: storefront.activePromotionId ?? undefined,
+      },
+    );
+    await openUrl(detailData.appStoreUrl);
+  }, [detailData.appStoreUrl, isRapidRetap, storefront.activePromotionId, storefront.id]);
 
   const goNow = React.useCallback(async () => {
     if (isRapidRetap('directions', storefront.id)) {
@@ -502,6 +530,9 @@ export function useStorefrontDetailActions({
     },
     openMenu: () => {
       void openMenu();
+    },
+    openAppStore: () => {
+      void openAppStore();
     },
     suggestStorefrontEdit: () => {
       navigation.navigate('ReportStorefront', {

@@ -188,6 +188,7 @@ async function pickOwnerMediaImage(source: 'library' | 'camera' = 'library') {
 
 function buildNormalizedProfileToolsInput(input: {
   menuUrl: string;
+  appStoreUrl: string;
   cardPhotoUrl: string;
   featuredPhotoUrlsInput: string;
   cardPhotoPath: string | null;
@@ -210,6 +211,7 @@ function buildNormalizedProfileToolsInput(input: {
 
   return {
     menuUrl: menuUrlCandidates[0] ?? null,
+    appStoreUrl: extractHttpUrls(input.appStoreUrl)[0] ?? null,
     cardPhotoUrl: normalizedCardPhotoUrl,
     featuredPhotoUrls: normalizedFeaturedPhotoUrls,
     cardPhotoPath: input.cardPhotoPath,
@@ -266,6 +268,7 @@ function OwnerPortalProfileToolsScreenInner() {
     suggestProfileToolsWithAi,
   } = useOwnerPortalWorkspace(preview);
   const [menuUrl, setMenuUrl] = React.useState('');
+  const [appStoreUrl, setAppStoreUrl] = React.useState('');
   const [cardPhotoUrl, setCardPhotoUrl] = React.useState('');
   const [verifiedBadgeLabel, setVerifiedBadgeLabel] = React.useState('');
   const [featuredBadgesInput, setFeaturedBadgesInput] = React.useState('');
@@ -287,6 +290,7 @@ function OwnerPortalProfileToolsScreenInner() {
     if (!pt) return '';
     return [
       pt.menuUrl,
+      pt.appStoreUrl ?? '',
       pt.cardPhotoUrl,
       pt.cardPhotoPath,
       pt.verifiedBadgeLabel,
@@ -304,6 +308,7 @@ function OwnerPortalProfileToolsScreenInner() {
     }
 
     setMenuUrl(profileTools.menuUrl ?? '');
+    setAppStoreUrl(profileTools.appStoreUrl ?? '');
     setCardPhotoUrl(profileTools.cardPhotoUrl ?? '');
     setCardPhotoPath(profileTools.cardPhotoPath ?? null);
     setVerifiedBadgeLabel(profileTools.verifiedBadgeLabel ?? '');
@@ -322,6 +327,7 @@ function OwnerPortalProfileToolsScreenInner() {
     () =>
       buildNormalizedProfileToolsInput({
         menuUrl,
+        appStoreUrl,
         cardPhotoUrl,
         featuredPhotoUrlsInput,
         cardPhotoPath,
@@ -331,6 +337,7 @@ function OwnerPortalProfileToolsScreenInner() {
         cardSummary,
       }),
     [
+      appStoreUrl,
       cardPhotoPath,
       cardPhotoUrl,
       cardSummary,
@@ -345,7 +352,9 @@ function OwnerPortalProfileToolsScreenInner() {
   const validationError =
     menuUrl.trim() && !normalizedInput.menuUrl
       ? 'Menu or website link must be a valid http or https URL.'
-      : cardPhotoUrl.trim() && !normalizedInput.cardPhotoUrl && !normalizedInput.cardPhotoPath
+      : appStoreUrl.trim() && !normalizedInput.appStoreUrl
+        ? 'App Store link must be a valid http or https URL.'
+        : cardPhotoUrl.trim() && !normalizedInput.cardPhotoUrl && !normalizedInput.cardPhotoPath
         ? 'Hero photo link must be a valid http or https URL.'
         : featuredPhotoUrlsInput.trim() &&
             normalizedInput.featuredPhotoUrls.length === 0 &&
@@ -619,6 +628,26 @@ function OwnerPortalProfileToolsScreenInner() {
                   placeholder={isAndroid ? 'Website link' : 'Menu or website link'}
                   placeholderTextColor={colors.textSoft}
                   style={styles.inputPremium}
+                  editable={isUploadingMedia === null}
+                />
+              </View>
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>App Store link</Text>
+                <Text numberOfLines={2} style={styles.fieldHint}>
+                  If your shop has its own customer app, paste the Apple App Store link here. It
+                  shows up as a tappable chip on your storefront card and detail page.
+                </Text>
+                <TextInput
+                  accessibilityLabel="App Store link"
+                  accessibilityHint="Sets the Apple App Store link for your shop's own customer app."
+                  value={appStoreUrl}
+                  onChangeText={setAppStoreUrl}
+                  placeholder="https://apps.apple.com/app/..."
+                  placeholderTextColor={colors.textSoft}
+                  style={styles.inputPremium}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="url"
                   editable={isUploadingMedia === null}
                 />
               </View>
@@ -1107,6 +1136,10 @@ function OwnerPortalProfileToolsScreenInner() {
               <Text style={styles.resultMeta}>Card Summary</Text>
               <Text numberOfLines={2} style={styles.helperText}>
                 {workspace?.profileTools?.cardSummary ?? 'Not set'}
+              </Text>
+              <Text style={styles.resultMeta}>App Store Link</Text>
+              <Text numberOfLines={1} style={styles.helperText}>
+                {workspace?.profileTools?.appStoreUrl ?? 'Not set'}
               </Text>
             </View>
 

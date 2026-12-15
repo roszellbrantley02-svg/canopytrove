@@ -734,6 +734,7 @@ export async function saveOwnerPortalPreviewProfileTools(input: OwnerPortalProfi
     state.profileTools = {
       ...state.profileTools,
       ...(input.menuUrl !== undefined ? { menuUrl: input.menuUrl } : null),
+      ...(input.appStoreUrl !== undefined ? { appStoreUrl: input.appStoreUrl } : null),
       ...(input.featuredPhotoUrls !== undefined
         ? { featuredPhotoUrls: [...input.featuredPhotoUrls] }
         : null),

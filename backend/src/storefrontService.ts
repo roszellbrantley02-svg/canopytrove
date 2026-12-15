@@ -221,6 +221,7 @@ function createPublishedStorefrontDetailFallback(input: {
     }),
     hasOwnerClaim: input.hasOwnerClaim,
     menuUrl: input.summary.menuUrl ?? null,
+    appStoreUrl: input.summary.appStoreUrl ?? null,
     verifiedOwnerBadgeLabel: input.summary.verifiedOwnerBadgeLabel ?? null,
     favoriteFollowerCount: input.summary.favoriteFollowerCount ?? null,
     ownerFeaturedBadges: input.summary.ownerFeaturedBadges ?? [],

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import { HapticPressable } from '../HapticPressable';
 import { MapGridPreview } from '../MapGridPreview';
 import type { PreviewStatusTone } from '../mapGridPreview/mapGridPreviewTones';
@@ -37,6 +37,31 @@ const heatChipTextStyleMap: Record<HeatLevel, typeof styles.heatChipText1 | null
   4: styles.heatChipText4,
   5: styles.heatChipText5,
 };
+
+/**
+ * Open a storefront's App Store link from the card chip. Same web-safe
+ * pattern as useStorefrontDetailActions.openUrl — window.open with a
+ * location.href fallback on web (mobile browsers block popups outside the
+ * synchronous gesture), Linking on native.
+ */
+async function openAppStoreUrl(storefront: StorefrontSummary) {
+  const url = storefront.appStoreUrl;
+  if (!url) return;
+
+  if (Platform.OS === 'web') {
+    try {
+      const popup = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!popup) {
+        window.location.href = url;
+      }
+    } catch {
+      window.location.href = url;
+    }
+    return;
+  }
+
+  await Linking.openURL(url);
+}
 
 type StorefrontRouteCardBodyProps = {
   storefront: StorefrontSummary;
@@ -266,6 +291,27 @@ export function StorefrontRouteCardBody({
               />
               <Text style={styles.metaChipText}>{storefront.distanceMiles.toFixed(1)} mi</Text>
             </View>
+          ) : null}
+          {/* Owner-entered App Store link — tappable chip that opens the
+              shop's own app in the Apple App Store. */}
+          {storefront.appStoreUrl ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${storefront.displayName}'s app on the App Store`}
+              accessibilityHint="Opens this storefront's app listing in the Apple App Store."
+              onPress={() => void openAppStoreUrl(storefront)}
+              style={[styles.metaChip, styles.metaChipAppStore]}
+            >
+              <IconPuck
+                iconName="phone-portrait-outline"
+                tone="#A78BFA"
+                iconColor="#C4B5FD"
+                size={20}
+                iconSize={11}
+                solid
+              />
+              <Text style={[styles.metaChipText, styles.metaChipAppStoreText]}>Their App</Text>
+            </Pressable>
           ) : null}
         </View>
 

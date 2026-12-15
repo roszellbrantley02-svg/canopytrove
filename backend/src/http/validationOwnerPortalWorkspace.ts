@@ -107,6 +107,7 @@ export function parseOwnerPortalProfileToolsBody(body: unknown): OwnerPortalProf
 
   return {
     menuUrl: parseOptionalHttpUrl(payload.menuUrl, 'body.menuUrl'),
+    appStoreUrl: parseOptionalHttpUrl(payload.appStoreUrl, 'body.appStoreUrl'),
     featuredPhotoUrls: parseOptionalHttpUrlArray(
       payload.featuredPhotoUrls,
       'body.featuredPhotoUrls',

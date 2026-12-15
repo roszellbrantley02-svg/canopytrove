@@ -580,6 +580,9 @@ export async function applyOwnerWorkspaceSummaryEnhancements(
 
   const enhancement: Partial<StorefrontSummaryApiDocument> = {
     menuUrl: profileToolsResolved ? (profileTools?.menuUrl ?? null) : (summary.menuUrl ?? null),
+    appStoreUrl: profileToolsResolved
+      ? (profileTools?.appStoreUrl ?? summary.appStoreUrl ?? null)
+      : (summary.appStoreUrl ?? null),
     verifiedOwnerBadgeLabel: profileToolsResolved
       ? (profileTools?.verifiedBadgeLabel ?? null)
       : (summary.verifiedOwnerBadgeLabel ?? null),
@@ -682,6 +685,9 @@ export async function applyOwnerWorkspaceDetailEnhancements(
 
   const enhancement: Partial<StorefrontDetailApiDocument> = {
     menuUrl: profileToolsResolved ? (profileTools?.menuUrl ?? null) : (detail.menuUrl ?? null),
+    appStoreUrl: profileToolsResolved
+      ? (profileTools?.appStoreUrl ?? detail.appStoreUrl ?? null)
+      : (detail.appStoreUrl ?? null),
     verifiedOwnerBadgeLabel: profileToolsResolved
       ? (profileTools?.verifiedBadgeLabel ?? null)
       : (detail.verifiedOwnerBadgeLabel ?? null),

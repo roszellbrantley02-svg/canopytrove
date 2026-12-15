@@ -314,6 +314,8 @@ export type OwnerStorefrontProfileToolsDocument = {
   storefrontId: string;
   ownerUid: string;
   menuUrl: string | null;
+  /** Apple App Store URL for the shop's own customer-facing app. */
+  appStoreUrl?: string | null;
   featuredPhotoUrls: string[];
   cardPhotoUrl: string | null;
   featuredPhotoPaths?: string[];
@@ -456,6 +458,8 @@ export type OwnerLocationSummary = {
 
 export type OwnerPortalProfileToolsInput = {
   menuUrl?: string | null;
+  /** Apple App Store URL for the shop's own customer-facing app. */
+  appStoreUrl?: string | null;
   featuredPhotoUrls?: string[];
   cardPhotoUrl?: string | null;
   featuredPhotoPaths?: string[];

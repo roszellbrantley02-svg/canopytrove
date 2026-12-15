@@ -178,6 +178,7 @@ export function normalizeProfileTools(
     storefrontId,
     ownerUid,
     menuUrl: assertOptionalHttpUrl(input.menuUrl, 'menuUrl'),
+    appStoreUrl: assertOptionalHttpUrl(input.appStoreUrl, 'appStoreUrl'),
     featuredPhotoUrls: normalizeHttpUrlList(input.featuredPhotoUrls),
     cardPhotoUrl: assertOptionalHttpUrl(input.cardPhotoUrl, 'cardPhotoUrl'),
     featuredPhotoPaths: normalizeStorefrontMediaPathList([

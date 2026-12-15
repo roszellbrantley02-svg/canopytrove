@@ -103,6 +103,9 @@ export function useStorefrontDetailDerivedState({
   const hasWebsite = Boolean(safeOutboundLinks.websiteUrl);
   const hasMenu = Boolean(safeOutboundLinks.menuUrl);
   const hasPhone = Boolean(detailData.phone);
+  // App Store link is owner-entered and platform-safe everywhere (see the
+  // matching note in useStorefrontDetailActions) — no outbound-link filter.
+  const hasAppStore = Boolean(detailData.appStoreUrl);
   const isAndroid = Platform.OS === 'android';
   const editorialSummary = isPlaceholderEditorialSummary(detailData.editorialSummary)
     ? null
@@ -203,6 +206,13 @@ export function useStorefrontDetailDerivedState({
           status: getOperationalStatus(hasPhone),
         },
         {
+          id: 'app_store',
+          icon: 'phone-portrait-outline' as const,
+          label: 'Their App',
+          value: hasAppStore ? 'Available on the App Store' : 'Not listed',
+          status: getOperationalStatus(hasAppStore),
+        },
+        {
           id: 'hours',
           icon: 'time-outline' as const,
           label: 'Hours',
@@ -218,7 +228,7 @@ export function useStorefrontDetailDerivedState({
           row,
         ): row is {
           id: string;
-          icon: 'restaurant-outline' | 'globe-outline' | 'call-outline' | 'time-outline';
+          icon: 'restaurant-outline' | 'globe-outline' | 'call-outline' | 'time-outline' | 'phone-portrait-outline';
           label: string;
           value: string;
           status: 'available' | 'checking' | 'unavailable';
@@ -227,6 +237,7 @@ export function useStorefrontDetailDerivedState({
     [
       detailData.phone,
       getOperationalStatus,
+      hasAppStore,
       hasHours,
       hasMenu,
       hasPhone,
@@ -266,6 +277,7 @@ export function useStorefrontDetailDerivedState({
     editorialSummary,
     hasAnySupplementalDetail,
     hasAppReviews,
+    hasAppStore,
     hasHours,
     hasLiveDeals,
     hasLockedPhotos,

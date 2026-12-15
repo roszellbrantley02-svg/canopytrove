@@ -31,6 +31,7 @@ export const ANALYTICS_EVENT_TYPES = [
   'website_tapped',
   'phone_tapped',
   'menu_tapped',
+  'app_store_tapped',
   'deal_impression',
   'deal_opened',
   'deal_saved',

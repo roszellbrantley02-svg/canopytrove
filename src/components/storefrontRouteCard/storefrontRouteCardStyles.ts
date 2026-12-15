@@ -290,6 +290,14 @@ export const styles = StyleSheet.create({
   metaChipRatingText: {
     color: colors.goldSoft,
   },
+  /** Owner's own App Store app — purple wash to match the Studio family. */
+  metaChipAppStore: {
+    borderColor: 'rgba(167,139,250,0.30)',
+    backgroundColor: 'rgba(167,139,250,0.08)',
+  },
+  metaChipAppStoreText: {
+    color: '#C4B5FD',
+  },
   ratingHelperText: {
     ...textStyles.caption,
     fontFamily: fontFamilies.bodyMedium,
