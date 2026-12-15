@@ -1,14 +1,13 @@
 import React from 'react';
 import {
   ActivityIndicator,
-  Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
+import { HapticPressable } from '../components/HapticPressable';
 import { InlineFeedbackPanel } from '../components/InlineFeedbackPanel';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
@@ -138,6 +137,7 @@ function OwnerPortalBrandRosterScreenInner() {
         title="Brands we carry"
         subtitle="Loading your roster..."
         headerPill="Brands"
+        showHero={false}
       >
         <View style={styles.loadingWrap}>
           <ActivityIndicator color={colors.accent} />
@@ -152,8 +152,9 @@ function OwnerPortalBrandRosterScreenInner() {
       title="Brands we carry"
       subtitle="Tell shoppers which brands you stock. Your roster powers the 'Where to find it' lookup on scan results."
       headerPill="Brands"
+      showHero={false}
     >
-      <ScrollView contentContainerStyle={sharedStyles.form}>
+      <View style={sharedStyles.form}>
         {state.error ? (
           <InlineFeedbackPanel title="Could not save" tone="danger" body={state.error} />
         ) : null}
@@ -175,15 +176,16 @@ function OwnerPortalBrandRosterScreenInner() {
                 {state.selectedIds.map((id) => {
                   const meta = state.catalog.find((b) => b.brandId === id);
                   return (
-                    <Pressable
+                    <HapticPressable
                       key={`selected-${id}`}
                       accessibilityRole="button"
                       accessibilityLabel={`Remove ${meta?.displayName ?? id}`}
                       onPress={() => toggleBrand(id)}
+                      hapticType="selection"
                       style={styles.chipSelected}
                     >
                       <Text style={styles.chipSelectedText}>{meta?.displayName ?? id} ×</Text>
-                    </Pressable>
+                    </HapticPressable>
                   );
                 })}
               </View>
@@ -206,11 +208,12 @@ function OwnerPortalBrandRosterScreenInner() {
               {filteredCatalog.slice(0, 60).map((brand) => {
                 const isSelected = state.selectedIds.includes(brand.brandId);
                 return (
-                  <Pressable
+                  <HapticPressable
                     key={brand.brandId}
                     accessibilityRole="button"
                     accessibilityLabel={`${isSelected ? 'Remove' : 'Add'} ${brand.displayName}`}
                     onPress={() => toggleBrand(brand.brandId)}
+                    hapticType="selection"
                     style={[styles.catalogRow, isSelected && styles.catalogRowSelected]}
                   >
                     <Text
@@ -219,7 +222,7 @@ function OwnerPortalBrandRosterScreenInner() {
                       {brand.displayName}
                     </Text>
                     <Text style={styles.catalogRowAction}>{isSelected ? '✓' : '+'}</Text>
-                  </Pressable>
+                  </HapticPressable>
                 );
               })}
               {filteredCatalog.length === 0 ? (
@@ -230,12 +233,13 @@ function OwnerPortalBrandRosterScreenInner() {
         </MotionInView>
 
         <MotionInView delay={180}>
-          <Pressable
+          <HapticPressable
             accessibilityRole="button"
             accessibilityLabel="Save roster"
             accessibilityState={{ disabled: state.saving || !hasChanges }}
             disabled={state.saving || !hasChanges}
             onPress={handleSave}
+            hapticType="selection"
             style={[
               sharedStyles.primaryButton,
               (state.saving || !hasChanges) && styles.buttonDisabled,
@@ -244,9 +248,9 @@ function OwnerPortalBrandRosterScreenInner() {
             <Text style={sharedStyles.primaryButtonText}>
               {state.saving ? 'Saving...' : 'Save roster'}
             </Text>
-          </Pressable>
+          </HapticPressable>
         </MotionInView>
-      </ScrollView>
+      </View>
     </ScreenShell>
   );
 }
