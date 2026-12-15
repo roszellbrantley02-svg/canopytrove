@@ -32,6 +32,10 @@ vi.mock('../components/withScreenErrorBoundary', () => ({
   withScreenErrorBoundary: <T,>(Component: T) => Component,
 }));
 
+vi.mock('../components/HapticPressable', () => ({
+  HapticPressable: 'HapticPressable',
+}));
+
 vi.mock('../components/MotionInView', () => ({
   MotionInView: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -65,8 +69,10 @@ vi.mock('../services/ownerPortalService', () => ({
   saveOwnerBusinessDetails: serviceMocks.saveOwnerBusinessDetails,
 }));
 
-import { Pressable, Text, TextInput } from 'react-native';
+import { Text, TextInput } from 'react-native';
 import { OwnerPortalBusinessDetailsScreen } from './OwnerPortalBusinessDetailsScreen';
+
+const HapticPressable = 'HapticPressable' as unknown as string;
 
 describe('OwnerPortalBusinessDetailsScreen', () => {
   let renderer: ReactTestRenderer | null = null;
@@ -98,7 +104,7 @@ describe('OwnerPortalBusinessDetailsScreen', () => {
     expect(inputs[0]?.props.value).toBeTruthy();
     expect(inputs[1]?.props.value).toBeTruthy();
 
-    const button = renderer.root.findAllByType(Pressable as any).at(-1);
+    const button = renderer.root.findAllByType(HapticPressable as any).at(-1);
     if (!button) {
       throw new Error('Expected save button.');
     }
@@ -129,7 +135,7 @@ describe('OwnerPortalBusinessDetailsScreen', () => {
       throw new Error('Expected business details renderer.');
     }
 
-    const button = renderer.root.findAllByType(Pressable as any).at(-1);
+    const button = renderer.root.findAllByType(HapticPressable as any).at(-1);
     if (!button) {
       throw new Error('Expected save button.');
     }

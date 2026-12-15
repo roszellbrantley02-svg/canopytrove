@@ -1,10 +1,11 @@
 import { colors } from '../theme/tokens';
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -78,6 +79,7 @@ function OwnerPortalBusinessDetailsScreenInner() {
       title="Business details"
       subtitle="Add the main business details tied to this owner account."
       headerPill="Onboarding"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -144,13 +146,14 @@ function OwnerPortalBusinessDetailsScreenInner() {
                 <View style={styles.splitHeaderCopy}>
                   <Text style={styles.sectionEyebrow}>Save details</Text>
                 </View>
-                <AppUiIcon name="briefcase-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="briefcase-outline" size={20} color={colors.gold} />
               </View>
-              <Pressable
+              <HapticPressable
                 disabled={!canContinue}
                 onPress={() => {
                   void handleSave();
                 }}
+                hapticType="selection"
                 style={[styles.primaryButton, !canContinue && styles.buttonDisabled]}
               >
                 <Text style={styles.primaryButtonText}>
@@ -160,7 +163,7 @@ function OwnerPortalBusinessDetailsScreenInner() {
                       ? 'Saving...'
                       : 'Save Business Details'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </View>
         </SectionCard>
