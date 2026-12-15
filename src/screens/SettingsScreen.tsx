@@ -16,6 +16,7 @@ import {
   subscribeToCommunitySafetyState,
 } from '../services/communitySafetyService';
 import { legalConfig } from '../config/legal';
+import { getSafePublicDisplayName } from '../utils/publicIdentity';
 import Constants from 'expo-constants';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -219,6 +220,7 @@ function SettingsScreenInner() {
 
   const isAuthenticated = authSession.status === 'authenticated';
   const memberEmail = authSession.email;
+  const memberDisplayName = getSafePublicDisplayName(authSession.displayName, 'member');
   const emailSubscribed = emailSubscription.status.subscribed;
   const isLoadingEmailSubscription = emailSubscription.isLoading;
   const hasAcceptedGuidelines = Boolean(communitySafetyState.acceptedGuidelinesVersion);
@@ -308,6 +310,15 @@ function SettingsScreenInner() {
         duration={motion.standard}
       >
         <SectionGroup title="Account" tone={colors.primary} icon="person-circle-outline">
+          {isAuthenticated ? (
+            <SettingsRow
+              icon="id-card-outline"
+              title="Member account active"
+              subtitle={`Signed in as ${memberDisplayName}. Sign out here if you need to switch to an owner account.`}
+              tone={colors.accent}
+            />
+          ) : null}
+
           <SettingsRow
             icon="mail-open-outline"
             title="Email"

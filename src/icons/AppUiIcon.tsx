@@ -1659,6 +1659,32 @@ const iconRenderers = {
       />
     </>
   ),
+  'id-card-outline': ({ color, strokeWidth }) => (
+    <>
+      <Rect
+        x="3.5"
+        y="6"
+        width="17"
+        height="12"
+        rx="2.4"
+        stroke={color}
+        strokeWidth={strokeWidth}
+      />
+      <Circle cx="8.4" cy="10.6" r="1.7" stroke={color} strokeWidth={strokeWidth} />
+      <Path
+        d="M5.9 15.4c.5-1.2 1.4-1.8 2.5-1.8s2 .6 2.5 1.8"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <Path
+        d="M13.9 10h4.2M13.9 12.6h4.2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+    </>
+  ),
   'share-social-outline': ({ color, strokeWidth }) => (
     <>
       <Circle cx="7" cy="12.15" r="1.7" stroke={color} strokeWidth={strokeWidth} />

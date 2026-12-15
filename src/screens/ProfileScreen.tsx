@@ -701,46 +701,6 @@ function MemberProfileWorkspace() {
         </MotionInView>
 
         <MotionInView dense delay={revealDelay(0) + 30}>
-          <SectionCard
-            title="Member account active"
-            body="This profile is locked to the member side. Sign out here if you need to switch to an owner account."
-          >
-            <View style={internalStyles.sessionLockCard}>
-              <View style={internalStyles.sessionCopy}>
-                <Text style={internalStyles.sessionTitle}>Signed in as member</Text>
-                <Text style={internalStyles.sessionBody}>Username: {model.displayName}</Text>
-              </View>
-              <View style={internalStyles.sessionActions}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Sign out"
-                  onPress={model.signOut}
-                  style={({ pressed }) => [
-                    internalStyles.inlineButton,
-                    pressed && internalStyles.buttonPressed,
-                  ]}
-                >
-                  <Text style={internalStyles.inlineButtonText}>Sign Out</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Delete account"
-                  accessibilityHint="Opens the permanent account deletion flow."
-                  onPress={() => navigation.navigate('DeleteAccount')}
-                  style={({ pressed }) => [
-                    internalStyles.inlineButton,
-                    internalStyles.dangerInlineButton,
-                    pressed && internalStyles.buttonPressed,
-                  ]}
-                >
-                  <Text style={internalStyles.dangerInlineButtonText}>Delete Account</Text>
-                </Pressable>
-              </View>
-            </View>
-          </SectionCard>
-        </MotionInView>
-
-        <MotionInView dense delay={revealDelay(0) + 45}>
           <MusicToggleRow />
         </MotionInView>
 
@@ -1088,31 +1048,6 @@ const internalStyles = StyleSheet.create({
     color: colors.danger,
     textAlign: 'center',
   },
-  inlineButton: {
-    minHeight: 40,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.md,
-    paddingVertical: 8,
-    backgroundColor: colors.surfaceElevated,
-  },
-  inlineButtonText: {
-    ...textStyles.bodyStrong,
-    color: colors.text,
-    fontSize: 13,
-  },
-  dangerInlineButton: {
-    borderColor: `${colors.danger}66`,
-    backgroundColor: `${colors.danger}14`,
-  },
-  dangerInlineButtonText: {
-    ...textStyles.bodyStrong,
-    color: colors.danger,
-    fontSize: 13,
-  },
   buttonPressed: {
     opacity: 0.82,
   },
@@ -1125,10 +1060,6 @@ const internalStyles = StyleSheet.create({
   sessionCopy: {
     flex: 1,
     gap: 3,
-  },
-  sessionActions: {
-    alignItems: 'stretch',
-    gap: spacing.sm,
   },
   sessionTitle: {
     ...textStyles.bodyStrong,
