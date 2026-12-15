@@ -16,9 +16,10 @@ import {
   type Purchase,
   type PurchaseIOS,
 } from 'expo-iap';
-import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Text, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { MotionInView } from '../components/MotionInView';
+import { HapticPressable } from '../components/HapticPressable';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import {
@@ -492,6 +493,7 @@ function OwnerPortalSubscriptionScreenInner() {
             : 'Review owner plan status and billing readiness for the Android build.'
       }
       headerPill="Owner"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
@@ -675,24 +677,26 @@ function OwnerPortalSubscriptionScreenInner() {
                 by going to your Apple ID account settings on the App Store after purchase.
               </Text>
               <View style={styles.buttonRow}>
-                <Pressable
+                <HapticPressable
                   accessibilityRole="link"
                   onPress={() => {
                     void Linking.openURL('https://canopytrove.com/terms');
                   }}
+                  hapticType="selection"
                   style={styles.secondaryButton}
                 >
                   <Text style={styles.secondaryButtonText}>Terms of Use (EULA)</Text>
-                </Pressable>
-                <Pressable
+                </HapticPressable>
+                <HapticPressable
                   accessibilityRole="link"
                   onPress={() => {
                     void Linking.openURL('https://canopytrove.com/privacy');
                   }}
+                  hapticType="selection"
                   style={styles.secondaryButton}
                 >
                   <Text style={styles.secondaryButtonText}>Privacy Policy</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             </View>
           </SectionCard>
@@ -719,16 +723,17 @@ function OwnerPortalSubscriptionScreenInner() {
                 : 'Refresh after checkout if you need the latest synced state, or open billing management once a live customer record exists.'}
             </Text>
             <View style={styles.buttonRow}>
-              <Pressable
+              <HapticPressable
                 onPress={() => {
                   void loadBillingState();
                 }}
+                hapticType="selection"
                 style={styles.secondaryButton}
               >
                 <Text style={styles.secondaryButtonText}>Refresh Billing Status</Text>
-              </Pressable>
+              </HapticPressable>
               {isAppleNative ? (
-                <Pressable
+                <HapticPressable
                   disabled={billingTemporarilyPaused || Boolean(isSubmitting)}
                   onPress={() => {
                     setStatusText('Restoring Apple purchases...');
@@ -765,15 +770,16 @@ function OwnerPortalSubscriptionScreenInner() {
                         );
                       });
                   }}
+                  hapticType="selection"
                   style={[
                     styles.secondaryButton,
                     (billingTemporarilyPaused || Boolean(isSubmitting)) && styles.buttonDisabled,
                   ]}
                 >
                   <Text style={styles.secondaryButtonText}>Restore Purchases</Text>
-                </Pressable>
+                </HapticPressable>
               ) : null}
-              <Pressable
+              <HapticPressable
                 disabled={
                   isAndroid ||
                   (!isAppleNative && (!isWeb || !subscription?.externalCustomerId)) ||
@@ -783,6 +789,7 @@ function OwnerPortalSubscriptionScreenInner() {
                 onPress={() => {
                   void handleOpenBillingPortal();
                 }}
+                hapticType="selection"
                 style={[
                   styles.primaryButton,
                   (isAndroid ||
@@ -805,7 +812,7 @@ function OwnerPortalSubscriptionScreenInner() {
                           ? 'Opening...'
                           : 'Open Billing Management'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </View>
         </SectionCard>
