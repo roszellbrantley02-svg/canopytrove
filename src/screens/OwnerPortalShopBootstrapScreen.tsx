@@ -1,7 +1,8 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -151,6 +152,7 @@ function OwnerPortalShopBootstrapScreenInner() {
       title="Set up your shop in 60 seconds"
       subtitle="Paste your existing dispensary website. Our AI fills out everything for you."
       headerPill="Bootstrap"
+      showHero={false}
     >
       {step === 'url' ? (
         <UrlStep
@@ -222,9 +224,10 @@ function UrlStep({
               {errorText}
             </Text>
           ) : null}
-          <Pressable
+          <HapticPressable
             disabled={isSubmitting || !websiteUrl.trim()}
             onPress={onSubmit}
+            hapticType="selection"
             style={[
               styles.primaryButton,
               (isSubmitting || !websiteUrl.trim()) && styles.buttonDisabled,
@@ -235,7 +238,7 @@ function UrlStep({
             <Text style={styles.primaryButtonText}>
               {isSubmitting ? 'Starting…' : 'Build my listing'}
             </Text>
-          </Pressable>
+          </HapticPressable>
         </View>
       </SectionCard>
     </MotionInView>
@@ -330,9 +333,10 @@ function ReviewStep({
             </Text>
           ) : null}
 
-          <Pressable
+          <HapticPressable
             disabled={isPublishing}
             onPress={onPublish}
+            hapticType="selection"
             style={[styles.primaryButton, isPublishing && styles.buttonDisabled]}
             accessibilityRole="button"
             accessibilityLabel="Publish my listing"
@@ -341,7 +345,7 @@ function ReviewStep({
             <Text style={styles.primaryButtonText}>
               {isPublishing ? 'Publishing…' : 'Looks good — publish'}
             </Text>
-          </Pressable>
+          </HapticPressable>
           <Text style={styles.fieldHint}>
             You can edit anything later from your owner dashboard. Inline editing in this screen is
             coming in a follow-up update.
@@ -375,14 +379,15 @@ function PublishedStep({ draft, onDone }: { draft: ShopBootstrapDraft; onDone: (
             Members can now find your store in Canopy Trove. We'll re-check your website weekly and
             ask you to approve any changes we spot.
           </Text>
-          <Pressable
+          <HapticPressable
             onPress={onDone}
+            hapticType="selection"
             style={styles.primaryButton}
             accessibilityRole="button"
             accessibilityLabel="Done"
           >
             <Text style={styles.primaryButtonText}>Done</Text>
-          </Pressable>
+          </HapticPressable>
         </View>
       </SectionCard>
     </MotionInView>
