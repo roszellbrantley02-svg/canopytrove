@@ -18,6 +18,22 @@ type OwnerPortalToolSwitcherProps = {
   activeRoute: ToolRoute;
 };
 
+/** Every route this switcher can drive — used to collapse the stack on tap. */
+const TOOL_ROUTE_NAMES = new Set<string>([
+  'OwnerPortalHome',
+  'OwnerPortalReviewInbox',
+  'OwnerPortalPromotions',
+  'OwnerPortalProfileTools',
+]);
+
+/** Per-tool accent colors so each tab reads as its own destination at a glance. */
+const TOOL_TONES: Record<ToolRoute, string> = {
+  OwnerPortalHome: colors.primary,
+  OwnerPortalReviewInbox: colors.cyan,
+  OwnerPortalPromotions: colors.gold,
+  OwnerPortalProfileTools: colors.purple,
+};
+
 /**
  * Persistent tool navigation for the core owner workspace screens.
  *
@@ -26,9 +42,11 @@ type OwnerPortalToolSwitcherProps = {
  * screen was a dead-end leaf whose only exit was the back button. This strip
  * gives owners a one-tap jump between tools without ping-ponging home.
  *
- * Tap behavior: if the target is already in the stack below the current
- * screen we `pop` up to it instead of pushing a duplicate, so switching back
- * and forth never grows the navigation history.
+ * Tap behavior: the whole run of tool screens at the top of the stack is
+ * popped and the new tool pushed fresh, so there is always exactly one tool
+ * screen in the history. Back from any tool lands on whatever opened the
+ * portal (usually the Profile tab) instead of walking back through every
+ * tab hop.
  */
 export function OwnerPortalToolSwitcher({ activeRoute }: OwnerPortalToolSwitcherProps) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -50,12 +68,15 @@ export function OwnerPortalToolSwitcher({ activeRoute }: OwnerPortalToolSwitcher
       return;
     }
 
-    const state = navigation.getState();
-    const targetIndex = state.routes.findIndex((entry) => entry.name === route);
-    if (targetIndex >= 0 && targetIndex < state.index) {
-      // Already in the stack below us — pop up to it instead of stacking.
-      navigation.pop(state.index - targetIndex);
-      return;
+    // Collapse every owner-tool screen stacked on top of the entry point,
+    // then push the new tool. Back always returns to Profile.
+    const routes = navigation.getState().routes;
+    let toolDepth = 0;
+    for (let i = routes.length - 1; i >= 0 && TOOL_ROUTE_NAMES.has(routes[i].name); i -= 1) {
+      toolDepth += 1;
+    }
+    if (toolDepth > 0) {
+      navigation.pop(toolDepth);
     }
 
     // Explicit per-route calls keep the native-stack navigate overloads happy.
@@ -79,7 +100,7 @@ export function OwnerPortalToolSwitcher({ activeRoute }: OwnerPortalToolSwitcher
     <View style={styles.switcherRow} accessibilityRole="tablist">
       {tools.map((tool) => {
         const isActive = tool.route === activeRoute;
-        const iconColor = isActive ? colors.primary : colors.textMuted;
+        const tone = TOOL_TONES[tool.route];
 
         return (
           <HapticPressable
@@ -89,12 +110,20 @@ export function OwnerPortalToolSwitcher({ activeRoute }: OwnerPortalToolSwitcher
             accessibilityLabel={isActive ? `${tool.label}, current tool` : `Open ${tool.label}`}
             onPress={() => handleSelect(tool.route)}
             hapticType="selection"
-            style={[styles.toolChip, isActive && styles.toolChipActive]}
+            style={[
+              styles.toolChip,
+              isActive && { backgroundColor: `${tone}1A`, borderColor: `${tone}4D` },
+            ]}
           >
-            <AppUiIcon name={tool.iconName} size={16} color={iconColor} />
+            <View
+              pointerEvents="none"
+              style={[styles.iconPuck, isActive && { backgroundColor: `${tone}33` }]}
+            >
+              <AppUiIcon name={tool.iconName} size={20} color={isActive ? tone : colors.textMuted} />
+            </View>
             <Text
               numberOfLines={1}
-              style={[styles.toolLabel, isActive && styles.toolLabelActive]}
+              style={[styles.toolLabel, isActive && { color: tone }]}
             >
               {tool.label}
             </Text>
@@ -112,28 +141,28 @@ const styles = StyleSheet.create({
   },
   toolChip: {
     flex: 1,
-    minHeight: 48,
-    flexDirection: 'row',
+    minHeight: 72,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs + 2,
-    borderRadius: radii.md,
+    borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     backgroundColor: 'rgba(255, 255, 255, 0.03)',
     paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.md,
   },
-  toolChipActive: {
-    borderColor: 'rgba(0, 245, 140, 0.35)',
-    backgroundColor: 'rgba(0, 245, 140, 0.1)',
+  iconPuck: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   toolLabel: {
     ...textStyles.caption,
     color: colors.textMuted,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '700',
-  },
-  toolLabelActive: {
-    color: colors.primary,
   },
 });
