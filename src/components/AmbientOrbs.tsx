@@ -49,7 +49,9 @@ type StarConfig = {
   left: DimensionValue;
   size: number;
   color: string;
-  /** Twinkle cycle duration in ms. */
+  /** True for the brighter subset that animates — faint dust stays static. */
+  twinkles: boolean;
+  /** Twinkle cycle duration in ms (twinklers only). */
   durationMs: number;
   /** Opacity at the bright peak of the twinkle. */
   peakOpacity: number;
@@ -68,25 +70,34 @@ function starColor(rand: () => number): string {
   return 'rgba(184,246,255,1)'; // icy cyan
 }
 
-const STAR_COUNT = 52;
+/**
+ * Dense night-sky field. Performance guard: only the brighter ~45% animate —
+ * faint dust renders as a plain static View on every platform (no worklet,
+ * no compositor layer), which keeps ~180 stars cheap even on older devices.
+ */
+const STAR_COUNT = 180;
 
 function buildStarfield(): StarConfig[] {
   const rand = mulberry32(0xc47e5);
   const stars: StarConfig[] = [];
   for (let i = 0; i < STAR_COUNT; i += 1) {
-    // Bias sizes small — a galaxy is mostly faint dust with few bright stars.
+    // Deep hierarchy — a real night sky is overwhelmingly faint dust with a
+    // scattering of brights and only a handful of hero stars.
     const sizeRoll = rand();
-    const size = sizeRoll < 0.62 ? 1 : sizeRoll < 0.9 ? 1.5 : sizeRoll < 0.98 ? 2 : 3;
-    // Slightly larger stars twinkle brighter and glow more often.
+    const size = sizeRoll < 0.68 ? 1 : sizeRoll < 0.88 ? 1.5 : sizeRoll < 0.97 ? 2 : 3;
+    // Brighter stars twinkle more often — but even faint 1px dust occasionally
+    // shimmers, which reads as atmosphere rather than blinking.
+    const twinkles = size >= 2 ? rand() < 0.85 : size === 1.5 ? rand() < 0.45 : rand() < 0.16;
     const bright = size >= 2 && rand() < 0.7;
     stars.push({
       top: `${Math.round(rand() * 96 + 1)}%`,
       left: `${Math.round(rand() * 96 + 1)}%`,
       size,
       color: starColor(rand),
+      twinkles,
       durationMs: Math.round(2600 + rand() * 4800), // 2.6s – 7.4s
       peakOpacity: bright ? 0.55 + rand() * 0.35 : 0.3 + rand() * 0.3,
-      lowOpacity: 0.06 + rand() * 0.12,
+      lowOpacity: twinkles ? 0.06 + rand() * 0.12 : 0.1 + rand() * 0.28,
       glow: bright && size >= 2,
     });
   }
@@ -234,6 +245,11 @@ function NativeTwinkleStar({ config }: { config: StarConfig }) {
 
   const animatedStyle = useAnimatedStyle(() => ({ opacity: twinkle.value }));
 
+  // Faint dust never animates — plain View, zero worklets.
+  if (!config.twinkles) {
+    return <View pointerEvents="none" style={[styles.star, starBaseStyle(config)]} />;
+  }
+
   return (
     <Animated.View
       pointerEvents="none"
@@ -292,6 +308,11 @@ function WebDriftingOrb({ config, index }: { config: OrbConfig; index: number })
 }
 
 function WebTwinkleStar({ config, index }: { config: StarConfig; index: number }) {
+  // Faint dust is a plain static dot — no compositor layer at all.
+  if (!config.twinkles) {
+    return <View pointerEvents="none" style={[styles.star, starBaseStyle(config)]} />;
+  }
+
   const variant = index % 2 === 0 ? 'ct-star-tw-a' : 'ct-star-tw-b';
   // Negative delay starts each star mid-cycle so the sky is already shimmering
   // on first paint instead of blinking in unison.
@@ -317,7 +338,11 @@ function starBaseStyle(config: StarConfig) {
     width: config.size,
     height: config.size,
     backgroundColor: config.color,
-    opacity: config.lowOpacity + (config.peakOpacity - config.lowOpacity) * 0.5,
+    // Static dust sits at a fixed mid opacity; twinklers start between their
+    // low and peak so they blend into the shimmer from frame one.
+    opacity: config.twinkles
+      ? config.lowOpacity + (config.peakOpacity - config.lowOpacity) * 0.5
+      : config.lowOpacity,
     ...(glowTint
       ? { shadowColor: glowTint, shadowOpacity: 0.8, shadowRadius: config.size * 2.5 }
       : null),
