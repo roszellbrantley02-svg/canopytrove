@@ -21,9 +21,10 @@
  */
 
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -191,6 +192,7 @@ function OwnerPortalTaxVerificationScreenInner() {
       title="Tax-verify your business"
       subtitle="Optional — adds a Tax-verified badge to your owner profile when your NY taxpayer ID matches the OCM legal entity for your shop."
       headerPill="Verification"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -246,21 +248,23 @@ function OwnerPortalTaxVerificationScreenInner() {
                   </Text>
                 </View>
               </View>
-              <Pressable
+              <HapticPressable
                 onPress={() => navigation.replace('OwnerPortalHome')}
+                hapticType="selection"
                 style={styles.primaryButton}
               >
                 <Text style={styles.primaryButtonText}>Continue to Owner Home</Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           ) : stage.phase === 'feature_disabled' || stage.phase === 'no_primary' ? (
             <View style={styles.sectionStack}>
-              <Pressable
+              <HapticPressable
                 onPress={() => navigation.replace('OwnerPortalHome')}
+                hapticType="selection"
                 style={styles.secondaryButton}
               >
                 <Text style={styles.secondaryButtonText}>Back to Owner Home</Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           ) : stage.phase === 'loading' ? (
             <Text style={styles.fieldHint}>Loading your profile…</Text>
@@ -295,16 +299,21 @@ function OwnerPortalTaxVerificationScreenInner() {
                   <Text style={styles.errorText} accessibilityLiveRegion="polite">
                     {stage.message}
                   </Text>
-                  <Pressable onPress={handleRetry} style={styles.secondaryButton}>
+                  <HapticPressable
+                    onPress={handleRetry}
+                    hapticType="selection"
+                    style={styles.secondaryButton}
+                  >
                     <Text style={styles.secondaryButtonText}>Retry</Text>
-                  </Pressable>
+                  </HapticPressable>
                 </View>
               ) : null}
-              <Pressable
+              <HapticPressable
                 disabled={!canSubmit || isSubmitting}
                 onPress={() => {
                   void handleSubmit();
                 }}
+                hapticType="selection"
                 style={[
                   styles.primaryButton,
                   (!canSubmit || isSubmitting) && styles.buttonDisabled,
@@ -313,13 +322,14 @@ function OwnerPortalTaxVerificationScreenInner() {
                 <Text style={styles.primaryButtonText}>
                   {isSubmitting ? 'Verifying…' : 'Verify Tax ID'}
                 </Text>
-              </Pressable>
-              <Pressable
+              </HapticPressable>
+              <HapticPressable
                 onPress={() => navigation.replace('OwnerPortalHome')}
+                hapticType="selection"
                 style={styles.secondaryButton}
               >
                 <Text style={styles.secondaryButtonText}>Skip for now</Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           )}
         </SectionCard>
