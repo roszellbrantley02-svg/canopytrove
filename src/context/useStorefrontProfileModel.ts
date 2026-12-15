@@ -303,6 +303,25 @@ export function useStorefrontProfileModel({ cachedProfileId }: UseStorefrontProf
 
   const clearDisplayName = useCallback(() => updateDisplayName(''), [updateDisplayName]);
 
+  const updateAvatarUri = useCallback(
+    async (uri: string | null) => {
+      if (!appProfile) {
+        return false;
+      }
+
+      const nextProfile: AppProfile = {
+        ...appProfile,
+        avatarUri: uri?.trim() || null,
+        updatedAt: new Date().toISOString(),
+      };
+
+      setAppProfile(nextProfile);
+      await saveAppProfile(nextProfile);
+      return true;
+    },
+    [appProfile],
+  );
+
   useEffect(() => {
     // Always call through ref to avoid stale closure
     authSessionSubscriberRef.current = (nextSession: CanopyTroveAuthSession) => {
@@ -443,5 +462,6 @@ export function useStorefrontProfileModel({ cachedProfileId }: UseStorefrontProf
     signOutSession,
     updateDisplayName,
     clearDisplayName,
+    updateAvatarUri,
   };
 }

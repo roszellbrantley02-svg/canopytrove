@@ -2,6 +2,7 @@ import React from 'react';
 import { Platform, Text, View } from 'react-native';
 import { HapticPressable } from '../../components/HapticPressable';
 import { AppUiIcon } from '../../icons/AppUiIcon';
+import { IconPuck } from '../../components/IconPuck';
 import type { OwnerAiActionPlan } from '../../types/ownerPortal';
 import { colors } from '../../theme/tokens';
 import { ownerPortalStyles as styles } from './ownerPortalStyles';
@@ -33,7 +34,12 @@ export function OwnerPortalAiActionPlanCard({
                   : 'We will pull together a short set of ideas based on your storefront activity, reviews, and offers.')}
             </Text>
           </View>
-          <AppUiIcon name="sparkles-outline" size={20} color={colors.gold} />
+          <IconPuck
+                iconName="sparkles-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
         </View>
         {actionPlan?.priorities?.length ? (
           <View style={styles.cardStack}>

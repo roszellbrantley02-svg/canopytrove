@@ -69,6 +69,7 @@ function createMockNavigation() {
 
 function createDefaultArgs(): UseProfileActionsArgs {
   return {
+    appProfile: null,
     authSession: {
       status: 'signed-out',
       uid: null,
@@ -83,6 +84,7 @@ function createDefaultArgs(): UseProfileActionsArgs {
     profileId: 'profile-1',
     signOutSession: vi.fn(async () => true),
     startGuestSession: vi.fn(async () => true),
+    updateAvatarUri: vi.fn(async () => true),
     updateDisplayName: vi.fn(async () => true),
   };
 }

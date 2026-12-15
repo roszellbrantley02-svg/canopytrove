@@ -18,6 +18,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { AppUiIcon } from '../../icons/AppUiIcon';
+import { IconPuck } from '../../components/IconPuck';
 import { colors } from '../../theme/tokens';
 import {
   ADDITIONAL_LOCATION_PRICE_LABEL,
@@ -149,7 +150,12 @@ export function SiblingLocationsHeroCard({ primaryDispensaryId, onBulkSubmission
               Verify each shop&apos;s phone next so the cluster can auto-approve.
             </Text>
           </View>
-          <AppUiIcon name="checkmark-circle" size={20} color={colors.primary} />
+          <IconPuck
+                iconName="checkmark-circle"
+                tone={colors.primary}
+                size={36}
+                iconSize={18}
+              />
         </View>
       </View>
     );
@@ -165,7 +171,12 @@ export function SiblingLocationsHeroCard({ primaryDispensaryId, onBulkSubmission
               {state.message}
             </Text>
           </View>
-          <AppUiIcon name="alert-circle-outline" size={20} color={colors.danger} />
+          <IconPuck
+                iconName="alert-circle-outline"
+                tone={colors.danger}
+                size={36}
+                iconSize={18}
+              />
         </View>
       </View>
     );
@@ -191,7 +202,12 @@ export function SiblingLocationsHeroCard({ primaryDispensaryId, onBulkSubmission
             </Text>
           ) : null}
         </View>
-        <AppUiIcon name="storefront-outline" size={20} color={colors.gold} />
+        <IconPuck
+                iconName="storefront-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
       </View>
       <View style={styles.fieldGroup}>
         {siblings.slice(0, 4).map((sibling) => (

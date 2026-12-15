@@ -64,6 +64,12 @@ vi.mock('../icons/AppUiIcon', () => ({
   AppUiIcon: 'AppUiIcon',
 }));
 
+// Owner portal screens now render IconPuck in card headers, which pulls in
+// expo-linear-gradient. Stub it as a passthrough so the parse stays clean.
+vi.mock('../components/IconPuck', () => ({
+  IconPuck: () => null,
+}));
+
 vi.mock('./ownerPortal/OwnerPortalStageList', () => ({
   OwnerPortalStageList: 'OwnerPortalStageList',
 }));

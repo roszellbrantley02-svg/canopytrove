@@ -47,6 +47,28 @@ export const styles = StyleSheet.create({
     gap: spacing.lg,
   },
 
+  // Camera pip pinned to the bottom-right of the ring avatar so members can
+  // tap straight into the photo picker. Matches the level-pip language
+  // (gold pill + dark border) but smaller and positioned at the corner.
+  avatarEditPip: {
+    position: 'absolute',
+    right: -2,
+    bottom: 8,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.goldSoft,
+    borderWidth: 2,
+    borderColor: colors.backgroundDeep,
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+
   heroBody: {
     flex: 1,
     gap: spacing.md,

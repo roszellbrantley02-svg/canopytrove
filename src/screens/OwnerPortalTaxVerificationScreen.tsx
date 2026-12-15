@@ -30,6 +30,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 import { useStorefrontProfileController } from '../context/StorefrontController';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { getOwnerProfile } from '../services/ownerPortalProfileService';
@@ -349,7 +350,12 @@ function OwnerPortalTaxVerificationScreenInner() {
                     Adds a Tax-verified badge to your owner profile
                   </Text>
                 </View>
-                <AppUiIcon name="checkmark-circle" size={20} color={colors.primary} />
+                <IconPuck
+                iconName="checkmark-circle"
+                tone={colors.primary}
+                size={36}
+                iconSize={18}
+              />
               </View>
             </View>
           </View>

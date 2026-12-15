@@ -9,6 +9,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { OwnerPortalToolSwitcher } from './ownerPortal/OwnerPortalToolSwitcher';
 import { SectionCard } from '../components/SectionCard';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 import { HapticPressable } from '../components/HapticPressable';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -366,7 +367,12 @@ function OwnerPortalPromotionsScreenInner() {
                     {isAndroid ? 'update' : 'deal'} or an owner highlight.
                   </Text>
                 </View>
-                <AppUiIcon name="megaphone-outline" size={20} color={colors.gold} />
+                <IconPuck
+                iconName="megaphone-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>
@@ -434,7 +440,12 @@ function OwnerPortalPromotionsScreenInner() {
                       : 'Choose whether this should appear as a regular offer or as a featured story.'}
                   </Text>
                 </View>
-                <AppUiIcon name="options-outline" size={20} color={colors.cyan} />
+                <IconPuck
+                iconName="options-outline"
+                tone={colors.cyan}
+                size={36}
+                iconSize={18}
+              />
               </View>
 
               <View style={styles.fieldGroup}>
@@ -825,7 +836,12 @@ function OwnerPortalPromotionsScreenInner() {
                       <Text style={styles.actionTileTitle}>{promotion.title}</Text>
                       <Text style={styles.actionTileBody}>{promotion.description}</Text>
                     </View>
-                    <AppUiIcon name="pricetag-outline" size={20} color={colors.gold} />
+                    <IconPuck
+                iconName="pricetag-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
                   </View>
 
                   <View style={styles.tagRow}>

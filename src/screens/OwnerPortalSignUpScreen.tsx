@@ -9,6 +9,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { trackAnalyticsEvent } from '../services/analyticsService';
 import {
@@ -282,7 +283,12 @@ function OwnerPortalSignUpScreenInner() {
                   <Text style={styles.sectionEyebrow}>Create account</Text>
                   <Text style={styles.splitHeaderTitle}>Start your business setup</Text>
                 </View>
-                <AppUiIcon name="person-add-outline" size={20} color={colors.gold} />
+                <IconPuck
+                iconName="person-add-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
               </View>
               <HapticPressable
                 disabled={!canSubmit}

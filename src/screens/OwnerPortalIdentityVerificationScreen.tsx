@@ -10,6 +10,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { OwnerPortalStageList } from './ownerPortal/OwnerPortalStageList';
@@ -237,7 +238,12 @@ function OwnerPortalIdentityVerificationLive() {
                             Driver's license, state ID, or passport.
                           </Text>
                         </View>
-                        <AppUiIcon name="document-text-outline" size={20} color={colors.gold} />
+                        <IconPuck
+                iconName="document-text-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
                       </View>
                     </View>
 
@@ -250,7 +256,12 @@ function OwnerPortalIdentityVerificationLive() {
                             Live camera capture matches your face to your ID photo.
                           </Text>
                         </View>
-                        <AppUiIcon name="camera-outline" size={20} color={colors.gold} />
+                        <IconPuck
+                iconName="camera-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
                       </View>
                     </View>
 
@@ -263,7 +274,12 @@ function OwnerPortalIdentityVerificationLive() {
                             Stripe checks authenticity and biometric match automatically.
                           </Text>
                         </View>
-                        <AppUiIcon name="checkmark-circle-outline" size={20} color={colors.gold} />
+                        <IconPuck
+                iconName="checkmark-circle-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
                       </View>
                     </View>
                   </View>
@@ -282,7 +298,12 @@ function OwnerPortalIdentityVerificationLive() {
                       : 'Start identity verification'}
                   </Text>
                 </View>
-                <AppUiIcon name="person-circle-outline" size={20} color={colors.gold} />
+                <IconPuck
+                iconName="person-circle-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
               </View>
               {verificationStarted || isProcessing ? (
                 <HapticPressable

@@ -37,6 +37,7 @@ export function useProfileScreenModel(navigation: NativeStackNavigationProp<Root
     profileId,
     signOutSession,
     startGuestSession,
+    updateAvatarUri,
     updateDisplayName,
   } = useStorefrontProfileController();
   const { activeLocation, activeLocationLabel, activeLocationMode } =
@@ -93,7 +94,11 @@ export function useProfileScreenModel(navigation: NativeStackNavigationProp<Root
     seed,
     signOut,
     startGuestSession: startGuestProfileSession,
+    isSavingAvatar,
+    avatarStatusMessage,
+    handleUpdateAvatarUri,
   } = useProfileActions({
+    appProfile,
     authSession,
     backendHealth,
     clearDisplayName,
@@ -102,6 +107,7 @@ export function useProfileScreenModel(navigation: NativeStackNavigationProp<Root
     profileId,
     signOutSession,
     startGuestSession,
+    updateAvatarUri,
     updateDisplayName,
   });
   const [communitySafetyState, setCommunitySafetyState] = React.useState(() =>
@@ -159,6 +165,8 @@ export function useProfileScreenModel(navigation: NativeStackNavigationProp<Root
     isLoadingSaved,
     isSavingDisplayName,
     isSavingEmailSubscription: emailSubscription.isSaving,
+    isSavingAvatar,
+    avatarStatusMessage,
     isSeeding,
     isStartingGuestSession,
     joinedDays,
@@ -196,6 +204,7 @@ export function useProfileScreenModel(navigation: NativeStackNavigationProp<Root
     storefrontSourceMode,
     storefrontSourceStatus,
     submitUsernameRequest,
+    updateAvatarUri: handleUpdateAvatarUri,
     isLoadingPendingRequest,
     pendingUsernameRequest,
     subscribeToEmailUpdates: emailSubscription.subscribe,

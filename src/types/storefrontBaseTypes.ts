@@ -10,6 +10,8 @@ export type AppProfile = {
   kind: 'anonymous' | 'authenticated';
   accountId: string | null;
   displayName: string | null;
+  /** Member avatar photo URL (data URI or hosted image). Optional for backwards compatibility. */
+  avatarUri?: string | null;
   createdAt: string;
   updatedAt: string;
 };

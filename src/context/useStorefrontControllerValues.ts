@@ -19,6 +19,7 @@ type UseStorefrontControllerValuesArgs = {
   deleteAccount: StorefrontProfileControllerValue['deleteAccount'];
   updateDisplayName: StorefrontProfileControllerValue['updateDisplayName'];
   clearDisplayName: StorefrontProfileControllerValue['clearDisplayName'];
+  updateAvatarUri: StorefrontProfileControllerValue['updateAvatarUri'];
   rewardsModel: StorefrontRewardsModel;
   routeState: {
     savedStorefrontIds: string[];
@@ -39,6 +40,7 @@ export function useStorefrontControllerValues({
   deleteAccount,
   updateDisplayName,
   clearDisplayName,
+  updateAvatarUri,
   rewardsModel,
   routeState,
   queryModel,
@@ -66,6 +68,7 @@ export function useStorefrontControllerValues({
       repairProfileForCurrentSession,
       deleteAccount,
       updateDisplayName,
+      updateAvatarUri,
     }),
     [
       appProfile,
@@ -78,6 +81,7 @@ export function useStorefrontControllerValues({
       signOutSession,
       startGuestSession,
       updateDisplayName,
+      updateAvatarUri,
     ],
   );
 

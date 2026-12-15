@@ -9,6 +9,7 @@ import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 import type { AppUiIconName } from '../icons/AppUiIcon';
 import { colors, radii, spacing, textStyles } from '../theme/tokens';
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -239,7 +240,12 @@ function OwnerPortalPaymentMethodsScreenInner() {
         {!isGrowthOrAbove ? (
           <MotionInView delay={40}>
             <View style={localStyles.upgradeCard}>
-              <AppUiIcon name="sparkles-outline" size={20} color={colors.gold} />
+              <IconPuck
+                iconName="sparkles-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
               <View style={localStyles.upgradeCopy}>
                 <Text style={localStyles.upgradeTitle}>Growth plan unlocks this</Text>
                 <Text style={localStyles.upgradeBody}>

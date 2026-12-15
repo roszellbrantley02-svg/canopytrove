@@ -9,6 +9,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 import {
   useStorefrontProfileController,
   useStorefrontQueryController,
@@ -624,7 +625,12 @@ function OwnerPortalQuickClaimScreenInner() {
                 <Text style={styles.sectionEyebrow}>Direct help</Text>
                 <Text style={styles.splitHeaderTitle}>{SUPPORT_EMAIL}</Text>
               </View>
-              <AppUiIcon name="mail-open-outline" size={20} color={colors.gold} />
+              <IconPuck
+                iconName="mail-open-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
             </View>
             <HapticPressable
               onPress={handleEmailSupport}

@@ -28,6 +28,12 @@ vi.mock('expo-constants', () => ({
   default: {},
 }));
 
+// ProfileScreen now imports expo-image-picker for the avatar photo flow.
+vi.mock('expo-image-picker', () => ({
+  requestMediaLibraryPermissionsAsync: vi.fn(),
+  launchImageLibraryAsync: vi.fn(),
+}));
+
 vi.mock('../components/MotionInView', () => ({
   MotionInView: ({ children }: { children: React.ReactNode }) => children,
 }));

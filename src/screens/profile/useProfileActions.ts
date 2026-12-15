@@ -15,10 +15,12 @@ import { storefrontSourceMode } from '../../config/storefrontSourceConfig';
 import { getOwnerPortalAccessState } from '../../services/ownerPortalService';
 import { isEmailLike } from '../../utils/publicIdentity';
 import type { CanopyTroveAuthSession } from '../../types/identity';
+import type { AppProfile } from '../../types/storefront';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
-type UseProfileActionsArgs = {
+export type UseProfileActionsArgs = {
+  appProfile: AppProfile | null;
   authSession: CanopyTroveAuthSession;
   backendHealth: {
     status: string;
@@ -30,10 +32,12 @@ type UseProfileActionsArgs = {
   profileId: string;
   signOutSession: () => Promise<boolean>;
   startGuestSession: () => Promise<boolean>;
+  updateAvatarUri: (uri: string | null) => Promise<boolean>;
   updateDisplayName: (value: string) => Promise<boolean>;
 };
 
 export function useProfileActions({
+  appProfile,
   authSession: _authSession,
   backendHealth,
   clearDisplayName: _clearDisplayName,
@@ -42,6 +46,7 @@ export function useProfileActions({
   profileId,
   signOutSession,
   startGuestSession,
+  updateAvatarUri,
   updateDisplayName: _updateDisplayName,
 }: UseProfileActionsArgs) {
   const [isSeeding, setIsSeeding] = React.useState(false);
@@ -115,7 +120,7 @@ export function useProfileActions({
       );
     } catch (error) {
       setSeedStatus(
-        `Backend seed failed: ${error instanceof Error ? error.message : 'Unknown backend seed failure'}`,
+        `Backend seed failed: ${error instanceof Error ? error.message : 'Unknown seed failure'}`,
       );
     } finally {
       setIsSeeding(false);
@@ -158,6 +163,32 @@ export function useProfileActions({
     setProfileActionStatus(didSignOut ? 'Session signed out.' : 'No active session to sign out.');
   }, [signOutSession]);
 
+  // --- Avatar photo ---------------------------------------------------------
+  const [isSavingAvatar, setIsSavingAvatar] = React.useState(false);
+  const [avatarStatusMessage, setAvatarStatusMessage] = React.useState<string | null>(null);
+
+  const handleUpdateAvatarUri = React.useCallback(
+    async (uri: string | null) => {
+      if (!appProfile) return false;
+
+      setIsSavingAvatar(true);
+      setAvatarStatusMessage(null);
+      try {
+        const didSave = await updateAvatarUri(uri);
+        setAvatarStatusMessage(didSave ? 'Photo updated.' : 'Could not save photo.');
+        return didSave;
+      } catch (error) {
+        setAvatarStatusMessage(
+          error instanceof Error ? error.message : 'Could not update avatar.',
+        );
+        return false;
+      } finally {
+        setIsSavingAvatar(false);
+      }
+    },
+    [appProfile, updateAvatarUri],
+  );
+
   const handleSeed = React.useCallback(() => {
     if (canSeedViaBackend) {
       void handleSeedBackend();
@@ -169,9 +200,12 @@ export function useProfileActions({
   }, [canSeedViaBackend, canSeedViaFirebase, handleSeedBackend, handleSeedFirebase]);
 
   return {
+    avatarStatusMessage,
     canSeed,
     canSeedViaBackend,
     fallbackSeedCounts,
+    handleUpdateAvatarUri,
+    isSavingAvatar,
     isSavingDisplayName,
     isSeeding,
     isLoadingPendingRequest,

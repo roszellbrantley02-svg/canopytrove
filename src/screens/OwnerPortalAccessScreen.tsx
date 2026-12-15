@@ -9,6 +9,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 import { useStorefrontProfileController } from '../context/StorefrontController';
 import { useOwnerPortalAccessState } from '../hooks/useOwnerPortalAccessState';
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -138,7 +139,12 @@ function OwnerPortalAccessScreenInner() {
                     Find your shop and verify in one screen
                   </Text>
                 </View>
-                <AppUiIcon name="storefront-outline" size={20} color={colors.primary} />
+                <IconPuck
+                iconName="storefront-outline"
+                tone={colors.primary}
+                size={36}
+                iconSize={18}
+              />
               </View>
               <HapticPressable
                 onPress={() => navigation.navigate('OwnerPortalQuickClaim')}
@@ -159,7 +165,12 @@ function OwnerPortalAccessScreenInner() {
                   <Text style={styles.sectionEyebrow}>Already have an account</Text>
                   <Text style={styles.splitHeaderTitle}>Sign in to your business workspace</Text>
                 </View>
-                <AppUiIcon name="lock-closed-outline" size={20} color={colors.gold} />
+                <IconPuck
+                iconName="lock-closed-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
               </View>
               <HapticPressable
                 onPress={() => navigation.navigate('OwnerPortalSignIn')}

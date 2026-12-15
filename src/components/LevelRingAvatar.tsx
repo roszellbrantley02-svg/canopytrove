@@ -1,4 +1,5 @@
 import React from 'react';
+import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { colors, fontFamilies } from '../theme/tokens';
@@ -10,6 +11,9 @@ import { colors, fontFamilies } from '../theme/tokens';
  * green→gold progress arc wraps the initials disc, a warm glow sits behind it,
  * and a small gold "L{n}" pip pins the level to the bottom of the ring. The
  * arc starts at 12 o'clock and sweeps clockwise with level progress.
+ *
+ * When `imageUri` is provided (member avatar photo), the initials disc is
+ * replaced by the photo, clipped inside the same ring footprint.
  */
 
 const RADIUS = 44;
@@ -21,11 +25,14 @@ export function LevelRingAvatar({
   /** 0..1 fraction of the way through the current level. */
   progress,
   size = 96,
+  imageUri,
 }: {
   initials: string;
   level: number;
   progress: number;
   size?: number;
+  /** Optional member avatar photo (data URI or hosted URL). */
+  imageUri?: string | null;
 }) {
   const clamped = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
 
@@ -64,12 +71,25 @@ export function LevelRingAvatar({
         <Circle cx="50" cy="50" r="37.5" fill="none" stroke="rgba(245, 200, 106, 0.22)" strokeWidth="1.1" />
       </Svg>
 
-      {/* Initials */}
-      <View pointerEvents="none" style={styles.centerLayer}>
-        <Text style={[styles.initials, { fontSize: Math.round(size * 0.27) }]} maxFontSizeMultiplier={1.15}>
-          {initials}
-        </Text>
-      </View>
+      {/* Initials — hidden when an avatar photo is set */}
+      {imageUri ? null : (
+        <View pointerEvents="none" style={styles.centerLayer}>
+          <Text style={[styles.initials, { fontSize: Math.round(size * 0.27) }]} maxFontSizeMultiplier={1.15}>
+            {initials}
+          </Text>
+        </View>
+      )}
+
+      {/* Avatar photo — clipped inside the ring footprint */}
+      {imageUri ? (
+        <Image
+          source={{ uri: imageUri }}
+          style={[styles.photo, { width: size * 0.75, height: size * 0.75, borderRadius: size }]}
+          contentFit="cover"
+          transition={220}
+          accessibilityIgnoresInvertColors
+        />
+      ) : null}
 
       {/* Level pip */}
       <View pointerEvents="none" style={styles.levelPipWrap}>
@@ -96,6 +116,10 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  photo: {
+    position: 'absolute',
+    backgroundColor: colors.backgroundDeep,
   },
   initials: {
     color: colors.text,

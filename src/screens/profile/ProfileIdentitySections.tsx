@@ -33,6 +33,9 @@ export function ProfileHeroCard({
   authSessionStatus,
   onOpenLeaderboard,
   onStartGuestSession,
+  avatarUri,
+  isSavingAvatar,
+  onEditAvatar,
 }: {
   appProfile: AppProfile | null;
   displayName: string;
@@ -47,6 +50,11 @@ export function ProfileHeroCard({
   authSessionStatus: string;
   onOpenLeaderboard: () => void;
   onStartGuestSession: () => void;
+  /** Member avatar photo (data URI or hosted image). */
+  avatarUri?: string | null;
+  isSavingAvatar?: boolean;
+  /** Opens the avatar picker. When omitted, no edit pip is rendered. */
+  onEditAvatar?: () => void;
 }) {
   const heroMetaParts = [
     rank > 0 ? `Standing #${rank}` : null,
@@ -84,12 +92,34 @@ export function ProfileHeroCard({
     >
       <View pointerEvents="none" style={styles.heroGlow} />
       <View style={styles.heroTopRow}>
-        <LevelRingAvatar
-          initials={profileInitials}
-          level={level}
-          progress={levelProgress.progress}
-          size={96}
-        />
+        <View>
+          <LevelRingAvatar
+            initials={profileInitials}
+            level={level}
+            progress={levelProgress.progress}
+            size={96}
+            imageUri={avatarUri ?? null}
+          />
+          {onEditAvatar ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={avatarUri ? 'Change profile photo' : 'Add profile photo'}
+              accessibilityHint="Opens the photo picker for your profile avatar."
+              disabled={isSavingAvatar}
+              onPress={onEditAvatar}
+              style={({ pressed }) => [
+                styles.avatarEditPip,
+                (pressed || isSavingAvatar) && { opacity: 0.7 },
+              ]}
+            >
+              {isSavingAvatar ? (
+                <ActivityIndicator size="small" color={colors.backgroundDeep} />
+              ) : (
+                <AppUiIcon name="camera-outline" size={13} color={colors.backgroundDeep} />
+              )}
+            </Pressable>
+          ) : null}
+        </View>
         <View style={styles.heroBody}>
           <View style={styles.heroTitleRow}>
             <View style={styles.heroKickerRow}>

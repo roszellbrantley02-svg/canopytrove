@@ -26,6 +26,7 @@ export function useStorefrontControllerProviderModel() {
     signOutSession,
     updateDisplayName,
     clearDisplayName,
+    updateAvatarUri,
   } = useStorefrontProfileModel({
     cachedProfileId:
       bootstrapCachedPreferences?.profileId ?? bootstrapCachedPreferences?.routeProfileId,
@@ -177,6 +178,7 @@ export function useStorefrontControllerProviderModel() {
     deleteAccount,
     updateDisplayName,
     clearDisplayName,
+    updateAvatarUri,
     rewardsModel,
     routeState,
     queryModel: {

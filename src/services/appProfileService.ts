@@ -30,6 +30,7 @@ function createAppProfile(): AppProfile {
     kind: 'anonymous',
     accountId: null,
     displayName: null,
+    avatarUri: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -83,12 +84,14 @@ export async function ensureAppProfile(): Promise<AppProfile> {
       ...existingProfile,
       accountId: existingProfile.accountId ?? null,
       displayName: existingProfile.displayName ?? null,
+      avatarUri: existingProfile.avatarUri ?? null,
       kind: existingProfile.kind ?? 'anonymous',
     };
 
     const needsNormalization =
       nextProfile.accountId !== existingProfile.accountId ||
       nextProfile.displayName !== existingProfile.displayName ||
+      (nextProfile.avatarUri ?? null) !== (existingProfile.avatarUri ?? null) ||
       nextProfile.kind !== existingProfile.kind;
 
     if (needsNormalization) {
@@ -116,6 +119,7 @@ export async function syncRemoteAppProfile(profile: AppProfile) {
       accountId: remoteProfile.accountId ?? null,
       createdAt: remoteProfile.createdAt,
       displayName: remoteProfile.displayName ?? null,
+      avatarUri: remoteProfile.avatarUri ?? profile.avatarUri ?? null,
       id: remoteProfile.id,
       kind: remoteProfile.kind ?? 'anonymous',
       updatedAt: new Date().toISOString(),

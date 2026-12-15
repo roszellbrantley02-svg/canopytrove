@@ -11,6 +11,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
+import * as ImagePicker from 'expo-image-picker';
 import { MotionInView } from '../components/MotionInView';
 import { QuickActionsGrid } from '../components/QuickActionsGrid';
 import { type QuickAction } from '../components/QuickActionsRow';
@@ -538,6 +539,67 @@ function MemberProfileWorkspace() {
     [],
   );
 
+  // Avatar photo picker — expo-image-picker on native, hidden file input on web.
+  const handlePickMemberAvatar = React.useCallback(
+    async (updateAvatarUri: (uri: string | null) => Promise<boolean>) => {
+      try {
+        let uri: string | null = null;
+
+        if (Platform.OS === 'web') {
+          uri = await new Promise<string | null>((resolve) => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.style.position = 'fixed';
+            input.style.left = '-9999px';
+            input.style.opacity = '0';
+
+            let settled = false;
+            const finalize = (file: File | null) => {
+              if (settled) return;
+              settled = true;
+              window.removeEventListener('focus', handleWindowFocus);
+              input.onchange = null;
+              input.remove();
+              resolve(file ? URL.createObjectURL(file) : null);
+            };
+
+            const handleWindowFocus = () => {
+              window.setTimeout(() => finalize(input.files?.[0] ?? null), 250);
+            };
+
+            input.onchange = () => finalize(input.files?.[0] ?? null);
+            document.body.appendChild(input);
+            window.addEventListener('focus', handleWindowFocus, { once: true });
+            input.click();
+          });
+        } else {
+          if (Platform.OS !== 'android') {
+            const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+            if (!permission.granted) return;
+          }
+
+          const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ['images'],
+            allowsEditing: true,
+            aspect: [1, 1],
+            quality: 0.92,
+          });
+
+          if (result.canceled || !result.assets?.length) return;
+          uri = result.assets[0].uri;
+        }
+
+        if (uri) {
+          await updateAvatarUri(uri);
+        }
+      } catch {
+        // Permission denied or picker error — model sets the status message.
+      }
+    },
+    [],
+  );
+
   // Semantic tone assignment: each action's color encodes its *category*,
   // not its index. rose = community voice, primary green = library/saved,
   // gold = featured content, blue = trust/verified, purple = social,
@@ -630,6 +692,11 @@ function MemberProfileWorkspace() {
             authSessionStatus={model.authSession.status}
             onOpenLeaderboard={model.openLeaderboard}
             onStartGuestSession={model.startGuestSession}
+            avatarUri={model.appProfile?.avatarUri ?? null}
+            isSavingAvatar={model.isSavingAvatar}
+            onEditAvatar={() => {
+              void handlePickMemberAvatar(model.updateAvatarUri);
+            }}
           />
         </MotionInView>
 

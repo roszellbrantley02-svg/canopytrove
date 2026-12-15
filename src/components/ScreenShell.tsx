@@ -17,6 +17,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { brand } from '../config/brand';
 import { BrandMarkIcon } from '../icons/BrandMarkIcon';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { AmbientOrbs } from './AmbientOrbs';
 import { HapticPressable } from './HapticPressable';
 import { MotionInView } from './MotionInView';
 import { buildWebBackResetState, getWebBackLabel } from './screenShellNavigation';
@@ -189,8 +190,8 @@ export function ScreenShell({
         ))}
         {isAndroid ? <View style={[styles.ambientHalo, styles.ambientHaloPrimary]} /> : null}
         {isAndroid ? <View style={[styles.ambientHalo, styles.ambientHaloWarm]} /> : null}
-        <View style={[styles.ambientOrb, styles.ambientOrbPrimary]} />
-        <View style={[styles.ambientOrb, styles.ambientOrbWarm]} />
+        {/* Slow-drifting ambient orbs — Reanimated UI-thread loops */}
+        <AmbientOrbs />
         <LinearGradient
           colors={['rgba(143, 255, 209, 0.10)', 'transparent']}
           start={{ x: 0, y: 0 }}

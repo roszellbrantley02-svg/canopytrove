@@ -8,6 +8,7 @@ import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { IconPuck } from '../components/IconPuck';
 import { captureMonitoringException } from '../services/sentryMonitoringService';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -315,7 +316,12 @@ function OwnerPortalHomeScreenInner() {
           <MotionInView delay={85}>
             <View style={localStyles.tierUpgradeBanner}>
               <View style={localStyles.tierUpgradeContent}>
-                <AppUiIcon name="lock-closed-outline" size={20} color={colors.gold} />
+                <IconPuck
+                iconName="lock-closed-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
                 <Text style={localStyles.tierUpgradeText}>{tierUpgradePrompt.message}</Text>
               </View>
               <View style={localStyles.tierUpgradeActions}>
@@ -354,7 +360,12 @@ function OwnerPortalHomeScreenInner() {
             hapticType="selection"
           >
             <View style={localStyles.bootstrapBannerIconWrap}>
-              <AppUiIcon name="sparkles" size={20} color={colors.gold} />
+              <IconPuck
+                iconName="sparkles"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
             </View>
             <View style={localStyles.bootstrapBannerCopy}>
               <Text style={localStyles.bootstrapBannerTitle}>Set up your shop in 60 seconds</Text>
@@ -412,7 +423,12 @@ function OwnerPortalHomeScreenInner() {
             <SectionCard title="Suggestions" body="A short list of next moves for this week.">
               <View style={localStyles.aiCard}>
                 <View style={localStyles.aiCardHeader}>
-                  <AppUiIcon name="sparkles-outline" size={20} color={colors.gold} />
+                  <IconPuck
+                iconName="sparkles-outline"
+                tone={colors.gold}
+                size={36}
+                iconSize={18}
+              />
                   <Text style={localStyles.aiCardTitle}>{actionPlan.headline}</Text>
                 </View>
                 {actionPlan.priorities?.[0] ? (

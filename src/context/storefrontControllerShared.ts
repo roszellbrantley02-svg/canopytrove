@@ -61,6 +61,8 @@ export type StorefrontProfileControllerValue = {
   }>;
   updateDisplayName: (value: string) => Promise<boolean>;
   clearDisplayName: () => Promise<boolean>;
+  /** Update the member avatar photo URL (data URI or hosted image). */
+  updateAvatarUri: (uri: string | null) => Promise<boolean>;
 };
 
 export type StorefrontRewardsControllerValue = {
