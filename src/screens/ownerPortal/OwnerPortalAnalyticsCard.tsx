@@ -88,6 +88,7 @@ export function OwnerPortalAnalyticsCard({
         <View style={[styles.metricIconBadge, getToneIconStyle(tone)]}>
           <AppUiIcon
             color={
+              // Intentional pastel tints paired with the metric card rgba washes.
               tone === 'rose'
                 ? '#FFD7D1'
                 : tone === 'cyan'

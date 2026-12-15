@@ -216,6 +216,7 @@ const styles = StyleSheet.create({
   },
   rankText: {
     ...textStyles.bodyStrong,
+    // Intentional pastel tint paired with the cyan rgba chip above (no token equivalent).
     color: '#B8F6FF',
     fontSize: 13,
   },

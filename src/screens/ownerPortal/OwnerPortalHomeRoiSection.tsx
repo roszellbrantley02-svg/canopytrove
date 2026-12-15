@@ -3,6 +3,7 @@ import { Platform, Text, View } from 'react-native';
 import { InlineFeedbackPanel } from '../../components/InlineFeedbackPanel';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import type { OwnerPortalWorkspaceDocument } from '../../types/ownerPortal';
+import { colors } from '../../theme/tokens';
 import { OwnerPortalAnalyticsCard } from './OwnerPortalAnalyticsCard';
 import type { OwnerPortalHomeDerivedMetrics } from './ownerPortalHomeData';
 import {
@@ -374,7 +375,7 @@ export function OwnerPortalHomeRoiSection({
                   : 'This is the offer getting the strongest response right now.'}
               </Text>
             </View>
-            <AppUiIcon name="trophy-outline" size={22} color="#F5C86A" />
+            <AppUiIcon name="trophy-outline" size={22} color={colors.gold} />
           </View>
           <Text style={styles.analyticsSpotlightValue}>
             {formatRate(metrics.topPromotion.metrics.actionRate)}

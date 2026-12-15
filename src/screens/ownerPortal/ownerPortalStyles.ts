@@ -189,16 +189,16 @@ export const ownerPortalStyles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   metricProgressFillWarm: {
-    backgroundColor: '#F5C86A',
+    backgroundColor: colors.gold,
   },
   metricProgressFillSuccess: {
-    backgroundColor: '#00F58C',
+    backgroundColor: colors.primary,
   },
   metricProgressFillCyan: {
-    backgroundColor: '#8EDCFF',
+    backgroundColor: colors.cyan,
   },
   metricProgressFillRose: {
-    backgroundColor: '#FF9F92',
+    backgroundColor: colors.rose,
   },
   metricProgressLabel: {
     color: colors.textSoft,
@@ -346,7 +346,7 @@ export const ownerPortalStyles = StyleSheet.create({
     borderColor: 'rgba(255,122,122,0.3)',
   },
   liveBadgeChipText: {
-    color: '#FFC0C0',
+    color: colors.danger,
     ...textStyles.caption,
   },
   sectionDivider: {
@@ -835,17 +835,17 @@ export const ownerPortalStyles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.06)',
   },
   billingCycleTabTextActive: {
-    color: '#2ECC71',
+    color: colors.primaryDeep,
     fontWeight: '700',
     fontSize: 14,
   },
   billingCycleTabTextInactive: {
-    color: '#C4B8B0',
+    color: colors.textMuted,
     fontWeight: '700',
     fontSize: 14,
   },
   planTileCurrentTier: {
-    borderColor: '#2ECC71',
+    borderColor: colors.primaryDeep,
     borderWidth: 2,
   },
   planPriceCaptionSmall: {
@@ -1198,9 +1198,9 @@ export const ownerPortalStyles = StyleSheet.create({
   promotionDeleteButton: {
     flex: 0,
     paddingHorizontal: 16,
-    borderColor: '#FF6B6B',
+    borderColor: colors.danger,
   },
   promotionDeleteText: {
-    color: '#FF6B6B',
+    color: colors.danger,
   },
 });

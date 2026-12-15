@@ -1,11 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { MotionInView } from '../../components/MotionInView';
 import { SectionCard } from '../../components/SectionCard';
 import { ScreenShell } from '../../components/ScreenShell';
+import { HapticPressable } from '../../components/HapticPressable';
 import { AppUiIcon } from '../../icons/AppUiIcon';
+import { colors } from '../../theme/tokens';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import type {
   OwnerProfileDocument,
@@ -88,7 +90,7 @@ export function PremiumFeatureList() {
     <View style={styles.planFeatureList}>
       {PREMIUM_FEATURES.map((feature) => (
         <View key={feature} style={styles.planFeatureRow}>
-          <AppUiIcon name="checkmark-circle" size={18} color="#00F58C" />
+          <AppUiIcon name="checkmark-circle" size={18} color={colors.primary} />
           <Text style={styles.planFeatureText}>{feature}</Text>
         </View>
       ))}
@@ -178,12 +180,13 @@ export function OwnerPortalSubscriptionPreview({
           body="Return to the preview dashboard any time you want to keep reviewing the paid business flow."
         >
           <View style={styles.form}>
-            <Pressable
+            <HapticPressable
               onPress={() => navigation.replace('OwnerPortalHome', { preview: true })}
+              hapticType="selection"
               style={styles.primaryButton}
             >
               <Text style={styles.primaryButtonText}>Return To Preview Dashboard</Text>
-            </Pressable>
+            </HapticPressable>
           </View>
         </SectionCard>
       </MotionInView>
@@ -352,7 +355,7 @@ function TierFeatureList({ features }: { features: string[] }) {
     <View style={styles.planFeatureList}>
       {features.map((feature) => (
         <View key={feature} style={styles.planFeatureRow}>
-          <AppUiIcon name="checkmark-circle" size={18} color="#00F58C" />
+          <AppUiIcon name="checkmark-circle" size={18} color={colors.primary} />
           <Text style={styles.planFeatureText}>{feature}</Text>
         </View>
       ))}
@@ -514,9 +517,10 @@ export function OwnerPortalTierCards({
                 </View>
               ) : null}
               {isFree ? (
-                <Pressable
+                <HapticPressable
                   disabled={isCurrentTier}
                   onPress={() => {}}
+                  hapticType="selection"
                   style={[
                     styles.secondaryButton,
                     isCurrentTier && styles.buttonDisabled,
@@ -524,11 +528,12 @@ export function OwnerPortalTierCards({
                   ]}
                 >
                   <Text style={styles.secondaryButtonText}>{buttonLabel}</Text>
-                </Pressable>
+                </HapticPressable>
               ) : (
-                <Pressable
+                <HapticPressable
                   disabled={disableButtons || isCurrentTier}
                   onPress={() => onSelectTier(tierKey)}
+                  hapticType="selection"
                   style={[
                     styles.primaryButton,
                     (disableButtons || isCurrentTier) && styles.buttonDisabled,
@@ -536,7 +541,7 @@ export function OwnerPortalTierCards({
                   ]}
                 >
                   <Text style={styles.primaryButtonText}>{buttonLabel}</Text>
-                </Pressable>
+                </HapticPressable>
               )}
             </View>
           );
@@ -556,7 +561,7 @@ const promoStyles = StyleSheet.create({
     marginBottom: -4,
   },
   promoLockNote: {
-    color: '#00F58C',
+    color: colors.primary,
     fontWeight: '700',
   },
 });

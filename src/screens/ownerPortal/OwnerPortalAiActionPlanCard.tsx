@@ -1,7 +1,9 @@
 import React from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
+import { HapticPressable } from '../../components/HapticPressable';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import type { OwnerAiActionPlan } from '../../types/ownerPortal';
+import { colors } from '../../theme/tokens';
 import { ownerPortalStyles as styles } from './ownerPortalStyles';
 
 export function OwnerPortalAiActionPlanCard({
@@ -31,7 +33,7 @@ export function OwnerPortalAiActionPlanCard({
                   : 'We will pull together a short set of ideas based on your storefront activity, reviews, and offers.')}
             </Text>
           </View>
-          <AppUiIcon name="sparkles-outline" size={20} color="#F5C86A" />
+          <AppUiIcon name="sparkles-outline" size={20} color={colors.gold} />
         </View>
         {actionPlan?.priorities?.length ? (
           <View style={styles.cardStack}>
@@ -58,9 +60,10 @@ export function OwnerPortalAiActionPlanCard({
             ? `Updated ${new Date(actionPlan.generatedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })}.`
             : 'No suggestions yet.'}
         </Text>
-        <Pressable
+        <HapticPressable
           onPress={onRefresh}
           disabled={isLoading}
+          hapticType="selection"
           style={[styles.secondaryButton, isLoading && styles.buttonDisabled]}
           accessibilityRole="button"
           accessibilityLabel={
@@ -75,7 +78,7 @@ export function OwnerPortalAiActionPlanCard({
           <Text style={styles.secondaryButtonText}>
             {isLoading ? 'Loading\u2026' : actionPlan ? 'Refresh Suggestions' : 'Get Suggestions'}
           </Text>
-        </Pressable>
+        </HapticPressable>
       </View>
     </View>
   );

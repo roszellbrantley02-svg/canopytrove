@@ -2,6 +2,7 @@ import React from 'react';
 import { Platform, Text, View } from 'react-native';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import type { RuntimeOpsStatus } from '../../types/runtimeOps';
+import { colors } from '../../theme/tokens';
 import { ownerPortalStyles as styles } from './ownerPortalStyles';
 
 export function OwnerPortalRuntimeStatusBanner({
@@ -36,7 +37,7 @@ export function OwnerPortalRuntimeStatusBanner({
         <AppUiIcon
           name={isPaused ? 'shield-outline' : 'checkmark-done-circle-outline'}
           size={20}
-          color={isPaused ? '#FFB4A8' : '#8EDCFF'}
+          color={isPaused ? colors.rose : colors.cyan}
         />
       </View>
       <Text style={styles.resultMeta}>

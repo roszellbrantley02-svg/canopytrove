@@ -69,7 +69,7 @@ export function OwnerPortalLicenseComplianceCard({ workspace, isSaving = false, 
                   : 'shield-checkmark-outline'
             }
             size={16}
-            color="#0B1116"
+            color={colors.background}
           />
           <Text style={styles.statusPillText}>{compliance.statusLabel}</Text>
         </View>
@@ -145,7 +145,7 @@ export function OwnerPortalLicenseComplianceCard({ workspace, isSaving = false, 
               sweep uses these fields to track the 120-day and 60-day New York renewal windows.
             </Text>
           </View>
-          <AppUiIcon name="create-outline" size={18} color="#F5C86A" />
+          <AppUiIcon name="create-outline" size={18} color={colors.gold} />
         </View>
 
         <View style={styles.fieldGroup}>
@@ -273,7 +273,7 @@ export function OwnerPortalLicenseComplianceCard({ workspace, isSaving = false, 
                 <AppUiIcon
                   name={item.completed ? 'checkmark-circle-outline' : 'radio-button-off-outline'}
                   size={14}
-                  color={item.completed ? '#0B1116' : colors.textMuted}
+                  color={item.completed ? colors.background : colors.textMuted}
                 />
               </View>
               <View style={styles.checkCopy}>
@@ -329,19 +329,19 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   statusPillSuccess: {
-    backgroundColor: '#00F58C',
+    backgroundColor: colors.primary,
   },
   statusPillInfo: {
-    backgroundColor: '#8EDCFF',
+    backgroundColor: colors.cyan,
   },
   statusPillWarning: {
-    backgroundColor: '#F5C86A',
+    backgroundColor: colors.gold,
   },
   statusPillDanger: {
-    backgroundColor: '#FF9F92',
+    backgroundColor: colors.rose,
   },
   statusPillText: {
-    color: '#0B1116',
+    color: colors.background,
     fontSize: typography.caption,
     fontWeight: '900',
     textTransform: 'uppercase',
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
   progressFill: {
     height: '100%',
     borderRadius: radii.pill,
-    backgroundColor: '#F5C86A',
+    backgroundColor: colors.gold,
   },
   editorBlock: {
     gap: spacing.md,
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gold,
   },
   primaryButtonText: {
-    color: '#0B1116',
+    color: colors.background,
     fontSize: typography.body,
     fontWeight: '900',
   },
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   checkIconComplete: {
-    backgroundColor: '#00F58C',
+    backgroundColor: colors.primary,
   },
   checkIconPending: {
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
