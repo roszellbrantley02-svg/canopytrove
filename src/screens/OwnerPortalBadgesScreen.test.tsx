@@ -15,6 +15,13 @@ vi.mock('react-native', () => ({
     OS: 'web' as const,
   },
   Pressable: 'Pressable',
+  Animated: {
+    Value: class MockValue {
+      constructor(public value: number) {}
+      setValue(v: number) { this.value = v; }
+    },
+    spring: () => ({ start: (cb?: () => void) => cb?.(), stop: () => undefined }),
+  },
   StyleSheet: {
     create: <T,>(styles: T): T => styles,
   },
@@ -23,11 +30,18 @@ vi.mock('react-native', () => ({
   Image: 'Image',
 }));
 
+vi.mock('../components/HapticPressable', () => ({
+  HapticPressable: 'HapticPressable',
+}));
+
 vi.mock('react-native-svg', () => ({
   __esModule: true,
   default: 'Svg',
   Circle: 'Circle',
+  Defs: 'Defs',
   Line: 'Line',
+  LinearGradient: 'LinearGradient',
+  Stop: 'Stop',
   Path: 'Path',
   Rect: 'Rect',
 }));

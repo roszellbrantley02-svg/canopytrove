@@ -1,14 +1,15 @@
 import React from 'react';
 import type { RouteProp } from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { InlineFeedbackPanel } from '../components/InlineFeedbackPanel';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { AppUiIcon } from '../icons/AppUiIcon';
-import { BadgeArtIcon } from '../icons/BadgeArtIcon';
+import { BadgeMedallion } from '../components/BadgeMedallion';
+import { HapticPressable } from '../components/HapticPressable';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { OWNER_MAX_FEATURED_BADGES } from '../domain/canopyTroveGamification/ownerBadgeDefinitions';
@@ -20,7 +21,7 @@ import {
 import { ownerPortalStyles as styles } from './ownerPortal/ownerPortalStyles';
 import { useOwnerPortalWorkspace } from './ownerPortal/useOwnerPortalWorkspace';
 import type { GamificationBadgeDefinition } from '../types/storefront';
-import { colors, spacing, textStyles } from '../theme/tokens';
+import { colors, radii, spacing, textStyles } from '../theme/tokens';
 import { StyleSheet } from 'react-native';
 import { getOwnerTierDefinition } from '../types/ownerTiers';
 
@@ -88,6 +89,7 @@ function OwnerPortalBadgesScreenInner() {
       title="Storefront Badges"
       subtitle={`${earnedBadgeIds.length} earned \u2022 ${selectedIds.length}/${OWNER_MAX_FEATURED_BADGES} displayed`}
       headerPill={'Badges'}
+      showHero={false}
     >
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
@@ -207,7 +209,7 @@ function OwnerPortalBadgesScreenInner() {
       {/* Save button */}
       <MotionInView delay={280}>
         <View style={styles.ctaPanel}>
-          <Pressable
+          <HapticPressable
             accessibilityRole="button"
             accessibilityLabel="Save badge display settings"
             accessibilityHint="Updates which badges appear on your storefront card."
@@ -218,6 +220,7 @@ function OwnerPortalBadgesScreenInner() {
               (preview || isSaving || !hasUnsavedChanges || !canCustomizeBadges) &&
                 styles.buttonDisabled,
             ]}
+            hapticType="selection"
           >
             <Text style={styles.primaryButtonText}>
               {preview
@@ -228,7 +231,7 @@ function OwnerPortalBadgesScreenInner() {
                     ? 'Save Badge Display'
                     : 'No Changes'}
             </Text>
-          </Pressable>
+          </HapticPressable>
         </View>
       </MotionInView>
     </ScreenShell>
@@ -268,7 +271,7 @@ function OwnerBadgeToggleRow({
   const tierTextStyle = badge.tier ? { color: tierTextColor } : undefined;
 
   return (
-    <Pressable
+    <HapticPressable
       accessibilityRole="button"
       accessibilityLabel={`${isSelected ? 'Remove' : 'Display'} ${badge.name} badge`}
       accessibilityState={{ selected: isSelected, disabled: !isEarned }}
@@ -279,22 +282,15 @@ function OwnerBadgeToggleRow({
         isSelected && badgeStyles.badgeRowSelected,
         !isEarned && badgeStyles.badgeRowLocked,
       ]}
+      hapticType="selection"
     >
-      <View
-        style={[
-          badgeStyles.badgeIconWrap,
-          isEarlyPartner && badgeStyles.badgeIconWrapDiamond,
-          !isEarned && badgeStyles.badgeIconWrapLocked,
-        ]}
-      >
-        <BadgeArtIcon
-          icon={badge.icon}
-          tier={badge.tier}
-          size={30}
-          color={isEarned ? badge.color : colors.textMuted}
-          muted={!isEarned}
-        />
-      </View>
+      <BadgeMedallion
+        icon={badge.icon}
+        tier={badge.tier}
+        color={isEarned ? badge.color : colors.textMuted}
+        size={48}
+        locked={!isEarned}
+      />
       <View style={badgeStyles.badgeCopy}>
         <View style={badgeStyles.badgeNameRow}>
           <Text
@@ -338,7 +334,7 @@ function OwnerBadgeToggleRow({
           <AppUiIcon name="lock-closed-outline" size={16} color={colors.textSoft} />
         )}
       </View>
-    </Pressable>
+    </HapticPressable>
   );
 }
 
@@ -356,7 +352,7 @@ const badgeStyles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
-    borderRadius: 12,
+    borderRadius: radii.sm,
     borderWidth: 1,
     borderColor: colors.borderSoft,
     backgroundColor: colors.surfaceElevated,
@@ -367,25 +363,6 @@ const badgeStyles = StyleSheet.create({
   },
   badgeRowLocked: {
     opacity: 0.5,
-  },
-  badgeIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeIconWrapDiamond: {
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,209,102,0.12)',
-    borderColor: 'rgba(255,209,102,0.24)',
-  },
-  badgeIconWrapLocked: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderColor: 'rgba(255,255,255,0.06)',
   },
   badgeCopy: {
     flex: 1,
