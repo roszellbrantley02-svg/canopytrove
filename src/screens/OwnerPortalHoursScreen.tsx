@@ -1,7 +1,7 @@
 import React from 'react';
 import type { RouteProp } from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { InlineFeedbackPanel } from '../components/InlineFeedbackPanel';
 import { MotionInView } from '../components/MotionInView';
@@ -214,6 +214,7 @@ function OwnerPortalHoursScreenInner() {
         title="Business Hours"
         subtitle="Loading your hours..."
         headerPill="Hours"
+        showHero={false}
       />
     );
   }
@@ -224,8 +225,9 @@ function OwnerPortalHoursScreenInner() {
       title="Business Hours"
       subtitle="Set your dispensary's hours of operation. These override any third-party data and stay published even if your plan lapses."
       headerPill="Hours"
+      showHero={false}
     >
-      <ScrollView contentContainerStyle={sharedStyles.form}>
+      <View style={sharedStyles.form}>
         {errorText ? <InlineFeedbackPanel title="Error" tone="danger" body={errorText} /> : null}
 
         <MotionInView delay={70}>
@@ -265,7 +267,7 @@ function OwnerPortalHoursScreenInner() {
             </Text>
           </HapticPressable>
         </MotionInView>
-      </ScrollView>
+      </View>
     </ScreenShell>
   );
 }
