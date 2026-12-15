@@ -3,6 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useSharedValue,
+  useAnimatedStyle,
   withRepeat,
   withSequence,
   withTiming,
@@ -14,15 +15,18 @@ import { colors } from '../theme/tokens';
  *
  * Two large translucent circles (green + gold) gently float up and down on
  * offset loops (~20s each) with a subtle opacity "breathe" that makes them
- * feel alive without demanding attention. Reanimated runs these entirely on
- * the UI thread — zero JS frames, no jank even during scroll.
+ * feel alive without demanding attention.
  *
- * On web, falls back to static positions (same as before) since mobile
- * browsers handle long-running worklet loops less predictably.
+ * Native: Reanimated worklets (withRepeat/withTiming) run on the UI thread —
+ *   zero JS frames per tick, no jank during scroll.
+ * Web:    Reanimated 4 CSS animations compile to pure CSS @keyframes injected
+ *         into a <style> tag — GPU-composited transform+opacity, no babel
+ *         worklet plugin needed, no JS frames at all.
  */
 
+const isWeb = Platform.OS === 'web';
+
 type OrbConfig = {
-  /** Base translateY offset in dp. */
   top: number;
   right?: number;
   left?: number;
@@ -32,12 +36,11 @@ type OrbConfig = {
   shadowOpacity: number;
   shadowRadius: number;
   elevation: number;
-  /** Loop duration in ms. */
+  /** Full drift cycle duration in ms. */
   durationMs: number;
-  /** How far the orb drifts up (negative translateY). */
+  /** How far the orb drifts up (negative px). */
   driftUp: number;
-  /** Peak opacity during breathe cycle. */
-  peakOpacity: number;
+  baseOpacity: number;
 };
 
 const ORBS: OrbConfig[] = [
@@ -52,7 +55,7 @@ const ORBS: OrbConfig[] = [
     elevation: 18,
     durationMs: 22_000,
     driftUp: -18,
-    peakOpacity: 1.0,
+    baseOpacity: 1.0,
   },
   {
     top: 140,
@@ -65,18 +68,19 @@ const ORBS: OrbConfig[] = [
     elevation: 14,
     durationMs: 28_000,
     driftUp: -14,
-    peakOpacity: 0.92,
+    baseOpacity: 0.92,
   },
 ];
 
-function DriftingOrb({ config }: { config: OrbConfig }) {
+// ---------------------------------------------------------------------------
+// Native: Reanimated worklet loop
+// ---------------------------------------------------------------------------
+
+function NativeDriftingOrb({ config }: { config: OrbConfig }) {
   const translateY = useSharedValue(0);
-  const opacity = useSharedValue(config.peakOpacity * 0.85);
+  const breathe = useSharedValue(config.baseOpacity * 0.85);
 
   React.useEffect(() => {
-    if (Platform.OS === 'web') return;
-
-    // Slow vertical drift — up then back down, looping forever.
     translateY.set(
       withRepeat(
         withSequence(
@@ -90,64 +94,116 @@ function DriftingOrb({ config }: { config: OrbConfig }) {
           }),
         ),
         -1,
-        true,
       ),
     );
 
-    // Subtle opacity breathe — slightly offset from the drift so they feel
-    // organic rather than mechanical.
-    opacity.set(
+    breathe.set(
       withRepeat(
         withSequence(
-          withTiming(config.peakOpacity, {
-            duration: (config.durationMs * 0.7) / 2,
+          withTiming(config.baseOpacity, {
+            duration: Math.round(config.durationMs * 0.35),
             easing: Easing.inOut(Easing.quad),
           }),
-          withTiming(config.peakOpacity * 0.78, {
-            duration: (config.durationMs * 0.7) / 2,
+          withTiming(config.baseOpacity * 0.72, {
+            duration: Math.round(config.durationMs * 0.35),
             easing: Easing.inOut(Easing.quad),
           }),
         ),
         -1,
-        true,
       ),
     );
-  }, [config, opacity, translateY]);
+  }, [breathe, config, translateY]);
 
-  const isWeb = Platform.OS === 'web';
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+    opacity: breathe.value,
+  }));
 
   return (
     <Animated.View
       pointerEvents="none"
-      style={[
-        styles.orb,
-        {
-          top: config.top,
-          right: config.right ?? undefined,
-          left: config.left ?? undefined,
-          width: config.size,
-          height: config.size,
-          backgroundColor: config.color,
-          shadowColor: config.shadowColor,
-          shadowOpacity: config.shadowOpacity,
-          shadowRadius: config.shadowRadius,
-          elevation: config.elevation,
-        },
-        !isWeb && {
-          transform: [{ translateY }],
-          opacity,
-        },
-      ]}
+      style={[styles.orb, orbBaseStyle(config), animatedStyle]}
     />
   );
+}
+
+// ---------------------------------------------------------------------------
+// Web: CSS animation via inline <style> + keyframes
+// ---------------------------------------------------------------------------
+
+/** Inject a single @keyframes rule per orb into the document head (once). */
+function useWebKeyframes(config: OrbConfig, index: number) {
+  const name = `ct-orb-drift-${index}`;
+
+  React.useEffect(() => {
+    if (!isWeb || typeof document === 'undefined') return;
+
+    const id = `${name}-kf`;
+    if (document.getElementById(id)) return;
+
+    const style = document.createElement('style');
+    style.id = id;
+    // Combine drift + breathe into one keyframe so they share a timeline.
+    // Drift: 0% → 50% up, 50% → 100% back. Breathe: independent sine-ish.
+    style.textContent = `
+      @keyframes ${name} {
+        0%   { transform: translateY(0); opacity: ${config.baseOpacity * 0.85}; }
+        25%  { transform: translateY(${config.driftUp}px); opacity: ${config.baseOpacity}; }
+        50%  { transform: translateY(0); opacity: ${config.baseOpacity * 0.72}; }
+        75%  { transform: translateY(${config.driftUp * 0.6}px); opacity: ${config.baseOpacity * 0.9}; }
+        100% { transform: translateY(0); opacity: ${config.baseOpacity * 0.85}; }
+      }
+    `;
+    document.head.appendChild(style);
+  }, [config, name]);
+
+  return name;
+}
+
+function WebDriftingOrb({ config, index }: { config: OrbConfig; index: number }) {
+  const animName = useWebKeyframes(config, index);
+
+  // react-native-web applies `animation`/`willChange` straight through to the
+  // DOM; RN's ViewStyle types don't declare them yet, hence the cast.
+  const webAnimStyle = {
+    animation: `${animName} ${config.durationMs}ms ease-in-out infinite`,
+    willChange: 'transform, opacity',
+  } as unknown as React.ComponentProps<typeof View>['style'];
+
+  return (
+    <View pointerEvents="none" style={[styles.orb, orbBaseStyle(config), webAnimStyle]} />
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Shared base style + export
+// ---------------------------------------------------------------------------
+
+function orbBaseStyle(config: OrbConfig) {
+  return {
+    top: config.top,
+    right: config.right ?? undefined,
+    left: config.left ?? undefined,
+    width: config.size,
+    height: config.size,
+    backgroundColor: config.color,
+    shadowColor: config.shadowColor,
+    shadowOpacity: config.shadowOpacity,
+    shadowRadius: config.shadowRadius,
+    elevation: config.elevation,
+  } as const;
 }
 
 export function AmbientOrbs() {
   return (
     <>
-      {ORBS.map((config, i) => (
-        <DriftingOrb key={i} config={config} />
-      ))}
+      {ORBS.map((config, i) =>
+        isWeb ? (
+          <WebDriftingOrb key={i} config={config} index={i} />
+        ) : (
+          <NativeDriftingOrb key={i} config={config} />
+        ),
+      )}
     </>
   );
 }
