@@ -13,8 +13,10 @@ import { captureMonitoringException } from '../services/sentryMonitoringService'
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { AttentionCard } from '../components/AttentionCard';
 import { QuickActionsRow, type QuickAction } from '../components/QuickActionsRow';
+import { OwnerPortalActivityDisclosure } from './ownerPortal/OwnerPortalActivityDisclosure';
 import { OwnerPortalBrandActivityCard } from './ownerPortal/OwnerPortalBrandActivityCard';
 import { OwnerPortalLicenseComplianceCard } from './ownerPortal/OwnerPortalLicenseComplianceCard';
+import { OwnerPortalToolSwitcher } from './ownerPortal/OwnerPortalToolSwitcher';
 import {
   getJourneyItems,
   getOwnerHomeDerivedMetrics,
@@ -47,69 +49,31 @@ function logSilentError(label: string) {
   };
 }
 
-interface AttentionItem {
+type AttentionRow = {
   key: string;
   title: string;
   body: string;
   iconName: AppUiIconName;
-  tone: 'warning' | 'danger' | 'info' | 'success';
-}
+  tone: 'warning' | 'danger' | 'info';
+  actionLabel?: string;
+  onPress?: () => void;
+};
 
-/**
- * Compute attention items from workspace data.
- */
-function getAttentionItems(workspace: OwnerPortalWorkspaceDocument | null): AttentionItem[] {
-  const items: AttentionItem[] = [];
+/** Severity order for the "needs attention" stack — most urgent first. */
+const ATTENTION_SEVERITY: Record<AttentionRow['tone'], number> = {
+  danger: 0,
+  warning: 1,
+  info: 2,
+};
 
-  if (!workspace) {
-    return items;
-  }
-
-  // Unreplied reviews
-  const unrepliedCount = workspace?.recentReviews?.filter((r) => !r.ownerReply).length ?? 0;
-  if (unrepliedCount > 0) {
-    items.push({
-      key: 'reviews',
-      title: `${unrepliedCount} reviews need replies`,
-      body: 'Respond to keep engagement high.',
-      iconName: 'chatbubble-ellipses-outline',
-      tone: 'warning',
-    });
-  }
-
-  // License compliance
-  const renewalStatus = workspace?.licenseCompliance?.renewalStatus;
-  if (renewalStatus === 'urgent' || renewalStatus === 'expired') {
-    items.push({
-      key: 'license',
-      title: 'License needs attention',
-      body: `Status: ${renewalStatus}`,
-      iconName: 'shield-checkmark-outline',
-      tone: 'danger',
-    });
-  }
-
-  // Follower milestone
-  const followers = workspace?.metrics?.followerCount ?? 0;
-  if (followers > 0) {
-    items.push({
-      key: 'followers',
-      title: `${followers} ${followers === 1 ? 'follower' : 'followers'}`,
-      body: 'Your storefront community is growing.',
-      iconName: 'people-outline',
-      tone: 'success',
-    });
-  }
-
-  return items;
-}
+/** Max rows on the triage screen so it never becomes its own scroll-pit. */
+const MAX_ATTENTION_ROWS = 3;
 
 function OwnerPortalHomeScreenInner() {
   const isAndroid = Platform.OS === 'android';
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute<OwnerPortalHomeRoute>();
   const preview = route.params?.preview ?? false;
-  const roiSectionRef = React.useRef<View>(null);
   const {
     accessState,
     authSession,
@@ -135,9 +99,80 @@ function OwnerPortalHomeScreenInner() {
   const isProTier = ownerTier === 'pro';
   const isGrowthOrAbove = ownerTier === 'growth' || ownerTier === 'pro';
   const homeMetrics = getOwnerHomeDerivedMetrics(workspace);
-  const attentionItems = getAttentionItems(workspace);
 
-  // Compute quick actions
+  // "Needs attention" — the single prioritized action list at the top of the
+  // triage screen. Merges what used to be spread across an attention bar, an
+  // "Unlock more" license card, and loose badges: unreplied reviews, open
+  // reports, license renewals, and missing business paperwork each surface as
+  // one tappable row that jumps straight to the fix. Capped so a messy week
+  // can't rebuild the old wall of cards.
+  const attentionRows = React.useMemo<AttentionRow[]>(() => {
+    if (!workspace) {
+      return [];
+    }
+
+    const rows: AttentionRow[] = [];
+    const hasStorefront = Boolean(ownerProfile?.dispensaryId);
+
+    const renewalStatus = workspace.licenseCompliance?.renewalStatus;
+    if (renewalStatus === 'urgent' || renewalStatus === 'expired') {
+      rows.push({
+        key: 'license',
+        title: 'License needs attention',
+        body:
+          renewalStatus === 'expired'
+            ? 'Your license has lapsed — update it before customers notice.'
+            : 'Renewal is coming up. Keep your license details current below.',
+        iconName: 'shield-checkmark-outline',
+        tone: 'danger',
+      });
+    }
+
+    const unrepliedCount = workspace.recentReviews.filter((review) => !review.ownerReply).length;
+    if (unrepliedCount > 0) {
+      rows.push({
+        key: 'reviews',
+        title: `${unrepliedCount} ${unrepliedCount === 1 ? 'review' : 'reviews'} need${unrepliedCount === 1 ? 's' : ''} a reply`,
+        body: 'Answering reviews keeps your rating and trust score healthy.',
+        iconName: 'chatbubble-ellipses-outline',
+        tone: 'warning',
+        actionLabel: 'Open inbox',
+        onPress: () => navigation.navigate('OwnerPortalReviewInbox', undefined),
+      });
+    }
+
+    if (workspace.metrics.openReportCount > 0) {
+      rows.push({
+        key: 'reports',
+        title: `${workspace.metrics.openReportCount} open ${workspace.metrics.openReportCount === 1 ? 'report' : 'reports'}`,
+        body: 'Customer reports are waiting for a look from you.',
+        iconName: 'flag-outline',
+        tone: 'warning',
+        actionLabel: 'Review reports',
+        onPress: () => navigation.navigate('OwnerPortalReviewInbox', undefined),
+      });
+    }
+
+    if (hasStorefront && ownerProfile?.businessVerificationStatus !== 'verified') {
+      rows.push({
+        key: 'verification',
+        title: 'Verify your business',
+        body: 'Upload your license and business documents for a verified badge. Optional — the basic workspace works without it.',
+        iconName: 'shield-checkmark-outline',
+        tone: 'info',
+        actionLabel: 'Add paperwork',
+        onPress: () => navigation.navigate('OwnerPortalBusinessVerification', {}),
+      });
+    }
+
+    return rows
+      .sort((a, b) => ATTENTION_SEVERITY[a.tone] - ATTENTION_SEVERITY[b.tone])
+      .slice(0, MAX_ATTENTION_ROWS);
+  }, [navigation, ownerProfile, workspace]);
+
+  // Compute quick actions — the primary tool grid. Every locked tile routes
+  // to Membership; the dismissible tier banner above is the only other
+  // upgrade prompt on this screen.
   const quickActions: QuickAction[] = [
     {
       key: 'reviews',
@@ -163,7 +198,7 @@ function OwnerPortalHomeScreenInner() {
     },
     {
       key: 'edit-listing',
-      label: 'Storefront',
+      label: 'Studio',
       iconName: 'storefront-outline',
       onPress: () => {
         navigation.navigate('OwnerPortalProfileTools', undefined);
@@ -191,28 +226,6 @@ function OwnerPortalHomeScreenInner() {
       },
     },
     {
-      key: 'metrics',
-      label: 'Activity',
-      iconName: 'stats-chart-outline',
-      onPress: () => {
-        roiSectionRef.current?.measureInWindow((_x, y) => {
-          // measureInWindow gives viewport coords; ScreenShell's ScrollView is
-          // the only scroller on this screen so scroll to just above it.
-          const scroller = (globalThis as any).document
-            ? [...(globalThis as any).document.querySelectorAll('div')].find(
-                (d: Element) =>
-                  ['auto', 'scroll'].includes(
-                    getComputedStyle(d).overflowY,
-                  ) && d.scrollHeight > 500,
-              )
-            : null;
-          if (scroller) {
-            scroller.scrollTop = Math.max(0, y - 120);
-          }
-        });
-      },
-    },
-    {
       key: 'brands',
       label: 'Brands',
       iconName: 'pricetag-outline',
@@ -231,6 +244,14 @@ function OwnerPortalHomeScreenInner() {
         } else {
           navigation.navigate('OwnerPortalSubscription', undefined);
         }
+      },
+    },
+    {
+      key: 'membership',
+      label: 'Membership',
+      iconName: 'diamond-outline',
+      onPress: () => {
+        navigation.navigate('OwnerPortalSubscription', undefined);
       },
     },
   ];
@@ -255,9 +276,6 @@ function OwnerPortalHomeScreenInner() {
   // Check if onboarding is complete
   const isOnboardingComplete = ownerProfile?.onboardingStep === 'completed';
 
-  // Get first active promotion or null
-  const activePromotion = workspace?.promotions?.find((p) => p.status === 'active') ?? null;
-
   return (
     <ScreenShell
       eyebrow="Owner Portal"
@@ -271,17 +289,13 @@ function OwnerPortalHomeScreenInner() {
       showHero={false}
     >
       <View style={localStyles.scrollContent}>
-        {/* 1. Hero */}
+        {/* 0. Tool switcher — persistent jump between the four core tools so
+            owners never have to bounce back through this screen mid-task. */}
+        <OwnerPortalToolSwitcher activeRoute="OwnerPortalHome" />
+
+        {/* 1. Status strip */}
         <MotionInView delay={70}>
-          <OwnerPortalHomeHero
-            chips={ownerStatusChips}
-            managedStorefrontCount={
-              locations.length > 0 ? locations.length : ownerProfile?.dispensaryId ? 1 : 0
-            }
-            preview={preview}
-            savedFollowers={workspace?.metrics.followerCount ?? 0}
-            trackedActions7d={workspace ? homeMetrics.totalActions7d : 0}
-          />
+          <OwnerPortalHomeHero preview={preview} chips={ownerStatusChips} />
         </MotionInView>
 
         {/* 1b. Location Switcher (multi-location Pro owners only) */}
@@ -295,7 +309,8 @@ function OwnerPortalHomeScreenInner() {
           </MotionInView>
         ) : null}
 
-        {/* 1c. Tier Upgrade Prompt */}
+        {/* 1c. Tier Upgrade Prompt — the single upgrade prompt on this screen.
+            Dismissible; locked quick-action tiles still route to Membership. */}
         {tierUpgradePrompt ? (
           <MotionInView delay={85}>
             <View style={localStyles.tierUpgradeBanner}>
@@ -352,24 +367,36 @@ function OwnerPortalHomeScreenInner() {
           </HapticPressable>
         </MotionInView>
 
-        {/* 2. Attention Bar - only show if there are items */}
-        {attentionItems.length > 0 ? (
+        {/* 2. Needs attention — prioritized, tappable, capped at three rows. */}
+        {attentionRows.length > 0 ? (
           <MotionInView delay={100}>
             <View style={localStyles.sectionSpaced}>
-              {attentionItems.map((item) => (
+              {attentionRows.map((row) => (
                 <AttentionCard
-                  key={item.key}
-                  title={item.title}
-                  body={item.body}
-                  iconName={item.iconName}
-                  tone={item.tone}
+                  key={row.key}
+                  title={row.title}
+                  body={row.body}
+                  iconName={row.iconName}
+                  tone={row.tone}
+                  actionLabel={row.actionLabel}
+                  onPress={row.onPress}
                 />
               ))}
             </View>
           </MotionInView>
         ) : null}
 
-        {/* 3. Quick Actions Row */}
+        {/* 3. Getting set up — the checklist IS the priority list for owners
+            who haven't finished onboarding yet. */}
+        {!isOnboardingComplete && ownerProfile?.dispensaryId ? (
+          <MotionInView delay={120}>
+            <SectionCard title="Getting set up" body="What is done and what is left.">
+              <OwnerPortalStageList items={journeyItems} />
+            </SectionCard>
+          </MotionInView>
+        ) : null}
+
+        {/* 4. Quick Actions Row — the primary tool grid */}
         {ownerProfile?.dispensaryId ? (
           <MotionInView delay={130}>
             <View style={localStyles.sectionSpaced}>
@@ -378,248 +405,71 @@ function OwnerPortalHomeScreenInner() {
           </MotionInView>
         ) : null}
 
-        {/* 3b. Unlock more — optional credibility upgrade.
-             Subscriptions on iOS go through Apple In-App Purchase
-             (StoreKit), so there's no scenario today where money flows
-             FROM us TO an owner. Stripe Identity (the "Enable payouts"
-             card we used to surface here) was groundwork for a payout
-             feature that doesn't exist; tapping it ran owners through a
-             60-second ID scan that unlocked nothing visible. Removed
-             the card to stop misleading owners. The Stripe Identity
-             screen + backend service stay in the codebase as latent
-             infrastructure — easy to re-surface if a payout feature
-             ever ships. */}
-        {ownerProfile?.dispensaryId && ownerProfile?.businessVerificationStatus !== 'verified' ? (
-          <MotionInView delay={145}>
-            <SectionCard
-              title="Unlock more"
-              body="Optional credibility upgrade. Skip to keep using the basic workspace."
-            >
-              <View style={localStyles.unlockGrid}>
-                <View style={localStyles.unlockCard}>
-                  <View style={localStyles.unlockCardHeader}>
-                    <AppUiIcon name="shield-checkmark-outline" size={22} color={colors.gold} />
-                    <Text style={localStyles.unlockCardKicker}>For your profile</Text>
-                  </View>
-                  <Text style={localStyles.unlockCardTitle}>Add your business license</Text>
-                  <Text style={localStyles.unlockCardBody}>
-                    Upload your NY OCM license + business registration so we have your paperwork on
-                    file. Helps if a customer ever disputes your listing or you contact support
-                    about a billing issue.
-                  </Text>
-                  <HapticPressable
-                    accessibilityRole="button"
-                    onPress={() => navigation.navigate('OwnerPortalBusinessVerification', {})}
-                    style={localStyles.unlockCardButton}
-                    hapticType="selection"
-                  >
-                    <Text style={localStyles.unlockCardButtonText}>Upload documents</Text>
-                  </HapticPressable>
-                </View>
-              </View>
-            </SectionCard>
-          </MotionInView>
-        ) : null}
-
-        {/* 4. Metrics Snapshot */}
-        {workspace?.metrics ? (
-          <MotionInView delay={160}>
-            <SectionCard
-              title="Performance this week"
-              body="A quick look at how your storefront is doing."
-            >
-              <View style={localStyles.metricsGrid}>
-                <View style={localStyles.metricTile}>
-                  <Text style={localStyles.metricLabel}>Followers</Text>
-                  <Text style={localStyles.metricValue}>
-                    {workspace?.metrics?.followerCount ?? 0}
-                  </Text>
-                </View>
-                <View style={localStyles.metricTile}>
-                  <Text style={localStyles.metricLabel}>Actions this week</Text>
-                  <Text style={localStyles.metricValue}>{homeMetrics.totalActions7d}</Text>
-                </View>
-                <View style={localStyles.metricTile}>
-                  <Text style={localStyles.metricLabel}>Avg rating</Text>
-                  <Text style={localStyles.metricValue}>
-                    {workspace?.metrics?.averageRating?.toFixed(1) ?? '—'}
-                  </Text>
-                </View>
-              </View>
-            </SectionCard>
-          </MotionInView>
-        ) : null}
-
-        {/* 5. Active Promotion Section */}
-        {ownerProfile?.dispensaryId ? (
-          <MotionInView delay={190}>
-            <SectionCard
-              title={isAndroid ? 'Current update' : 'Current offer'}
-              body={
-                activePromotion
-                  ? isAndroid
-                    ? 'The update customers can see right now.'
-                    : 'The offer customers can see right now.'
-                  : isAndroid
-                    ? 'No live updates yet.'
-                    : 'No live offers yet.'
-              }
-            >
-              {activePromotion ? (
-                <View style={localStyles.promotionCard}>
-                  <Text style={localStyles.promotionTitle}>{activePromotion.title}</Text>
-                  <Text style={localStyles.promotionBody}>{activePromotion.description}</Text>
-                  <Text style={localStyles.promotionMeta}>
-                    Active until{' '}
-                    {activePromotion.endsAt
-                      ? new Date(activePromotion.endsAt).toLocaleDateString()
-                      : 'ongoing'}
-                  </Text>
-                </View>
-              ) : isGrowthOrAbove ? (
-                <View style={localStyles.emptyState}>
-                  <AppUiIcon name="megaphone-outline" size={32} color={colors.textSoft} />
-                  <Text style={localStyles.emptyStateText}>
-                    {isAndroid
-                      ? 'Create your first update to keep customers informed'
-                      : 'Create your first deal to attract customers'}
-                  </Text>
-                  <HapticPressable
-                    accessibilityRole="button"
-                    onPress={() => {
-                      navigation.navigate('OwnerPortalPromotions', undefined);
-                    }}
-                    style={localStyles.primaryButton}
-                    hapticType="selection"
-                  >
-                    <Text style={localStyles.primaryButtonText}>
-                      {isAndroid ? 'Create Update' : 'Create Deal'}
-                    </Text>
-                  </HapticPressable>
-                </View>
-              ) : (
-                <View style={localStyles.lockedFeature}>
-                  <AppUiIcon name="lock-closed-outline" size={24} color={colors.textMuted} />
-                  <Text style={localStyles.lockedFeatureText}>
-                    {isAndroid
-                      ? 'Updates require the Growth plan or higher.'
-                      : 'Deals require the Growth plan or higher.'}
-                  </Text>
-                  <HapticPressable
-                    accessibilityRole="button"
-                    onPress={() => navigation.navigate('OwnerPortalSubscription', undefined)}
-                    style={localStyles.upgradeButton}
-                    hapticType="selection"
-                  >
-                    <Text style={localStyles.upgradeButtonText}>Upgrade to Growth</Text>
-                  </HapticPressable>
-                </View>
-              )}
-            </SectionCard>
-          </MotionInView>
-        ) : null}
-
-        {/* 6. AI Insights Card */}
-        {!preview && ownerProfile?.dispensaryId ? (
+        {/* 5. AI Suggestions — Pro owners only. The non-Pro locked upsell card
+            was removed; the tier banner and Membership tile cover upgrades. */}
+        {!preview && ownerProfile?.dispensaryId && isProTier && actionPlan ? (
           <MotionInView delay={220}>
-            {isProTier && actionPlan ? (
-              <SectionCard title="Suggestions" body="A short list of next moves for this week.">
-                <View style={localStyles.aiCard}>
-                  <View style={localStyles.aiCardHeader}>
-                    <AppUiIcon name="sparkles-outline" size={20} color={colors.gold} />
-                    <Text style={localStyles.aiCardTitle}>{actionPlan.headline}</Text>
-                  </View>
-                  {actionPlan.priorities?.[0] ? (
-                    <View style={localStyles.aiPriority}>
-                      <Text style={localStyles.aiPriorityLabel}>Top priority</Text>
-                      <Text style={localStyles.aiPriorityTitle}>
-                        {actionPlan.priorities[0].title}
-                      </Text>
-                      <Text style={localStyles.aiPriorityBody}>
-                        {actionPlan.priorities[0].body}
-                      </Text>
-                    </View>
-                  ) : null}
-                  <HapticPressable
-                    accessibilityRole="button"
-                    onPress={() => {
-                      void refreshActionPlan().catch(logSilentError('refreshActionPlan'));
-                    }}
-                    style={localStyles.secondaryButton}
-                    disabled={isAiLoading}
-                    hapticType="selection"
-                  >
-                    <Text style={localStyles.secondaryButtonText}>
-                      {isAiLoading ? 'Loading\u2026' : 'See All Suggestions'}
+            <SectionCard title="Suggestions" body="A short list of next moves for this week.">
+              <View style={localStyles.aiCard}>
+                <View style={localStyles.aiCardHeader}>
+                  <AppUiIcon name="sparkles-outline" size={20} color={colors.gold} />
+                  <Text style={localStyles.aiCardTitle}>{actionPlan.headline}</Text>
+                </View>
+                {actionPlan.priorities?.[0] ? (
+                  <View style={localStyles.aiPriority}>
+                    <Text style={localStyles.aiPriorityLabel}>Top priority</Text>
+                    <Text style={localStyles.aiPriorityTitle}>
+                      {actionPlan.priorities[0].title}
                     </Text>
-                  </HapticPressable>
-                </View>
-              </SectionCard>
-            ) : !isProTier ? (
-              <SectionCard title="Suggestions" body="Available on the Pro plan.">
-                <View style={localStyles.lockedFeature}>
-                  <AppUiIcon name="lock-closed-outline" size={24} color={colors.textMuted} />
-                  <Text style={localStyles.lockedFeatureText}>
-                    AI-powered action plans and review replies are available on the Pro plan.
+                    <Text style={localStyles.aiPriorityBody}>
+                      {actionPlan.priorities[0].body}
+                    </Text>
+                  </View>
+                ) : null}
+                <HapticPressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    void refreshActionPlan().catch(logSilentError('refreshActionPlan'));
+                  }}
+                  style={localStyles.secondaryButton}
+                  disabled={isAiLoading}
+                  hapticType="selection"
+                >
+                  <Text style={localStyles.secondaryButtonText}>
+                    {isAiLoading ? 'Loading\u2026' : 'See All Suggestions'}
                   </Text>
-                  <HapticPressable
-                    accessibilityRole="button"
-                    onPress={() => navigation.navigate('OwnerPortalSubscription', undefined)}
-                    style={localStyles.upgradeButton}
-                    hapticType="selection"
-                  >
-                    <Text style={localStyles.upgradeButtonText}>Upgrade to Pro</Text>
-                  </HapticPressable>
-                </View>
-              </SectionCard>
-            ) : null}
+                </HapticPressable>
+              </View>
+            </SectionCard>
           </MotionInView>
         ) : null}
 
-        {/* 7. License Compliance */}
+        {/* 6. Customer activity — collapsed by default. ROI analytics + nearby
+            brand activity live inside; tap to expand when the numbers matter. */}
+        {ownerProfile?.dispensaryId && (workspace?.metrics || isWorkspaceLoading) ? (
+          <MotionInView delay={280}>
+            <OwnerPortalActivityDisclosure>
+              <OwnerPortalHomeRoiSection
+                errorText=""
+                isLoading={isWorkspaceLoading}
+                metrics={homeMetrics}
+                workspace={workspace}
+              />
+              {!preview ? <OwnerPortalBrandActivityCard locationId={activeLocationId} /> : null}
+            </OwnerPortalActivityDisclosure>
+          </MotionInView>
+        ) : null}
+
+        {/* 7. License compliance — the license editor itself (renewal dates,
+            details). Renewal alerts surface in the attention stack above. */}
         {ownerProfile?.dispensaryId ? (
-          <MotionInView delay={250}>
+          <MotionInView delay={295}>
             <SectionCard title="License" body="Your license details and renewal timing.">
               <OwnerPortalLicenseComplianceCard
                 workspace={workspace}
                 isSaving={isSaving}
                 onSave={saveLicenseCompliance}
               />
-            </SectionCard>
-          </MotionInView>
-        ) : null}
-
-        {/* 8. ROI Section */}
-        {ownerProfile?.dispensaryId && (workspace?.metrics || isWorkspaceLoading) ? (
-          <View ref={roiSectionRef} collapsable={false}>
-            <MotionInView delay={280}>
-              <SectionCard
-                title="Customer activity"
-                body="How people are finding your storefront and what they do next."
-              >
-                <OwnerPortalHomeRoiSection
-                  errorText=""
-                  isLoading={isWorkspaceLoading}
-                  metrics={homeMetrics}
-                  workspace={workspace}
-                />
-              </SectionCard>
-            </MotionInView>
-          </View>
-        ) : null}
-
-        {/* 8b. Brand Activity Nearby */}
-        {!preview && ownerProfile?.dispensaryId ? (
-          <MotionInView delay={295}>
-            <OwnerPortalBrandActivityCard locationId={activeLocationId} />
-          </MotionInView>
-        ) : null}
-
-        {/* 9. Onboarding Checklist - only if not complete */}
-        {!isOnboardingComplete && ownerProfile?.dispensaryId ? (
-          <MotionInView delay={310}>
-            <SectionCard title="Getting set up" body="What is done and what is left.">
-              <OwnerPortalStageList items={journeyItems} />
             </SectionCard>
           </MotionInView>
         ) : null}
@@ -645,109 +495,6 @@ const localStyles = StyleSheet.create({
   },
   sectionSpaced: {
     gap: spacing.md,
-  },
-  unlockGrid: {
-    gap: spacing.md,
-  },
-  unlockCard: {
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: 'rgba(245, 200, 106, 0.22)',
-    backgroundColor: 'rgba(245, 200, 106, 0.06)',
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  unlockCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  unlockCardKicker: {
-    color: colors.gold,
-    fontSize: 11,
-    fontWeight: '800',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  unlockCardTitle: {
-    ...textStyles.bodyStrong,
-    color: colors.text,
-    fontSize: typography.body + 1,
-  },
-  unlockCardBody: {
-    ...textStyles.caption,
-    color: colors.textMuted,
-    lineHeight: 20,
-  },
-  unlockCardButton: {
-    marginTop: spacing.xs,
-    minHeight: 44,
-    borderRadius: radii.sm - 4,
-    borderWidth: 1,
-    borderColor: 'rgba(245, 200, 106, 0.4)',
-    backgroundColor: 'rgba(245, 200, 106, 0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-  },
-  unlockCardButtonText: {
-    ...textStyles.button,
-    color: colors.gold,
-    fontSize: 14,
-  },
-  metricsGrid: {
-    flexDirection: 'row',
-    gap: spacing.md,
-  },
-  metricTile: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.sm - 4,
-    backgroundColor: 'rgba(0, 245, 140, 0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 245, 140, 0.18)',
-  },
-  metricLabel: {
-    ...textStyles.caption,
-    color: colors.textMuted,
-    marginBottom: spacing.sm,
-  },
-  metricValue: {
-    ...textStyles.title,
-    fontSize: typography.section + 2,
-    lineHeight: 24,
-    color: colors.text,
-  },
-  promotionCard: {
-    paddingVertical: spacing.md,
-    gap: spacing.sm,
-  },
-  promotionTitle: {
-    ...textStyles.bodyStrong,
-    color: colors.text,
-  },
-  promotionBody: {
-    ...textStyles.caption,
-    color: colors.textMuted,
-    lineHeight: 18,
-  },
-  promotionMeta: {
-    ...textStyles.caption,
-    fontSize: 11,
-    color: colors.accent,
-    marginTop: spacing.xs,
-  },
-  emptyState: {
-    alignItems: 'center',
-    paddingVertical: spacing.xl,
-    gap: spacing.md,
-  },
-  emptyStateText: {
-    ...textStyles.caption,
-    color: colors.textMuted,
-    textAlign: 'center',
   },
   aiCard: {
     gap: spacing.lg,
@@ -789,19 +536,6 @@ const localStyles = StyleSheet.create({
     color: colors.textMuted,
     lineHeight: 16,
   },
-  primaryButton: {
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radii.sm - 4,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    marginTop: spacing.sm,
-  },
-  primaryButtonText: {
-    ...textStyles.button,
-    color: colors.backgroundDeep,
-    fontSize: 14,
-  },
   secondaryButton: {
     paddingVertical: 10,
     paddingHorizontal: 14,
@@ -814,17 +548,6 @@ const localStyles = StyleSheet.create({
     ...textStyles.button,
     color: colors.textMuted,
     fontSize: 13,
-  },
-  lockedFeature: {
-    alignItems: 'center',
-    paddingVertical: spacing.xl,
-    gap: spacing.md,
-  },
-  lockedFeatureText: {
-    ...textStyles.caption,
-    color: colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 18,
   },
   upgradeButton: {
     paddingVertical: 10,
