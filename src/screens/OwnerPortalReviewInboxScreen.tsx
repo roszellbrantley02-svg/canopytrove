@@ -2,12 +2,13 @@ import { colors } from '../theme/tokens';
 import React from 'react';
 import type { RouteProp } from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { HapticPressable } from '../components/HapticPressable';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { OwnerPortalAnalyticsCard } from './ownerPortal/OwnerPortalAnalyticsCard';
@@ -71,6 +72,7 @@ function OwnerPortalReviewInboxScreenInner() {
       title="Review management."
       subtitle="Reply fast, watch low-rating patterns, and keep reports from going stale."
       headerPill={'Reviews'}
+      showHero={false}
     >
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
@@ -265,7 +267,7 @@ function OwnerPortalReviewInboxScreenInner() {
             {Platform.OS === 'web' ? (
               <OwnerPortalWebPushToggle preview={preview} />
             ) : (
-              <Pressable
+              <HapticPressable
                 disabled={preview || isSaving}
                 onPress={() => {
                   void enableAlerts().catch((err: unknown) => {
@@ -275,12 +277,13 @@ function OwnerPortalReviewInboxScreenInner() {
                     }
                   });
                 }}
+                hapticType="selection"
                 style={[styles.primaryButton, (preview || isSaving) && styles.buttonDisabled]}
               >
                 <Text style={styles.primaryButtonText}>
                   {preview ? 'Preview Only' : isSaving ? 'Enabling...' : 'Enable Fast Alerts'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             )}
           </View>
         </SectionCard>
@@ -316,7 +319,7 @@ function OwnerPortalReviewInboxScreenInner() {
                         flag.tone === 'warning' ? 'warning-outline' : 'checkmark-circle-outline'
                       }
                       size={20}
-                      color={flag.tone === 'warning' ? '#FFB4A8' : '#00F58C'}
+                      color={flag.tone === 'warning' ? colors.rose : colors.primary}
                     />
                   </View>
                 </View>
@@ -357,7 +360,7 @@ function OwnerPortalReviewInboxScreenInner() {
                       <AppUiIcon
                         name={review.isLowRating ? 'alert-circle-outline' : 'chatbubble-outline'}
                         size={20}
-                        color={review.isLowRating ? '#FFB4A8' : '#9CC5B4'}
+                        color={review.isLowRating ? colors.rose : colors.textSoft}
                       />
                     </View>
                     <Text style={styles.helperText}>{review.text}</Text>
@@ -394,7 +397,7 @@ function OwnerPortalReviewInboxScreenInner() {
                           style={[styles.inputPremium, styles.textAreaPremium]}
                         />
                         <View style={styles.inlineActionRow}>
-                          <Pressable
+                          <HapticPressable
                             disabled={preview || isAiLoading}
                             onPress={() => {
                               void draftReviewReplyWithAi(review.id, {
@@ -414,6 +417,7 @@ function OwnerPortalReviewInboxScreenInner() {
                                   }
                                 });
                             }}
+                            hapticType="selection"
                             style={[
                               styles.secondaryButton,
                               styles.inlineButton,
@@ -427,9 +431,9 @@ function OwnerPortalReviewInboxScreenInner() {
                                   ? 'Drafting...'
                                   : 'Draft With AI'}
                             </Text>
-                          </Pressable>
+                          </HapticPressable>
                         </View>
-                        <Pressable
+                        <HapticPressable
                           disabled={
                             preview ||
                             isSaving ||
@@ -452,6 +456,7 @@ function OwnerPortalReviewInboxScreenInner() {
                                 }
                               });
                           }}
+                          hapticType="selection"
                           style={[
                             styles.primaryButton,
                             (preview ||
@@ -470,7 +475,7 @@ function OwnerPortalReviewInboxScreenInner() {
                                   ? 'Saving...'
                                   : 'Send Reply'}
                           </Text>
-                        </Pressable>
+                        </HapticPressable>
                       </View>
                     )}
                   </View>
@@ -532,7 +537,7 @@ function OwnerPortalReviewInboxScreenInner() {
                             : 'checkmark-done-circle-outline'
                         }
                         size={20}
-                        color={report.moderationStatus === 'open' ? '#FFB4A8' : '#00F58C'}
+                        color={report.moderationStatus === 'open' ? colors.rose : colors.primary}
                       />
                     </View>
                     <Text style={styles.helperText}>{report.description}</Text>

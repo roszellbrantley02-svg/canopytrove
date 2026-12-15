@@ -4,7 +4,7 @@ import type { RouteProp } from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
-import { Platform, Pressable, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { Platform, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { InlineFeedbackPanel } from '../components/InlineFeedbackPanel';
 import { MotionInView } from '../components/MotionInView';
@@ -12,6 +12,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { useStorefrontProfileController } from '../context/StorefrontController';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { HapticPressable } from '../components/HapticPressable';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { uploadOwnerApprovedStorefrontMediaFile } from '../services/ownerPortalStorageService';
@@ -447,6 +448,7 @@ function OwnerPortalProfileToolsScreenInner() {
           : 'Gallery photos, menu link, trust badges, and short copy for your live storefront.'
       }
       headerPill={'Storefront'}
+      showHero={false}
     >
       <MotionInView delay={70}>
         <View style={styles.portalHeroCard}>
@@ -585,7 +587,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     These are the first details people see on the storefront card.
                   </Text>
                 </View>
-                <AppUiIcon name="compass-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="compass-outline" size={20} color={colors.gold} />
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>
@@ -619,7 +621,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     : 'Upload a hero image from this device. Use a photo link only if the image already lives on your website.'}
                 </Text>
                 <View style={styles.toolbarRow}>
-                  <Pressable
+                  <HapticPressable
                     accessibilityRole="button"
                     accessibilityLabel="Choose hero photo from library"
                     accessibilityHint="Upload a hero photo from your library."
@@ -632,6 +634,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     onPress={() => {
                       void uploadStorefrontMedia('storefront-card', 'library');
                     }}
+                    hapticType="selection"
                     style={[
                       styles.uploadButton,
                       styles.mediaActionButton,
@@ -643,7 +646,7 @@ function OwnerPortalProfileToolsScreenInner() {
                         styles.buttonDisabled,
                     ]}
                   >
-                    <AppUiIcon name="images-outline" size={18} color="#00F58C" />
+                    <AppUiIcon name="images-outline" size={18} color={colors.primary} />
                     <Text style={styles.uploadButtonText}>
                       {isUploadingMedia === 'card'
                         ? 'Adding Hero Photo...'
@@ -651,9 +654,9 @@ function OwnerPortalProfileToolsScreenInner() {
                           ? 'Choose From Photos'
                           : 'Upload Hero Photo'}
                     </Text>
-                  </Pressable>
+                  </HapticPressable>
                   {canUseCameraCapture ? (
-                    <Pressable
+                    <HapticPressable
                       accessibilityRole="button"
                       accessibilityLabel="Take hero photo"
                       accessibilityHint="Use your camera for a new hero photo."
@@ -666,6 +669,7 @@ function OwnerPortalProfileToolsScreenInner() {
                       onPress={() => {
                         void uploadStorefrontMedia('storefront-card', 'camera');
                       }}
+                      hapticType="selection"
                       style={[
                         styles.secondaryButton,
                         styles.mediaActionButton,
@@ -678,9 +682,9 @@ function OwnerPortalProfileToolsScreenInner() {
                       ]}
                     >
                       <Text style={styles.secondaryButtonText}>Take Photo</Text>
-                    </Pressable>
+                    </HapticPressable>
                   ) : null}
-                  <Pressable
+                  <HapticPressable
                     accessibilityRole="button"
                     accessibilityLabel={
                       showManualHeroPhotoLink
@@ -692,6 +696,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     onPress={() => {
                       setShowManualHeroPhotoLink((current) => !current);
                     }}
+                    hapticType="selection"
                     style={[
                       styles.secondaryButton,
                       styles.mediaLinkToggleButton,
@@ -701,7 +706,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     <Text style={styles.secondaryButtonText}>
                       {showManualHeroPhotoLink ? 'Hide Web Photo Link' : 'Use Web Photo Link'}
                     </Text>
-                  </Pressable>
+                  </HapticPressable>
                 </View>
                 {showManualHeroPhotoLink ? (
                   <>
@@ -760,7 +765,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     Keep these short and clean so the storefront feels credible at a glance.
                   </Text>
                 </View>
-                <AppUiIcon name="ribbon-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="ribbon-outline" size={20} color={colors.gold} />
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>Verified badge label</Text>
@@ -799,7 +804,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     Add interior shots, product close-ups, or any image that sells the storefront.
                   </Text>
                 </View>
-                <AppUiIcon name="images-outline" size={20} color="#8EDCFF" />
+                <AppUiIcon name="images-outline" size={20} color={colors.cyan} />
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>Gallery photos</Text>
@@ -809,7 +814,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     : 'Upload gallery photos from this device. Add web photo links only if those images already live online.'}
                 </Text>
                 <View style={styles.toolbarRow}>
-                  <Pressable
+                  <HapticPressable
                     accessibilityRole="button"
                     accessibilityLabel="Choose gallery photo from library"
                     accessibilityHint="Upload a gallery photo from your library."
@@ -822,6 +827,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     onPress={() => {
                       void uploadStorefrontMedia('storefront-gallery', 'library');
                     }}
+                    hapticType="selection"
                     style={[
                       styles.uploadButton,
                       styles.mediaActionButton,
@@ -833,7 +839,7 @@ function OwnerPortalProfileToolsScreenInner() {
                         styles.buttonDisabled,
                     ]}
                   >
-                    <AppUiIcon name="images-outline" size={18} color="#00F58C" />
+                    <AppUiIcon name="images-outline" size={18} color={colors.primary} />
                     <Text style={styles.uploadButtonText}>
                       {isUploadingMedia === 'gallery'
                         ? 'Adding Gallery Photo...'
@@ -841,9 +847,9 @@ function OwnerPortalProfileToolsScreenInner() {
                           ? 'Choose From Photos'
                           : 'Upload Gallery Photo'}
                     </Text>
-                  </Pressable>
+                  </HapticPressable>
                   {canUseCameraCapture ? (
-                    <Pressable
+                    <HapticPressable
                       accessibilityRole="button"
                       accessibilityLabel="Take gallery photo"
                       accessibilityHint="Use your camera for a new gallery photo."
@@ -856,6 +862,7 @@ function OwnerPortalProfileToolsScreenInner() {
                       onPress={() => {
                         void uploadStorefrontMedia('storefront-gallery', 'camera');
                       }}
+                      hapticType="selection"
                       style={[
                         styles.secondaryButton,
                         styles.mediaActionButton,
@@ -868,9 +875,9 @@ function OwnerPortalProfileToolsScreenInner() {
                       ]}
                     >
                       <Text style={styles.secondaryButtonText}>Take Photo</Text>
-                    </Pressable>
+                    </HapticPressable>
                   ) : null}
-                  <Pressable
+                  <HapticPressable
                     accessibilityRole="button"
                     accessibilityLabel={
                       showManualGalleryPhotoLinks
@@ -882,6 +889,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     onPress={() => {
                       setShowManualGalleryPhotoLinks((current) => !current);
                     }}
+                    hapticType="selection"
                     style={[
                       styles.secondaryButton,
                       styles.mediaLinkToggleButton,
@@ -891,7 +899,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     <Text style={styles.secondaryButtonText}>
                       {showManualGalleryPhotoLinks ? 'Hide Web Photo Links' : 'Use Web Photo Links'}
                     </Text>
-                  </Pressable>
+                  </HapticPressable>
                 </View>
                 {showManualGalleryPhotoLinks ? (
                   <>
@@ -947,9 +955,9 @@ function OwnerPortalProfileToolsScreenInner() {
                       : 'Save the current photos, intro copy, menu link, and trust details to the live listing.'}
                   </Text>
                 </View>
-                <AppUiIcon name={'save-outline'} size={20} color={'#F5C86A'} />
+                <AppUiIcon name="save-outline" size={20} color={colors.gold} />
               </View>
-              <Pressable
+              <HapticPressable
                 accessibilityRole="button"
                 accessibilityLabel="Polish storefront copy with AI"
                 accessibilityHint="Generates suggested storefront summary and badge content."
@@ -965,6 +973,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     })
                     .catch(logSilentError('suggestProfileTools'));
                 }}
+                hapticType="selection"
                 style={[
                   styles.secondaryButton,
                   (preview || isAiLoading || isUploadingMedia !== null) && styles.buttonDisabled,
@@ -973,7 +982,7 @@ function OwnerPortalProfileToolsScreenInner() {
                 <Text style={styles.secondaryButtonText}>
                   {preview ? 'Preview Only' : isAiLoading ? 'Polishing...' : 'Polish the Copy'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
               {validationError ? (
                 <InlineFeedbackPanel
                   tone="danger"
@@ -1002,7 +1011,7 @@ function OwnerPortalProfileToolsScreenInner() {
                 The hero photo becomes the storefront thumbnail, and gallery photos appear on the
                 detail page.
               </Text>
-              <Pressable
+              <HapticPressable
                 accessibilityRole="button"
                 accessibilityLabel="Save storefront profile"
                 accessibilityHint={
@@ -1020,6 +1029,7 @@ function OwnerPortalProfileToolsScreenInner() {
                 onPress={() => {
                   void saveProfileTools(normalizedInput).catch(logSilentError('saveProfileTools'));
                 }}
+                hapticType="selection"
                 style={[
                   styles.primaryButton,
                   (preview ||
@@ -1039,7 +1049,7 @@ function OwnerPortalProfileToolsScreenInner() {
                         ? 'Saving...'
                         : 'Save Storefront Changes'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </View>
         </SectionCard>
@@ -1059,7 +1069,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     The first text customers see before they open the storefront.
                   </Text>
                 </View>
-                <AppUiIcon name="compass-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="compass-outline" size={20} color={colors.gold} />
               </View>
               <Text style={styles.resultMeta}>{isAndroid ? 'Website Link' : 'Menu Link'}</Text>
               <Text numberOfLines={1} style={styles.helperText}>
@@ -1080,7 +1090,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     Verified language and featured tags that support the storefront at a glance.
                   </Text>
                 </View>
-                <AppUiIcon name="ribbon-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="ribbon-outline" size={20} color={colors.gold} />
               </View>
               <View style={styles.tagRow}>
                 {(workspace?.profileTools?.featuredBadges.length
@@ -1108,7 +1118,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     The hero image and gallery photos customers can browse today.
                   </Text>
                 </View>
-                <AppUiIcon name="images-outline" size={20} color="#8EDCFF" />
+                <AppUiIcon name="images-outline" size={20} color={colors.cyan} />
               </View>
               <Text style={styles.helperText}>
                 {workspace?.profileTools?.featuredPhotoUrls.length ?? 0} gallery photos ready

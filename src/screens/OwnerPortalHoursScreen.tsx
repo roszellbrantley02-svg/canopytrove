@@ -1,13 +1,14 @@
 import React from 'react';
 import type { RouteProp } from '@react-navigation/native';
 import { useRoute } from '@react-navigation/native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { InlineFeedbackPanel } from '../components/InlineFeedbackPanel';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { AppUiIcon } from '../icons/AppUiIcon';
+import { HapticPressable } from '../components/HapticPressable';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { ownerPortalStyles as sharedStyles } from './ownerPortal/ownerPortalStyles';
@@ -87,17 +88,18 @@ function DayRow({
         <Text style={hourStyles.dayLabel}>{SHORT_DAY[entry.day]}</Text>
       </View>
 
-      <Pressable
+      <HapticPressable
         accessibilityRole="switch"
         accessibilityLabel={`${entry.day} ${entry.closed ? 'closed' : 'open'}`}
         accessibilityState={{ checked: !entry.closed }}
         onPress={onToggleClosed}
+        hapticType="selection"
         style={hourStyles.closedToggle}
       >
         <View style={entry.closed ? hourStyles.toggleOff : hourStyles.toggleOn}>
           <View style={hourStyles.toggleThumb} />
         </View>
-      </Pressable>
+      </HapticPressable>
 
       {entry.closed ? (
         <Text style={hourStyles.closedLabel}>Closed</Text>
@@ -146,23 +148,25 @@ function TimePicker({
       accessibilityValue={{ text: value }}
       style={hourStyles.timePicker}
     >
-      <Pressable
+      <HapticPressable
         accessibilityLabel="Earlier"
         onPress={() => cycleTime(-1)}
         hitSlop={8}
+        hapticType="selection"
         style={[hourStyles.timeArrow, hourStyles.timeArrowFlipped]}
       >
         <AppUiIcon name="chevron-down" size={14} color={colors.textSoft} />
-      </Pressable>
+      </HapticPressable>
       <Text style={hourStyles.timeValue}>{value}</Text>
-      <Pressable
+      <HapticPressable
         accessibilityLabel="Later"
         onPress={() => cycleTime(1)}
         hitSlop={8}
+        hapticType="selection"
         style={hourStyles.timeArrow}
       >
         <AppUiIcon name="chevron-down" size={14} color={colors.textSoft} />
-      </Pressable>
+      </HapticPressable>
     </View>
   );
 }
@@ -244,12 +248,13 @@ function OwnerPortalHoursScreenInner() {
         </MotionInView>
 
         <MotionInView delay={140}>
-          <Pressable
+          <HapticPressable
             accessibilityRole="button"
             accessibilityLabel="Save hours"
             accessibilityState={{ disabled: isSaving || !hasUnsavedChanges }}
             disabled={isSaving || !hasUnsavedChanges}
             onPress={handleSave}
+            hapticType="selection"
             style={[
               sharedStyles.primaryButton,
               (isSaving || !hasUnsavedChanges) && hourStyles.buttonDisabled,
@@ -258,7 +263,7 @@ function OwnerPortalHoursScreenInner() {
             <Text style={sharedStyles.primaryButtonText}>
               {isSaving ? 'Saving...' : 'Save Hours'}
             </Text>
-          </Pressable>
+          </HapticPressable>
         </MotionInView>
       </ScrollView>
     </ScreenShell>
