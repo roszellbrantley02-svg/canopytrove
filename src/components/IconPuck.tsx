@@ -18,8 +18,21 @@ type IconPuckProps = {
   iconColor?: string;
   /** Cast a soft colored glow under the puck — use for active/hero states. */
   glow?: boolean;
+  /** Solid fill instead of the glass gradient — used inside chips/pills where a full glass puck would be too heavy. */
+  solid?: boolean;
   style?: StyleProp<ViewStyle>;
 };
+
+/**
+ * Alpha stops for the glass gradient, keyed by puck size tier. Tiny pucks
+ * (inside meta chips) need more opacity or they read as invisible smudges at
+ * a glance — the sheen also gets proportionally stronger so it still reads.
+ */
+function toneAlphas(size: number): { top: string; bottom: string } {
+  if (size <= 20) return { top: '6E', bottom: '30' };
+  if (size <= 28) return { top: '5C', bottom: '1F' };
+  return { top: '47', bottom: '12' };
+}
 
 /**
  * The app's shared premium icon container: a circular glass puck with a
@@ -35,17 +48,21 @@ export function IconPuck({
   iconSize,
   iconColor,
   glow = false,
+  solid = false,
   style,
 }: IconPuckProps) {
   const radius = size / 2;
   const glyphSize = iconSize ?? Math.round(size * 0.5);
+  const alphas = toneAlphas(size);
 
   return (
     <LinearGradient
       colors={
-        tone
-          ? [`${tone}47`, `${tone}12`]
-          : ['rgba(255, 255, 255, 0.09)', 'rgba(255, 255, 255, 0.03)']
+        solid
+          ? [`${tone ?? '#FFFFFF'}38`, `${tone ?? '#FFFFFF'}1C`]
+          : tone
+            ? [`${tone}${alphas.top}`, `${tone}${alphas.bottom}`]
+            : ['rgba(255, 255, 255, 0.09)', 'rgba(255, 255, 255, 0.03)']
       }
       start={{ x: 0.15, y: 0 }}
       end={{ x: 0.85, y: 1 }}

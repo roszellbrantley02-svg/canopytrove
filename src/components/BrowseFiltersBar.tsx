@@ -11,6 +11,7 @@ import {
 import type { AppUiIconName } from '../icons/AppUiIcon';
 import { AppUiIcon } from '../icons/AppUiIcon';
 import { supportsStorefrontPromotionUi } from '../config/playStorePolicy';
+import { IconPuck } from './IconPuck';
 import { InlineFeedbackPanel } from './InlineFeedbackPanel';
 import { SearchField } from './SearchField';
 import type { BrowseSortKey } from '../types/storefront';
@@ -36,10 +37,12 @@ const SORT_OPTIONS: Array<{
   key: BrowseSortKey;
   label: string;
   icon: AppUiIconName;
+  /** Puck tint for the inactive state. */
+  tone: string;
 }> = [
-  { key: 'distance', label: 'Distance', icon: 'navigate-outline' },
-  { key: 'rating', label: 'Rating', icon: 'star-outline' },
-  { key: 'reviews', label: 'Reviews', icon: 'chatbubble-ellipses-outline' },
+  { key: 'distance', label: 'Distance', icon: 'navigate-outline', tone: colors.primary },
+  { key: 'rating', label: 'Rating', icon: 'star-outline', tone: colors.gold },
+  { key: 'reviews', label: 'Reviews', icon: 'chatbubble-ellipses-outline', tone: colors.cyan },
 ];
 
 function BrowseFiltersBarComponent({
@@ -69,10 +72,13 @@ function BrowseFiltersBarComponent({
           <Text style={styles.title}>Refine this view</Text>
         </View>
         <View style={[styles.livePill, compactLayout && styles.livePillCompact]}>
-          <AppUiIcon
-            name={hotDealsOnly ? 'pricetag-outline' : 'shield-checkmark-outline'}
-            size={14}
-            color={colors.textSoft}
+          <IconPuck
+            iconName={hotDealsOnly ? 'pricetag-outline' : 'shield-checkmark-outline'}
+            tone={hotDealsOnly ? colors.danger : colors.primary}
+            iconColor={hotDealsOnly ? '#FF9E9E' : '#8FF2C3'}
+            size={18}
+            iconSize={10}
+            solid
           />
           <Text style={styles.livePillText}>
             {hotDealsOnly && supportsStorefrontPromotionUi
@@ -198,26 +204,35 @@ function BrowseFiltersBarComponent({
       </View>
 
       <View style={styles.sortRow}>
-        {SORT_OPTIONS.map(({ key, label, icon }) => (
-          <Pressable
-            key={key}
-            onPress={() => onSelectSort(key)}
-            style={[styles.sortChip, sortKey === key && styles.sortChipActive]}
-            accessibilityRole="button"
-            accessibilityLabel={`Sort by ${label.toLowerCase()}`}
-            accessibilityHint={`Sorts storefronts by ${label.toLowerCase()}`}
-            accessibilityState={{ selected: sortKey === key }}
-          >
-            <AppUiIcon
-              name={icon}
-              size={14}
-              color={sortKey === key ? colors.backgroundDeep : colors.accent}
-            />
-            <Text style={[styles.sortChipText, sortKey === key && styles.sortChipTextActive]}>
-              {label}
-            </Text>
-          </Pressable>
-        ))}
+        {SORT_OPTIONS.map(({ key, label, icon, tone }) => {
+          const isActive = sortKey === key;
+          return (
+            <Pressable
+              key={key}
+              onPress={() => onSelectSort(key)}
+              style={[styles.sortChip, isActive && styles.sortChipActive]}
+              accessibilityRole="button"
+              accessibilityLabel={`Sort by ${label.toLowerCase()}`}
+              accessibilityHint={`Sorts storefronts by ${label.toLowerCase()}`}
+              accessibilityState={{ selected: isActive }}
+            >
+              {/* Active chips are gold-filled, so the puck flips to a dark
+                  glyph; inactive keeps its tone tint on glass. */}
+              <IconPuck
+                iconName={icon}
+                tone={isActive ? undefined : tone}
+                iconColor={isActive ? colors.backgroundDeep : tone}
+                size={22}
+                iconSize={12}
+                solid={!isActive}
+                glow={isActive}
+              />
+              <Text style={[styles.sortChipText, isActive && styles.sortChipTextActive]}>
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
         {supportsStorefrontPromotionUi ? (
           <Pressable
             onPress={onToggleHotDeals}
@@ -227,10 +242,14 @@ function BrowseFiltersBarComponent({
             accessibilityHint="Shows only storefronts with live deals."
             accessibilityState={{ selected: hotDealsOnly }}
           >
-            <AppUiIcon
-              name="flame-outline"
-              size={14}
-              color={hotDealsOnly ? colors.backgroundDeep : colors.danger}
+            <IconPuck
+              iconName="flame-outline"
+              tone={hotDealsOnly ? undefined : colors.danger}
+              iconColor={hotDealsOnly ? colors.backgroundDeep : colors.danger}
+              size={22}
+              iconSize={12}
+              solid={!hotDealsOnly}
+              glow={hotDealsOnly}
             />
             <Text style={[styles.sortChipText, hotDealsOnly && styles.hotDealsChipTextActive]}>
               Hot Deals

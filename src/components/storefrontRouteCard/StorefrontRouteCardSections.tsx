@@ -6,6 +6,7 @@ import type { PreviewStatusTone } from '../mapGridPreview/mapGridPreviewTones';
 import { LicensedBadge } from '../LicensedBadge';
 import { PaymentMethodsBadge } from '../PaymentMethodsBadge';
 import { supportsStorefrontPromotionUi } from '../../config/playStorePolicy';
+import { IconPuck } from '../IconPuck';
 import { LocationPinIcon } from '../../icons/AppIcons';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import { colors } from '../../theme/tokens';
@@ -160,7 +161,14 @@ export function StorefrontRouteCardBody({
             </Text>
           </View>
           <View style={styles.kickerMetric}>
-            <AppUiIcon name="location-outline" size={13} color={colors.textSoft} />
+            <IconPuck
+              iconName="location-outline"
+              tone={colors.cyan}
+              iconColor="#B8F6FF"
+              size={18}
+              iconSize={10}
+              solid
+            />
             <Text
               numberOfLines={1}
               style={styles.kickerMetricText}
@@ -168,7 +176,14 @@ export function StorefrontRouteCardBody({
           </View>
           {heatLabel ? (
             <View style={styles.heatChip}>
-              <AppUiIcon name="flame" size={13} color={heatColor} />
+              <IconPuck
+                iconName="flame"
+                tone={heatColor}
+                iconColor={heatColor}
+                size={18}
+                iconSize={10}
+                solid
+              />
               <Text
                 numberOfLines={1}
                 style={[styles.kickerMetricText, heatChipTextStyleMap[heatLevel]]}
@@ -211,21 +226,44 @@ export function StorefrontRouteCardBody({
         ) : null}
 
         <View style={styles.metaRow}>
-          <View style={styles.metaChip}>
-            <AppUiIcon
-              name={ratingDisplay.isReady ? 'star' : 'star-outline'}
-              size={12}
-              color={ratingDisplay.isReady ? colors.primary : colors.textSoft}
+          {/* Rating — the hero metric, gets a glowing gold puck. */}
+          <View style={[styles.metaChip, ratingDisplay.isReady && styles.metaChipRating]}>
+            <IconPuck
+              iconName={ratingDisplay.isReady ? 'star' : 'star-outline'}
+              tone={colors.gold}
+              iconColor={ratingDisplay.isReady ? colors.goldSoft : colors.textSoft}
+              size={20}
+              iconSize={11}
+              solid
+              glow={ratingDisplay.isReady}
             />
-            <Text style={styles.metaChipText}>{ratingDisplay.badgeLabel}</Text>
+            <Text style={[styles.metaChipText, ratingDisplay.isReady && styles.metaChipRatingText]}>
+              {ratingDisplay.badgeLabel}
+            </Text>
           </View>
+          {/* Review count */}
           <View style={styles.metaChip}>
-            <AppUiIcon name="people-outline" size={12} color={colors.cyan} />
+            <IconPuck
+              iconName="chatbubble-ellipses-outline"
+              tone={colors.cyan}
+              iconColor="#B8F6FF"
+              size={20}
+              iconSize={11}
+              solid
+            />
             <Text style={styles.metaChipText}>{ratingDisplay.countLabel}</Text>
           </View>
+          {/* Distance */}
           {storefront.distanceMiles > 0 ? (
             <View style={styles.metaChip}>
-              <LocationPinIcon size={14} color={colors.goldSoft} />
+              <IconPuck
+                iconName="navigate-outline"
+                tone={colors.primary}
+                iconColor="#8FF2C3"
+                size={20}
+                iconSize={11}
+                solid
+              />
               <Text style={styles.metaChipText}>{storefront.distanceMiles.toFixed(1)} mi</Text>
             </View>
           ) : null}

@@ -280,7 +280,15 @@ export const styles = StyleSheet.create({
   metaChipText: {
     ...textStyles.caption,
     fontFamily: fontFamilies.bodyBold,
-    color: colors.accent,
+    color: colors.textMuted,
+  },
+  /** Rating chip gets a faint gold wash so the hero metric pops. */
+  metaChipRating: {
+    borderColor: 'rgba(245,200,106,0.30)',
+    backgroundColor: 'rgba(245,200,106,0.07)',
+  },
+  metaChipRatingText: {
+    color: colors.goldSoft,
   },
   ratingHelperText: {
     ...textStyles.caption,
