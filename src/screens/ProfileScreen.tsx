@@ -162,37 +162,8 @@ function ProfileEntryWorkspace() {
         </SectionCard>
       </MotionInView>
 
-      <MotionInView delay={100}>
-        <MusicToggleRow />
-      </MotionInView>
-
-      <MotionInView delay={110}>
-        <SectionCard
-          title="App settings"
-          body="Open support, legal links, privacy information, and app preferences without signing in."
-          iconName="options-outline"
-          badgeLabel="Settings"
-          tone="neutral"
-        >
-          <View style={internalStyles.actionStack}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Open settings"
-              accessibilityHint="Opens app settings, support, legal links, and privacy information."
-              onPress={() => navigation.navigate('Settings')}
-              style={({ pressed }) => [
-                internalStyles.secondaryButton,
-                pressed && internalStyles.buttonPressed,
-              ]}
-            >
-              <Text style={internalStyles.secondaryButtonText}>Open Settings</Text>
-            </Pressable>
-          </View>
-        </SectionCard>
-      </MotionInView>
-
       {ownerPortalUiAvailable ? (
-        <MotionInView delay={150}>
+        <MotionInView delay={100}>
           <SectionCard
             title="Owner access"
             body="Use the owner side for storefront photos, profile updates, reviews, offers, and billing."
@@ -234,6 +205,35 @@ function ProfileEntryWorkspace() {
           </SectionCard>
         </MotionInView>
       ) : null}
+
+      <MotionInView delay={120}>
+        <MusicToggleRow />
+      </MotionInView>
+
+      <MotionInView delay={140}>
+        <SectionCard
+          title="App settings"
+          body="Open support, legal links, privacy information, and app preferences without signing in."
+          iconName="options-outline"
+          badgeLabel="Settings"
+          tone="neutral"
+        >
+          <View style={internalStyles.actionStack}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open settings"
+              accessibilityHint="Opens app settings, support, legal links, and privacy information."
+              onPress={() => navigation.navigate('Settings')}
+              style={({ pressed }) => [
+                internalStyles.secondaryButton,
+                pressed && internalStyles.buttonPressed,
+              ]}
+            >
+              <Text style={internalStyles.secondaryButtonText}>Open Settings</Text>
+            </Pressable>
+          </View>
+        </SectionCard>
+      </MotionInView>
     </ScreenShell>
   );
 }
