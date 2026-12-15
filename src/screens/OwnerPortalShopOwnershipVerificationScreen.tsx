@@ -1,9 +1,10 @@
 import { colors } from '../theme/tokens';
 import React from 'react';
-import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Linking, Text, TextInput, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -209,6 +210,7 @@ function OwnerPortalShopOwnershipVerificationScreenInner() {
       title="Verify shop ownership"
       subtitle={heroSubtitle}
       headerPill="Verification"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -281,31 +283,37 @@ function OwnerPortalShopOwnershipVerificationScreenInner() {
                     {errorText}
                   </Text>
                 ) : null}
-                <Pressable
+                <HapticPressable
                   disabled={!canConfirmCode}
                   onPress={() => {
                     void handleConfirmCode();
                   }}
+                  hapticType="selection"
                   style={[styles.primaryButton, !canConfirmCode && styles.buttonDisabled]}
                 >
                   <Text style={styles.primaryButtonText}>
                     {isSubmitting ? 'Verifying...' : 'Verify Shop Ownership'}
                   </Text>
-                </Pressable>
-                <Pressable
+                </HapticPressable>
+                <HapticPressable
                   disabled={isSubmitting}
                   onPress={() => {
                     void handleSendAnotherCall();
                   }}
+                  hapticType="selection"
                   style={[styles.secondaryButton, isSubmitting && styles.buttonDisabled]}
                 >
                   <Text style={styles.secondaryButtonText}>
                     {isSubmitting ? 'Calling...' : 'Send another call'}
                   </Text>
-                </Pressable>
-                <Pressable onPress={handleSkip} style={styles.secondaryButton}>
+                </HapticPressable>
+                <HapticPressable
+                  onPress={handleSkip}
+                  hapticType="selection"
+                  style={styles.secondaryButton}
+                >
                   <Text style={styles.secondaryButtonText}>Skip and request manual review</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             ) : stage === 'cooldown' ? (
               <View style={styles.plannerPanel}>
@@ -340,20 +348,25 @@ function OwnerPortalShopOwnershipVerificationScreenInner() {
                     {errorText}
                   </Text>
                 ) : null}
-                <Pressable
+                <HapticPressable
                   disabled={!canConfirmCode}
                   onPress={() => {
                     void handleConfirmCode();
                   }}
+                  hapticType="selection"
                   style={[styles.primaryButton, !canConfirmCode && styles.buttonDisabled]}
                 >
                   <Text style={styles.primaryButtonText}>
                     {isSubmitting ? 'Verifying...' : 'Verify Shop Ownership'}
                   </Text>
-                </Pressable>
-                <Pressable onPress={handleSkip} style={styles.secondaryButton}>
+                </HapticPressable>
+                <HapticPressable
+                  onPress={handleSkip}
+                  hapticType="selection"
+                  style={styles.secondaryButton}
+                >
                   <Text style={styles.secondaryButtonText}>Skip and request manual review</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             ) : stage === 'daily_limit' ? (
               <View style={styles.plannerPanel}>
@@ -373,12 +386,20 @@ function OwnerPortalShopOwnershipVerificationScreenInner() {
                     {errorText}
                   </Text>
                 ) : null}
-                <Pressable onPress={handleEmailSupport} style={styles.primaryButton}>
+                <HapticPressable
+                  onPress={handleEmailSupport}
+                  hapticType="selection"
+                  style={styles.primaryButton}
+                >
                   <Text style={styles.primaryButtonText}>Email Support</Text>
-                </Pressable>
-                <Pressable onPress={handleSkip} style={styles.secondaryButton}>
+                </HapticPressable>
+                <HapticPressable
+                  onPress={handleSkip}
+                  hapticType="selection"
+                  style={styles.secondaryButton}
+                >
                   <Text style={styles.secondaryButtonText}>Continue to manual review</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             ) : (
               <View style={styles.plannerPanel}>
@@ -399,12 +420,20 @@ function OwnerPortalShopOwnershipVerificationScreenInner() {
                     {errorText}
                   </Text>
                 ) : null}
-                <Pressable onPress={handleSkip} style={styles.primaryButton}>
+                <HapticPressable
+                  onPress={handleSkip}
+                  hapticType="selection"
+                  style={styles.primaryButton}
+                >
                   <Text style={styles.primaryButtonText}>Continue to manual review</Text>
-                </Pressable>
-                <Pressable onPress={handleEmailSupport} style={styles.secondaryButton}>
+                </HapticPressable>
+                <HapticPressable
+                  onPress={handleEmailSupport}
+                  hapticType="selection"
+                  style={styles.secondaryButton}
+                >
                   <Text style={styles.secondaryButtonText}>Email Support</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             )}
           </View>
@@ -425,12 +454,13 @@ function OwnerPortalShopOwnershipVerificationScreenInner() {
                 // or use the listing-screen queue to verify each sibling.
               }}
             />
-            <Pressable
+            <HapticPressable
               onPress={() => navigation.replace('OwnerPortalHome')}
+              hapticType="selection"
               style={styles.secondaryButton}
             >
               <Text style={styles.secondaryButtonText}>Continue to Owner Home</Text>
-            </Pressable>
+            </HapticPressable>
           </SectionCard>
         </MotionInView>
       ) : null}
@@ -446,11 +476,15 @@ function OwnerPortalShopOwnershipVerificationScreenInner() {
                 <Text style={styles.sectionEyebrow}>Manual help</Text>
                 <Text style={styles.splitHeaderTitle}>{SUPPORT_EMAIL}</Text>
               </View>
-              <AppUiIcon name="mail-open-outline" size={20} color="#F5C86A" />
+              <AppUiIcon name="mail-open-outline" size={20} color={colors.gold} />
             </View>
-            <Pressable onPress={handleEmailSupport} style={styles.secondaryButton}>
+            <HapticPressable
+              onPress={handleEmailSupport}
+              hapticType="selection"
+              style={styles.secondaryButton}
+            >
               <Text style={styles.secondaryButtonText}>Email Support</Text>
-            </Pressable>
+            </HapticPressable>
           </View>
         </SectionCard>
       </MotionInView>
