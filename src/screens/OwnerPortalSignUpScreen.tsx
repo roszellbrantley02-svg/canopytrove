@@ -1,8 +1,9 @@
 import { colors } from '../theme/tokens';
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -137,6 +138,7 @@ function OwnerPortalSignUpScreenInner() {
       title="Create owner account"
       subtitle="Set up your business account, connect your storefront, and get ready to manage it in one place."
       headerPill="Business"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -249,24 +251,26 @@ function OwnerPortalSignUpScreenInner() {
                 <View accessibilityLiveRegion="polite" accessibilityRole="alert">
                   <Text style={styles.errorText}>{errorText}</Text>
                   {errorRecovery?.kind === 'try_signin' ? (
-                    <Pressable
+                    <HapticPressable
                       accessibilityRole="button"
                       accessibilityLabel="Sign in instead with this email"
                       onPress={handleRecoveryAction}
+                      hapticType="selection"
                       style={styles.primaryButton}
                     >
                       <Text style={styles.primaryButtonText}>Sign in instead</Text>
-                    </Pressable>
+                    </HapticPressable>
                   ) : null}
                   {errorRecovery?.kind === 'reset_password' ? (
-                    <Pressable
+                    <HapticPressable
                       accessibilityRole="button"
                       accessibilityLabel="Reset your password"
                       onPress={handleRecoveryAction}
+                      hapticType="selection"
                       style={styles.primaryButton}
                     >
                       <Text style={styles.primaryButtonText}>Reset password</Text>
-                    </Pressable>
+                    </HapticPressable>
                   ) : null}
                 </View>
               ) : null}
@@ -278,19 +282,20 @@ function OwnerPortalSignUpScreenInner() {
                   <Text style={styles.sectionEyebrow}>Create account</Text>
                   <Text style={styles.splitHeaderTitle}>Start your business setup</Text>
                 </View>
-                <AppUiIcon name="person-add-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="person-add-outline" size={20} color={colors.gold} />
               </View>
-              <Pressable
+              <HapticPressable
                 disabled={!canSubmit}
                 onPress={() => {
                   void handleSubmit();
                 }}
+                hapticType="selection"
                 style={[styles.primaryButton, !canSubmit && styles.buttonDisabled]}
               >
                 <Text style={styles.primaryButtonText}>
                   {isSubmitting ? 'Creating Account...' : 'Create Owner Account'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
             </View>
           </View>
         </SectionCard>

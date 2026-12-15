@@ -53,6 +53,10 @@ vi.mock('../components/withScreenErrorBoundary', () => ({
   withScreenErrorBoundary: <T,>(Component: T) => Component,
 }));
 
+vi.mock('../components/HapticPressable', () => ({
+  HapticPressable: 'HapticPressable',
+}));
+
 vi.mock('../components/MotionInView', () => ({
   MotionInView: ({ children }: { children: React.ReactNode }) => children,
 }));

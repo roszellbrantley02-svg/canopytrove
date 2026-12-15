@@ -1,9 +1,10 @@
 import { colors } from '../theme/tokens';
 import React from 'react';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -65,6 +66,7 @@ function OwnerPortalSignInScreenInner() {
           : 'Sign in to manage your storefront, business details, reviews, and offers.'
       }
       headerPill="Business"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -136,32 +138,35 @@ function OwnerPortalSignInScreenInner() {
                   <Text style={styles.sectionEyebrow}>Sign in</Text>
                   <Text style={styles.splitHeaderTitle}>Open your business profile</Text>
                 </View>
-                <AppUiIcon name="log-in-outline" size={20} color="#F5C86A" />
+                <AppUiIcon name="log-in-outline" size={20} color={colors.gold} />
               </View>
-              <Pressable
+              <HapticPressable
                 disabled={!canSubmit}
                 onPress={() => {
                   void handleSubmit();
                 }}
+                hapticType="selection"
                 style={[styles.primaryButton, !canSubmit && styles.buttonDisabled]}
               >
                 <Text style={styles.primaryButtonText}>
                   {isSubmitting ? 'Signing In...' : 'Sign In'}
                 </Text>
-              </Pressable>
+              </HapticPressable>
               <View style={styles.buttonRow}>
-                <Pressable
+                <HapticPressable
                   onPress={() => navigation.navigate('OwnerPortalForgotPassword')}
+                  hapticType="selection"
                   style={styles.secondaryButton}
                 >
                   <Text style={styles.secondaryButtonText}>Forgot Password</Text>
-                </Pressable>
-                <Pressable
+                </HapticPressable>
+                <HapticPressable
                   onPress={() => navigation.navigate('OwnerPortalSignUp')}
+                  hapticType="selection"
                   style={styles.secondaryButton}
                 >
                   <Text style={styles.secondaryButtonText}>Create Owner Account</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             </View>
           </View>
