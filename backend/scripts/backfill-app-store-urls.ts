@@ -251,7 +251,7 @@ async function main() {
   const noMatch: string[] = [];
 
   for (const doc of snapshot.docs) {
-    if (!Number.isFinite(limit) || scanned >= limit) break;
+    if (Number.isFinite(limit) && scanned >= limit) break;
 
     const data = doc.data() as Record<string, unknown>;
     const displayName = typeof data.displayName === 'string' ? data.displayName : '';
