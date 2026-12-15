@@ -16,7 +16,7 @@
  */
 
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import { colors } from '../../theme/tokens';
 import {
@@ -28,6 +28,7 @@ import {
   submitBulkClaim,
   type SiblingCandidate,
 } from '../../services/ownerPortalBulkClaimService';
+import { HapticPressable } from '../../components/HapticPressable';
 import { ownerPortalStyles as styles } from './ownerPortalStyles';
 
 type Props = {
@@ -226,11 +227,12 @@ export function SiblingLocationsHeroCard({ primaryDispensaryId, onBulkSubmission
         </Text>
       </View>
 
-      <Pressable
+      <HapticPressable
         disabled={isSubmitting}
         onPress={() => {
           void handleAddAll();
         }}
+        hapticType="selection"
         style={[styles.primaryButton, isSubmitting && styles.buttonDisabled]}
       >
         <Text style={styles.primaryButtonText}>
@@ -240,7 +242,7 @@ export function SiblingLocationsHeroCard({ primaryDispensaryId, onBulkSubmission
               ? `Add this location · ${ADDITIONAL_LOCATION_PRICE_LABEL}`
               : `Add all ${siblings.length} locations · ${formatAdditionalLocationCost(siblings.length)}`}
         </Text>
-      </Pressable>
+      </HapticPressable>
     </View>
   );
 }

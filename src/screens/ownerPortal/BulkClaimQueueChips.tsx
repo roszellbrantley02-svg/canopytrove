@@ -15,13 +15,14 @@
  */
 
 import React from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import type { RootStackParamList } from '../../navigation/RootNavigator';
 import { colors } from '../../theme/tokens';
 import type { BulkClaimSlot } from '../../hooks/useBulkClaimSubmission';
+import { HapticPressable } from '../../components/HapticPressable';
 import { ownerPortalStyles as styles } from './ownerPortalStyles';
 
 type Props = {
@@ -124,17 +125,18 @@ function BulkClaimQueueChip({ slot, onSubmitCode, onResetSlot }: ChipProps) {
               Answer the shop&apos;s phone and enter the code you hear.
             </Text>
           )}
-          <Pressable
+          <HapticPressable
             disabled={!canSubmitCode}
             onPress={() => {
               if (!canSubmitCode) return;
               void onSubmitCode(slot.storefrontId, code.trim());
               setCode('');
             }}
+            hapticType="selection"
             style={[styles.primaryButton, !canSubmitCode && styles.buttonDisabled]}
           >
             <Text style={styles.primaryButtonText}>Verify</Text>
-          </Pressable>
+          </HapticPressable>
         </View>
       ) : null}
 
@@ -145,12 +147,20 @@ function BulkClaimQueueChip({ slot, onSubmitCode, onResetSlot }: ChipProps) {
               {slot.errorMessage}
             </Text>
           ) : null}
-          <Pressable onPress={handleOpenDedicatedScreen} style={styles.primaryButton}>
+          <HapticPressable
+            onPress={handleOpenDedicatedScreen}
+            hapticType="selection"
+            style={styles.primaryButton}
+          >
             <Text style={styles.primaryButtonText}>Open verification screen</Text>
-          </Pressable>
-          <Pressable onPress={() => onResetSlot(slot.storefrontId)} style={styles.secondaryButton}>
+          </HapticPressable>
+          <HapticPressable
+            onPress={() => onResetSlot(slot.storefrontId)}
+            hapticType="selection"
+            style={styles.secondaryButton}
+          >
             <Text style={styles.secondaryButtonText}>Remove from queue</Text>
-          </Pressable>
+          </HapticPressable>
         </View>
       ) : null}
 
