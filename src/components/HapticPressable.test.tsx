@@ -191,7 +191,31 @@ describe('HapticPressable', () => {
     renderer = rendered.renderer;
 
     expect(rendered.pressable.props.onPress).toBe(onPress);
-    expect(rendered.pressable.props.style).toEqual(expect.arrayContaining([pressableStyle]));
+    // Style is composed into a top-level function so RN core / RN-web resolve
+    // it (an array *containing* a function silently drops static styles).
+    const resolved = (rendered.pressable.props.style as (s: { pressed: boolean }) => unknown)(
+      { pressed: false },
+    );
+    expect(resolved).toEqual(expect.arrayContaining([pressableStyle]));
+  });
+
+  it('resolves a function-form style through the composed top-level style', () => {
+    const rendered = renderHapticPressable({
+      style: ({ pressed }: { pressed: boolean }) => [
+        { backgroundColor: 'red' },
+        pressed && { opacity: 0.5 },
+      ],
+    });
+    renderer = rendered.renderer;
+
+    const compose = rendered.pressable.props.style as (s: { pressed: boolean }) => unknown[];
+    expect(typeof compose).toBe('function');
+
+    const idle = compose({ pressed: false });
+    expect(idle[0]).toEqual([{ backgroundColor: 'red' }, false]);
+
+    const active = compose({ pressed: true });
+    expect(active[0]).toEqual([{ backgroundColor: 'red' }, { opacity: 0.5 }]);
   });
 
   it('stops the previous scale animation before starting the next one', () => {

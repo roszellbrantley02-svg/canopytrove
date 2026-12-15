@@ -121,12 +121,25 @@ export function HapticPressable({
   const hoverOpacityStyle: ViewStyle | undefined =
     isWeb && hovered && !props.disabled ? { opacity: 0.88 } : undefined;
 
+  // Compose the final style as a TOP-LEVEL function for Pressable.
+  // Both RN core and react-native-web only resolve a function-form `style`
+  // when the prop itself is a function (`typeof style === 'function'`).
+  // Passing `[fn, cursorStyle, hoverOpacity]` — an array *containing* a
+  // function — silently drops every static StyleSheet entry on web (and any
+  // unresolvable entry on native), which stripped backgrounds, borders, radii,
+  // and overflow:hidden from styled tiles like QuickActionsGrid.
+  const composedStyle = ((state: { pressed: boolean; hovered?: boolean }) => [
+    typeof style === 'function' ? style(state) : style,
+    webCursorStyle,
+    hoverOpacityStyle,
+  ]) as PressableProps['style'];
+
   if (!enableScale) {
     return (
       <Pressable
         {...props}
         {...webHoverProps}
-        style={[style, webCursorStyle, hoverOpacityStyle] as PressableProps['style']}
+        style={composedStyle}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
       />
@@ -141,7 +154,7 @@ export function HapticPressable({
       <Pressable
         {...props}
         {...webHoverProps}
-        style={[style, webCursorStyle, hoverOpacityStyle] as PressableProps['style']}
+        style={composedStyle}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
       />
@@ -153,7 +166,7 @@ export function HapticPressable({
       <Pressable
         {...props}
         {...webHoverProps}
-        style={[style, webCursorStyle] as PressableProps['style']}
+        style={composedStyle}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
       />
