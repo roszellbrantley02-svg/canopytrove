@@ -391,12 +391,12 @@ function OwnerProfileWorkspace() {
     if (showBillingCenter) {
       cards.push({
         key: 'billing',
-        title: 'Billing center',
+        title: 'Business plan & billing',
         body: 'Review your plan, subscription status, and business billing settings without leaving the owner side.',
-        buttonLabel: 'Open Billing Center',
-        accessibilityLabel: 'Open billing center',
+        buttonLabel: 'View Plans',
+        accessibilityLabel: 'View business plans',
         iconName: 'pricetag-outline',
-        badgeLabel: 'Billing',
+        badgeLabel: 'Plans',
         tone: 'neutral',
         onPress: () => navigation.navigate('OwnerPortalSubscription'),
       });

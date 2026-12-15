@@ -171,8 +171,8 @@ function OwnerPortalHomeScreenInner() {
   }, [navigation, ownerProfile, workspace]);
 
   // Compute quick actions — the primary tool grid. Every locked tile routes
-  // to Membership; the dismissible tier banner above is the only other
-  // upgrade prompt on this screen.
+  // to the Plans screen ("Business plan"); the dismissible tier banner above
+  // is the only other upgrade prompt on this screen.
   const quickActions: QuickAction[] = [
     {
       key: 'reviews',
@@ -247,8 +247,8 @@ function OwnerPortalHomeScreenInner() {
       },
     },
     {
-      key: 'membership',
-      label: 'Membership',
+      key: 'plans',
+      label: 'Plans',
       iconName: 'diamond-outline',
       onPress: () => {
         navigation.navigate('OwnerPortalSubscription', undefined);
