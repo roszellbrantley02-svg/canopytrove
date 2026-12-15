@@ -1,9 +1,10 @@
 import { colors } from '../theme/tokens';
 import React from 'react';
-import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Linking, Text, TextInput, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
@@ -109,6 +110,7 @@ function OwnerPortalPhoneVerificationScreenInner() {
       title="Verify your phone"
       subtitle="We use this to confirm your account, send security alerts, and protect your dispensary listing from unauthorized claims."
       headerPill="Onboarding"
+      showHero={false}
     >
       <MotionInView delay={70}>
         <OwnerPortalHeroPanel
@@ -162,17 +164,18 @@ function OwnerPortalPhoneVerificationScreenInner() {
                     {errorText}
                   </Text>
                 ) : null}
-                <Pressable
+                <HapticPressable
                   disabled={!canSendCode}
                   onPress={() => {
                     void handleSendCode();
                   }}
+                  hapticType="selection"
                   style={[styles.primaryButton, !canSendCode && styles.buttonDisabled]}
                 >
                   <Text style={styles.primaryButtonText}>
                     {isSubmitting ? 'Sending...' : 'Send Code'}
                   </Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             ) : (
               <View style={styles.plannerPanel}>
@@ -199,20 +202,25 @@ function OwnerPortalPhoneVerificationScreenInner() {
                     {errorText}
                   </Text>
                 ) : null}
-                <Pressable
+                <HapticPressable
                   disabled={!canConfirmCode}
                   onPress={() => {
                     void handleConfirmCode();
                   }}
+                  hapticType="selection"
                   style={[styles.primaryButton, !canConfirmCode && styles.buttonDisabled]}
                 >
                   <Text style={styles.primaryButtonText}>
                     {isSubmitting ? 'Verifying...' : 'Verify'}
                   </Text>
-                </Pressable>
-                <Pressable onPress={handleResendCode} style={styles.secondaryButton}>
+                </HapticPressable>
+                <HapticPressable
+                  onPress={handleResendCode}
+                  hapticType="selection"
+                  style={styles.secondaryButton}
+                >
                   <Text style={styles.secondaryButtonText}>Resend code</Text>
-                </Pressable>
+                </HapticPressable>
               </View>
             )}
           </View>
@@ -230,11 +238,15 @@ function OwnerPortalPhoneVerificationScreenInner() {
                 <Text style={styles.sectionEyebrow}>Manual help</Text>
                 <Text style={styles.splitHeaderTitle}>{SUPPORT_EMAIL}</Text>
               </View>
-              <AppUiIcon name="mail-open-outline" size={20} color="#F5C86A" />
+              <AppUiIcon name="mail-open-outline" size={20} color={colors.gold} />
             </View>
-            <Pressable onPress={handleEmailSupport} style={styles.secondaryButton}>
+            <HapticPressable
+              onPress={handleEmailSupport}
+              hapticType="selection"
+              style={styles.secondaryButton}
+            >
               <Text style={styles.secondaryButtonText}>Email Support</Text>
-            </Pressable>
+            </HapticPressable>
           </View>
         </SectionCard>
       </MotionInView>
