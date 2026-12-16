@@ -113,9 +113,19 @@
 .pricing-price-strike {
   text-decoration: line-through;
   opacity: 0.55;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
-  margin-right: 8px;
+  margin-right: 6px;
+}
+
+/* Pro tier: strike + big price must fit the card at any column width. */
+.pricing-amount {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.pricing-pro .pricing-price {
+  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
 }
 
 .pricing-promo-note {
