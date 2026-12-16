@@ -37,6 +37,9 @@
   },
   "submit": {
     "production": {
+      "ios": {
+        "ascAppId": "6762499234"
+      },
       "android": {
         "serviceAccountKeyPath": "$EAS_ANDROID_SERVICE_ACCOUNT_KEY_PATH",
         "track": "internal"
