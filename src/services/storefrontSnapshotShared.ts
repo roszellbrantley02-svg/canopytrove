@@ -4,7 +4,10 @@ import type { BrowseSortKey, StorefrontDetails, StorefrontListQuery } from '../t
 import { getStorefrontMemberAccessCacheKey } from './storefrontMemberDealAccessService';
 
 export const NEARBY_SNAPSHOT_PREFIX = `${brand.storageNamespace}:nearby-snapshot:v8`;
-export const BROWSE_SNAPSHOT_PREFIX = `${brand.storageNamespace}:browse-snapshot:v8`;
+// v9: busts poisoned 'deliveries' browse snapshots persisted while the
+// supportsDelivery adapter mapping was missing (every deliveries query cached
+// an empty result). Old keys age out of the registry naturally.
+export const BROWSE_SNAPSHOT_PREFIX = `${brand.storageNamespace}:browse-snapshot:v9`;
 export const DETAIL_SNAPSHOT_PREFIX = `${brand.storageNamespace}:detail-snapshot:v7`;
 const BROWSE_SNAPSHOT_REGISTRY_KEY = `${brand.storageNamespace}:browse-snapshot-registry:v1`;
 const NEARBY_SNAPSHOT_REGISTRY_KEY = `${brand.storageNamespace}:nearby-snapshot-registry:v1`;

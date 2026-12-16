@@ -10,8 +10,6 @@ export type BrowseSuggestion = {
 };
 
 const MAX_SUGGESTIONS = 6;
-/** Debounce window between keystrokes and pool recomputation. */
-const SUGGESTION_DEBOUNCE_MS = 180;
 /** How often to re-read the warm pool so suggestions stay fresh after fetches. */
 const POOL_REFRESH_INTERVAL_MS = 4_000;
 
@@ -98,5 +96,3 @@ export function useBrowseSuggestions(
     return [...prefix, ...substring].slice(0, MAX_SUGGESTIONS);
   }, [enabled, poolVersion, searchQuery]);
 }
-
-export { SUGGESTION_DEBOUNCE_MS };
