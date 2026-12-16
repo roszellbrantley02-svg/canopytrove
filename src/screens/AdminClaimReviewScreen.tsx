@@ -339,7 +339,7 @@ function AdminClaimReviewScreenInner() {
           const batchOwnerUid = batch.claims[0]?.ownerUid ?? '—';
           const verifiedCount = batch.claims.filter((c) => c.shopOwnershipVerified === true).length;
           return (
-            <MotionInView delay={120 + batchIndex * 40} key={`batch-${batch.batchId}`}>
+            <MotionInView delay={120 + Math.min(batchIndex, 6) * 40} key={`batch-${batch.batchId}`}>
               <SectionCard
                 title={`Cluster claim — ${batch.claims.length} sibling locations`}
                 body={`Batch ${batch.batchId} · Owner ${batchOwnerUid} · ${verifiedCount} of ${batch.claims.length} have shop-OTP signal.`}
@@ -401,7 +401,9 @@ function AdminClaimReviewScreenInner() {
         })}
 
         {singletons.map((claim, index) => (
-          <MotionInView delay={120 + (batches.length + index) * 40} key={claim.id}>
+          // Cap the stagger — admin lists can run long and each extra
+          // JS-driven Animated.timing competes with scroll compositing.
+          <MotionInView delay={120 + Math.min(index, 6) * 40} key={claim.id}>
             <SectionCard title={claim.id} body={`Submitted ${formatTimestamp(claim.submittedAt)}`}>
               {renderClaimCard(claim, {
                 reviewNotesByClaim,

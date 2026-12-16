@@ -155,7 +155,9 @@ function ProductReviewsDetailScreenInner({ route, navigation }: ProductReviewsDe
               </MotionInView>
             ) : (
               reviews.map((review, index) => (
-                <MotionInView key={review.id} dense delay={130 + index * 20}>
+                // Stagger the first few reviews; long chains of JS-driven
+                // Animated.timing compete with scroll compositing on native.
+                <MotionInView key={review.id} dense delay={index < 5 ? 130 + index * 20 : 0}>
                   <ReviewCard review={review} />
                 </MotionInView>
               ))

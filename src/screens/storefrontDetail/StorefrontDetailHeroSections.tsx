@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { AppUiIconName } from '../../icons/AppUiIcon';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import { CustomerStateCard } from '../../components/CustomerStateCard';
+import { DeliveryBadge } from '../../components/DeliveryBadge';
 import { SectionCard } from '../../components/SectionCard';
 import { colors } from '../../theme/tokens';
 import type { StorefrontSummary } from '../../types/storefront';
@@ -118,6 +119,14 @@ export function DetailHero({ storefront, ratingDisplay }: DetailHeroProps) {
       <Text numberOfLines={1} style={styles.address}>
         {storefront.addressLine1}, {storefront.city}, {storefront.state} {storefront.zip}
       </Text>
+
+      {/* Purple delivery chip — matches the route-card pill so delivery reads
+          as a first-class trust signal before scrolling into sections. */}
+      {storefront.supportsDelivery ? (
+        <View style={styles.heroBadgeRow}>
+          <DeliveryBadge supportsDelivery={storefront.supportsDelivery} />
+        </View>
+      ) : null}
 
       <View style={styles.statsStrip}>
         {summaryItems.map((item, index) => (

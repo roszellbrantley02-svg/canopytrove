@@ -176,7 +176,10 @@ export function NearbyStoreList({
   return (
     <View style={styles.list}>
       {storefronts.map((store, index) => (
-        <MotionInView key={store.id} delay={delayBase + index * 40}>
+        // Stagger the first three cards only — beyond that each extra
+        // JS-driven Animated.timing competes with scroll compositing on
+        // native and was a judder contributor. Cards 4+ appear instantly.
+        <MotionInView key={store.id} delay={index < 3 ? delayBase + index * 40 : 0}>
           <StorefrontRouteCard
             storefront={store}
             variant="feature"
@@ -204,7 +207,9 @@ export function NearbySkeletonList({ count, delayBase }: { count: number; delayB
   return (
     <View style={styles.list}>
       {Array.from({ length: count }).map((_, index) => (
-        <MotionInView key={`nearby-skeleton-${index}`} delay={delayBase + index * 40}>
+        // Same first-three stagger cap as the real list — skeletons animate
+        // in lockstep with cards so the swap doesn't re-run a long chain.
+        <MotionInView key={`nearby-skeleton-${index}`} delay={index < 3 ? delayBase + index * 40 : 0}>
           <StorefrontRouteCardSkeleton variant="feature" />
         </MotionInView>
       ))}

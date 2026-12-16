@@ -95,7 +95,9 @@ export function BrowseSkeletonList({ count, delayBase }: { count: number; delayB
   return (
     <View style={styles.list}>
       {Array.from({ length: count }).map((_, index) => (
-        <MotionInView key={`browse-skeleton-${index}`} delay={delayBase + index * 60}>
+        // Stagger the first three only — beyond that each extra JS-driven
+        // Animated.timing competes with scroll compositing on native.
+        <MotionInView key={`browse-skeleton-${index}`} delay={index < 3 ? delayBase + index * 50 : 0}>
           <StorefrontRouteCardSkeleton variant="feature" />
         </MotionInView>
       ))}
@@ -294,7 +296,9 @@ export function BrowseStoreList({
 
   const renderItem = useCallback(
     ({ item, index }: { item: StorefrontSummary; index: number }) => (
-      <MotionInView key={item.id} delay={Math.min(index, 8) * 65}>
+      // Stagger the first three cards only; browse lists can be long and a
+      // full stagger chain was a scroll-judder contributor on native.
+      <MotionInView key={item.id} delay={index < 3 ? index * 50 : 0}>
         <StorefrontRouteCard
           storefront={item}
           variant="feature"

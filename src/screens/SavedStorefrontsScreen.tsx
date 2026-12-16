@@ -36,7 +36,9 @@ function SavedStorefrontsScreenInner() {
     item: (typeof savedStorefronts)[0];
     index: number;
   }) => (
-    <MotionInView key={item.id} dense delay={Math.min(index, 8) * 40}>
+    // Stagger the first three cards only; beyond that each extra JS-driven
+    // Animated.timing competes with scroll compositing on native.
+    <MotionInView key={item.id} dense delay={index < 3 ? index * 40 : 0}>
       <StorefrontRouteCard
         storefront={item}
         variant="list"
@@ -56,7 +58,7 @@ function SavedStorefrontsScreenInner() {
         <View style={styles.list}>
           {Array.from({ length: Math.max(1, Math.min(savedStorefrontIds.length || 4, 8)) }).map(
             (_, index) => (
-              <MotionInView key={`saved-skeleton-${index}`} dense delay={Math.min(index, 8) * 60}>
+              <MotionInView key={`saved-skeleton-${index}`} dense delay={index < 3 ? index * 40 : 0}>
                 <StorefrontRouteCardSkeleton variant="list" />
               </MotionInView>
             ),

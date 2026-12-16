@@ -258,6 +258,8 @@ export function HotDealsSkeletonList() {
   return (
     <View style={styles.list}>
       {Array.from({ length: 3 }).map((_, index) => (
+        // Stagger the first three only — long chains of JS-driven Animated.timing
+        // compete with scroll compositing on native.
         <MotionInView key={`hot-deals-skeleton-${index}`} delay={180 + index * 50}>
           <StorefrontRouteCardSkeleton variant="list" />
         </MotionInView>
@@ -296,7 +298,9 @@ export function HotDealsList({
   return (
     <View style={styles.list}>
       {items.map((item, index) => (
-        <MotionInView key={item.id} delay={180 + index * 55}>
+        // Stagger the first three only; deals lists are short but a full
+        // chain of JS-driven Animated.timing still competes with scrolling.
+        <MotionInView key={item.id} delay={index < 3 ? 180 + index * 55 : 180}>
           <StorefrontRouteCard
             storefront={item}
             variant="list"

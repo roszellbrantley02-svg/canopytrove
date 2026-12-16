@@ -433,7 +433,9 @@ function OwnerProfileWorkspace() {
       </MotionInView>
 
       {ownerWorkspaceCards.map((card, index) => (
-        <MotionInView key={card.key} delay={120 + index * 50}>
+        // Stagger the first few cards; long chains of JS-driven Animated.timing
+        // compete with scroll compositing on native.
+        <MotionInView key={card.key} delay={index < 4 ? 120 + index * 50 : 320}>
           <OwnerWorkspaceActionCard
             title={card.title}
             body={card.body}

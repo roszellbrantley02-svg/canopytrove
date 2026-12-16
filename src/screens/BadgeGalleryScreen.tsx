@@ -71,7 +71,9 @@ function BadgeGalleryScreenInner() {
               <View style={styles.badgeGrid}>
                 {earnedBadges.map((item, index) => (
                   <View key={item.id} style={styles.gridColumn}>
-                    <MotionInView dense delay={Math.min(index, 8) * 40}>
+                    {/* Stagger the first few badges only — long chains of
+                        JS-driven Animated.timing compete with scroll compositing. */}
+                    <MotionInView dense delay={index < 6 ? index * 40 : 240}>
                       <View
                         style={[
                           styles.badgeCard,
@@ -104,7 +106,7 @@ function BadgeGalleryScreenInner() {
               </View>
               <View style={styles.progressList}>
                 {nextBadges.map((item, index) => (
-                  <MotionInView key={item.badge.id} dense delay={Math.min(index, 8) * 40}>
+                  <MotionInView key={item.badge.id} dense delay={index < 6 ? index * 40 : 240}>
                     <View style={styles.progressCard}>
                       <View style={styles.progressHeader}>
                         <BadgeMedallion icon={item.badge.icon} tier={item.badge.tier} color={item.badge.color} size={52} />
@@ -143,7 +145,7 @@ function BadgeGalleryScreenInner() {
               <View style={styles.badgeGrid}>
                 {lockedBadges.map((item, index) => (
                   <View key={item.id} style={styles.gridColumn}>
-                    <MotionInView dense delay={Math.min(index, 8) * 40}>
+                    <MotionInView dense delay={index < 6 ? index * 40 : 240}>
                       <View style={[styles.badgeCard, styles.badgeCardLocked]}>
                         <BadgeMedallion icon={item.icon} tier={item.tier} color={colors.textMuted} size={76} locked />
                         <Text style={[styles.badgeName, styles.badgeNameLocked]} numberOfLines={2}>

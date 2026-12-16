@@ -103,7 +103,7 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
             />
           </MotionInView>
 
-          <MotionInView delay={70}>
+          <MotionInView delay={60}>
             <MapGridPreview
               statusLabel={model.previewStatusLabel}
               statusTone={model.previewStatusTone}
@@ -115,7 +115,12 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
             />
           </MotionInView>
 
-          <MotionInView delay={120}>
+          {/* Stagger compressed: 0 → 60 → 90 → 100 → 110 → 130 for the first
+              six sections, then a flat 240 cap. The old chain ran out to 530ms
+              with seven concurrent JS-driven Animated.timing instances — each
+              one scheduling rAF + native-driver work at mount, which stacked
+              up as judder on lower-end devices. */}
+          <MotionInView delay={90}>
             <DetailHero
               storefront={{
                 ...storefront,
@@ -134,7 +139,7 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
             // can render unconditionally and let it gate.
             const verification = model.detailData.ocmVerification ?? storefront.ocmVerification;
             return (
-              <MotionInView delay={140}>
+              <MotionInView delay={100}>
                 <LicensedBadge
                   verification={verification}
                   isVerifiedFallback={storefront.isVerified}
@@ -145,7 +150,7 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
           })()}
 
           {(model.detailData.paymentMethods ?? storefront.paymentMethods) ? (
-            <MotionInView delay={150}>
+            <MotionInView delay={110}>
               <PaymentMethodsBadge
                 paymentMethods={
                   model.detailData.paymentMethods ?? storefront.paymentMethods ?? null
@@ -156,13 +161,13 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
           ) : null}
 
           {supportsStorefrontPromotionUi && model.detailData.activePromotions?.length ? (
-            <MotionInView delay={120}>
+            <MotionInView delay={90}>
               <DetailLiveDealsSection promotions={model.detailData.activePromotions} />
             </MotionInView>
           ) : supportsStorefrontPromotionUi &&
             !canViewMemberLockedContent &&
             visibleLiveDealCount > 0 ? (
-            <MotionInView delay={120}>
+            <MotionInView delay={90}>
               <DetailLockedLiveDealsSection
                 liveDealCount={visibleLiveDealCount}
                 onOpenMemberSignIn={() => navigation.navigate('CanopyTroveSignIn')}
@@ -171,14 +176,14 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
             </MotionInView>
           ) : null}
 
-          <MotionInView delay={180}>
+          <MotionInView delay={130}>
             <DetailOperationalSection
               body={model.operationalCardBody}
               rows={model.operationalRows}
             />
           </MotionInView>
 
-          <MotionInView delay={180}>
+          <MotionInView delay={130}>
             {/*
              * Phone / Website / Menu actions used to live here as separate
              * buttons. They moved into the operational rows above (each row
@@ -188,7 +193,7 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
             <DetailPrimaryActions onGoNow={model.goNow} />
           </MotionInView>
 
-          <MotionInView delay={220}>
+          <MotionInView delay={240}>
             <DetailSecondaryActions
               storefront={storefront}
               isSaved={model.isSaved}
@@ -202,7 +207,7 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
 
           {(model.isLoading || model.isOperationalDataPending) &&
           !model.hasAnySupplementalDetail ? (
-            <MotionInView delay={320}>
+            <MotionInView delay={240}>
               <DetailLoadingCard />
             </MotionInView>
           ) : null}
@@ -210,19 +215,19 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
           {!model.isLoading &&
           !model.isOperationalDataPending &&
           !model.hasAnySupplementalDetail ? (
-            <MotionInView delay={350}>
+            <MotionInView delay={240}>
               <DetailOfficialRecordCard error={model.error} />
             </MotionInView>
           ) : null}
 
           {model.error && model.hasAnySupplementalDetail ? (
-            <MotionInView delay={350}>
+            <MotionInView delay={240}>
               <DetailLiveUpdateUnavailableCard />
             </MotionInView>
           ) : null}
 
           {model.hasStoreSummarySection ? (
-            <MotionInView delay={350}>
+            <MotionInView delay={240}>
               <DetailStoreSummarySection
                 editorialSummary={model.editorialSummary}
                 displayAmenities={model.displayAmenities}
@@ -239,13 +244,13 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
            */}
 
           {model.detailData.hasOwnerClaim ? (
-            <MotionInView delay={440}>
+            <MotionInView delay={240}>
               <DetailComplianceWarningSection storefrontId={storefront.id} />
             </MotionInView>
           ) : null}
 
           {model.hasAppReviews ? (
-            <MotionInView delay={470}>
+            <MotionInView delay={240}>
               <DetailReviewsSection
                 appReviews={model.detailData.appReviews}
                 hiddenReviewCount={model.hiddenReviewCount}
@@ -260,13 +265,13 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
               />
             </MotionInView>
           ) : (
-            <MotionInView delay={470}>
+            <MotionInView delay={240}>
               <DetailReviewsEmptyCard />
             </MotionInView>
           )}
 
           {model.hasPhotos ? (
-            <MotionInView delay={530}>
+            <MotionInView delay={240}>
               <DetailPhotosSection
                 photoUrls={model.detailData.photoUrls}
                 storefrontId={storefront.id}
@@ -275,7 +280,7 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
           ) : null}
 
           {!canViewMemberLockedContent && model.hasLockedPhotos ? (
-            <MotionInView delay={530}>
+            <MotionInView delay={240}>
               <DetailLockedPhotosSection
                 photoCount={model.lockedPhotoCount}
                 visiblePhotoCount={model.visiblePhotoCount}

@@ -121,6 +121,10 @@ export const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.md,
   },
+  /** Row above the stats strip holding the hero delivery chip. */
+  heroBadgeRow: {
+    marginTop: -spacing.sm,
+  },
   ownerBadge: {
     flexDirection: 'row',
     alignItems: 'center',
