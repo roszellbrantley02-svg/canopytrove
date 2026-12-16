@@ -61,6 +61,8 @@ export type StorefrontSummaryApiDocument = {
   activePromotionCount?: number | null;
   favoriteFollowerCount?: number | null;
   menuUrl?: string | null;
+  /** True when this storefront delivers to customers' doors. Owner toggle wins over website-scan detection. */
+  supportsDelivery?: boolean | null;
   verifiedOwnerBadgeLabel?: string | null;
   ownerFeaturedBadges?: string[];
   ownerCardSummary?: string | null;

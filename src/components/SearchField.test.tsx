@@ -25,6 +25,7 @@ vi.mock('react-native', () => ({
   },
   Pressable: 'Pressable',
   TextInput: 'TextInput',
+  Text: 'Text',
   Vibration: {
     vibrate: vi.fn(),
   },
@@ -170,5 +171,47 @@ describe('SearchField', () => {
     const rendered = renderSearchField({ isActive: false });
     renderer = rendered.renderer;
     expect(rendered.root).toBeDefined();
+  });
+
+  describe('suggestions', () => {
+    const suggestions = [
+      { id: 'store:a', label: 'Culture House', detail: 'New York' },
+      { id: 'city:new york', label: 'New York', detail: 'City' },
+    ];
+
+    it('renders suggestion rows when suggestions are provided with a long-enough query', () => {
+      const rendered = renderSearchField({ value: 'cult', suggestions });
+      renderer = rendered.renderer;
+      // 1 clear button + 2 suggestion rows.
+      expect(rendered.root.findAllByType(Pressable)).toHaveLength(3);
+    });
+
+    it('hides suggestions when the query is shorter than two characters', () => {
+      const rendered = renderSearchField({ value: 'c', suggestions });
+      renderer = rendered.renderer;
+      // Only the clear button.
+      expect(rendered.root.findAllByType(Pressable)).toHaveLength(1);
+    });
+
+    it('hides suggestions when the list is empty', () => {
+      const rendered = renderSearchField({ value: 'cult', suggestions: [] });
+      renderer = rendered.renderer;
+      expect(rendered.root.findAllByType(Pressable)).toHaveLength(1);
+    });
+
+    it('applies the picked suggestion label through onChangeText and dismisses the keyboard', () => {
+      const onChangeText = vi.fn();
+      const rendered = renderSearchField({ value: 'cult', onChangeText, suggestions });
+      renderer = rendered.renderer;
+      const suggestionRow = rendered.root.findAllByType(Pressable)[1];
+
+      act(() => {
+        // Pressables receive style/function or object; invoke the handler.
+        const onPress = typeof suggestionRow.props.onPress === 'function' ? suggestionRow.props.onPress : undefined;
+        onPress?.();
+      });
+
+      expect(onChangeText).toHaveBeenCalledWith('Culture House');
+    });
   });
 });

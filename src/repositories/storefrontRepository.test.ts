@@ -382,6 +382,83 @@ describe('storefrontRepository.getBrowseSummaries', () => {
     expect(result.items.map((item) => item.distanceMiles)).toEqual([0.1, 0.4]);
     expect(result.items.map((item) => item.travelMinutes)).toEqual([2, 3]);
   });
+
+  it('builds deliveries browse pages from all known summaries', async () => {
+    sourceMocks.getAllSummaries.mockResolvedValue([
+      {
+        ...createSummary('drop-1', 4.8),
+        supportsDelivery: true,
+      },
+      {
+        ...createSummary('drop-2', 8.2),
+        supportsDelivery: null,
+      },
+      {
+        ...createSummary('drop-3', 12.5),
+        supportsDelivery: false,
+      },
+      {
+        ...createSummary('drop-4', 20.9),
+        supportsDelivery: true,
+      },
+    ]);
+
+    const result = await storefrontRepository.getBrowseSummaries(
+      {
+        areaId: 'all',
+        searchQuery: '',
+        origin: { latitude: 40.7128, longitude: -74.006 },
+        locationLabel: 'New York, NY',
+        deliveriesOnly: true,
+      },
+      'distance',
+      4,
+      0,
+    );
+
+    expect(sourceMocks.getSummaryPage).not.toHaveBeenCalled();
+    expect(sourceMocks.getAllSummaries).toHaveBeenCalledTimes(1);
+    expect(result.total).toBe(2);
+    expect(result.items.map((item) => item.id)).toEqual(['drop-1', 'drop-4']);
+    expect(result.hasMore).toBe(false);
+  });
+
+  it('combines the deliveries filter with a search query', async () => {
+    sourceMocks.getAllSummaries.mockResolvedValue([
+      {
+        ...createSummary('brook-cake', 3.2),
+        displayName: 'Brooklyn Cake Company',
+        supportsDelivery: true,
+      },
+      {
+        ...createSummary('brook-farmacy', 5.1),
+        displayName: 'Farmacy',
+        city: 'Brooklyn',
+        supportsDelivery: true,
+      },
+      {
+        ...createSummary('uptown-cake', 9.4),
+        displayName: 'Uptown Cake Co',
+        supportsDelivery: false,
+      },
+    ]);
+
+    const result = await storefrontRepository.getBrowseSummaries(
+      {
+        areaId: 'all',
+        searchQuery: 'brooklyn cake',
+        origin: { latitude: 40.7128, longitude: -74.006 },
+        locationLabel: 'New York, NY',
+        deliveriesOnly: true,
+      },
+      'distance',
+      4,
+      0,
+    );
+
+    expect(result.total).toBe(1);
+    expect(result.items.map((item) => item.id)).toEqual(['brook-cake']);
+  });
 });
 
 describe('storefrontRepository.getStorefrontDetails', () => {

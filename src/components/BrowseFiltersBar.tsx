@@ -14,6 +14,7 @@ import { supportsStorefrontPromotionUi } from '../config/playStorePolicy';
 import { IconPuck } from './IconPuck';
 import { InlineFeedbackPanel } from './InlineFeedbackPanel';
 import { SearchField } from './SearchField';
+import type { BrowseSuggestion } from '../hooks/useBrowseSuggestions';
 import type { BrowseSortKey } from '../types/storefront';
 import { colors, radii, spacing, typography } from '../theme/tokens';
 
@@ -33,6 +34,8 @@ type BrowseFiltersBarProps = {
   onToggleHotDeals: () => void;
   deliveriesOnly?: boolean;
   onToggleDeliveries?: () => void;
+  /** Autocomplete suggestions for the storefront search field. */
+  suggestions?: BrowseSuggestion[];
 };
 
 const SORT_OPTIONS: Array<{
@@ -63,6 +66,7 @@ function BrowseFiltersBarComponent({
   onToggleHotDeals,
   deliveriesOnly = false,
   onToggleDeliveries,
+  suggestions = [],
 }: BrowseFiltersBarProps) {
   const { width } = useWindowDimensions();
   const compactLayout = width < 390;
@@ -105,6 +109,7 @@ function BrowseFiltersBarComponent({
         onChangeText={onSearchQueryChange}
         placeholder="Store name, neighborhood, or keyword"
         isActive={Boolean(activeSearchQuery)}
+        suggestions={suggestions}
       />
 
       <View style={[styles.searchActionRow, compactLayout && styles.searchActionRowCompact]}>
@@ -199,7 +204,7 @@ function BrowseFiltersBarComponent({
       ) : null}
 
       <View style={[styles.sortHeaderRow, compactLayout && styles.sortHeaderRowCompact]}>
-        <Text style={styles.sortLabel}>Sort storefronts by</Text>
+        <Text style={styles.sortLabel}>Sort &amp; filter</Text>
         <Text style={styles.sortCaption}>
           {hotDealsOnly && supportsStorefrontPromotionUi
             ? 'Live offers view'

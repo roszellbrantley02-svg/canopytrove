@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { FlatList, Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { FlatList, Platform, Pressable, Text, View } from 'react-native';
 import { CustomerStateCard } from '../../components/CustomerStateCard';
 import { MotionInView } from '../../components/MotionInView';
 import { StorefrontRouteCard } from '../../components/StorefrontRouteCard';
@@ -58,35 +58,15 @@ export function BrowseContextBar({
   searchQuery: string;
   sortKey: BrowseSortKey;
 }) {
-  const { width } = useWindowDimensions();
-  const compactLayout = width < 390;
   const activeSearchQuery = searchQuery.trim();
 
   return (
-    <View style={styles.contextBar}>
-      <View style={[styles.contextHeaderRow, compactLayout && styles.contextHeaderRowCompact]}>
-        <View style={styles.contextHeaderCopy}>
-          <Text style={styles.contextBarEyebrow}>Current filters</Text>
-          <Text style={styles.contextBarTitle}>Compare storefronts without losing your place.</Text>
-        </View>
-        <View style={[styles.contextBadge, compactLayout && styles.contextBadgeCompact]}>
-          <Text style={styles.contextBadgeText}>Filters on</Text>
-        </View>
-      </View>
-      <Text style={styles.contextBarText}>
-        Your location, search, and sort stay in place until you change them. Saved storefronts stay
-        marked so it is easier to compare your options.
-      </Text>
-      <View style={styles.contextPillRow}>
-        <BrowseContextPill icon="navigate-outline" label={`Near ${locationLabel}`} />
-        {activeSearchQuery ? (
-          <BrowseContextPill icon="search-outline" label={`Search "${activeSearchQuery}"`} />
-        ) : null}
-        <BrowseContextPill
-          icon={getSortIcon(sortKey)}
-          label={`Sorted by ${getSortLabel(sortKey)}`}
-        />
-      </View>
+    <View style={styles.contextPillRow}>
+      <BrowseContextPill icon="navigate-outline" label={`Near ${locationLabel}`} />
+      {activeSearchQuery ? (
+        <BrowseContextPill icon="search-outline" label={`"${activeSearchQuery}"`} />
+      ) : null}
+      <BrowseContextPill icon={getSortIcon(sortKey)} label={getSortLabel(sortKey)} />
     </View>
   );
 }

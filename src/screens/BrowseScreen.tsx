@@ -15,6 +15,7 @@ import { ScreenShell } from '../components/ScreenShell';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { supportsStorefrontPromotionUi } from '../config/playStorePolicy';
 import { useBrowseSummaries } from '../hooks/useStorefrontSummaryData';
+import { useBrowseSuggestions } from '../hooks/useBrowseSuggestions';
 import { colors, spacing, textStyles } from '../theme/tokens';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import { storefrontRepository } from '../repositories/storefrontRepository';
@@ -109,6 +110,10 @@ function BrowseScreenInner() {
   // Deliveries filter lives in local state (like the sort key) rather than the
   // persisted query controller — it's a discovery lens, not a saved preference.
   const [deliveriesFilter, setDeliveriesFilter] = React.useState(false);
+
+  // Autocomplete suggestions for the storefront search field, built from the
+  // shared warm pool of summaries (no extra network calls).
+  const suggestions = useBrowseSuggestions(searchQuery);
 
   const query = React.useMemo(
     () => ({
@@ -377,7 +382,7 @@ function BrowseScreenInner() {
 
       {/* Filters bar */}
       <MotionInView delay={120}>
-        <BrowseFiltersBar 
+        <BrowseFiltersBar
           locationQuery={locationQuery}
           onLocationQueryChange={setLocationQuery}
           onApplyLocationQuery={handleApplyLocationQuery}
@@ -399,9 +404,11 @@ function BrowseScreenInner() {
           onToggleHotDeals={handleToggleHotDeals}
           deliveriesOnly={deliveriesFilter}
           onToggleDeliveries={() => setDeliveriesFilter((current) => !current)}
+          suggestions={suggestions}
         />
       </MotionInView>
 
+      {/* Filter pills — location, search, and sort stay visible without a card */}
       <MotionInView delay={160}>
         <BrowseContextBar
           locationLabel={activeLocationLabel}

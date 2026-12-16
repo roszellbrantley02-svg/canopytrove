@@ -142,4 +142,70 @@ describe('apiStorefrontSource', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('maps supportsDelivery from summary API documents onto storefront summaries', async () => {
+    getCanopyTroveStorefrontReadIdToken.mockResolvedValue(null);
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        items: [
+          {
+            id: 'drop-1',
+            licenseId: 'ocm-001',
+            marketId: 'nyc',
+            displayName: 'Dropping Flowers',
+            legalName: 'Dropping Flowers LLC',
+            addressLine1: '1 Main St',
+            city: 'New York',
+            state: 'NY',
+            zip: '10001',
+            latitude: 40.7128,
+            longitude: -74.006,
+            distanceMiles: 1.2,
+            travelMinutes: 5,
+            rating: 4.6,
+            reviewCount: 30,
+            openNow: true,
+            isVerified: true,
+            mapPreviewLabel: '1.2 mi route preview',
+            supportsDelivery: true,
+          },
+          {
+            id: 'drop-2',
+            licenseId: 'ocm-002',
+            marketId: 'nyc',
+            displayName: 'Pickup Only Shop',
+            legalName: 'Pickup Only Shop LLC',
+            addressLine1: '2 Main St',
+            city: 'New York',
+            state: 'NY',
+            zip: '10002',
+            latitude: 40.7138,
+            longitude: -74.005,
+            distanceMiles: 1.4,
+            travelMinutes: 6,
+            rating: 4.4,
+            reviewCount: 12,
+            openNow: true,
+            isVerified: true,
+            mapPreviewLabel: '1.4 mi route preview',
+          },
+        ],
+        total: 2,
+        limit: 8,
+        offset: 0,
+      }),
+    } as Response);
+
+    const { apiStorefrontSource } = await import('./apiStorefrontSource');
+
+    const page = await apiStorefrontSource.getSummaryPage({
+      areaId: 'all',
+      searchQuery: '',
+      origin: { latitude: 40.7128, longitude: -74.006 },
+    });
+
+    expect(page.items.map((item) => item.supportsDelivery)).toEqual([true, null]);
+  });
 });

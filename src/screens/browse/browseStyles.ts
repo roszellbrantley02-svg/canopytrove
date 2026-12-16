@@ -5,69 +5,11 @@ export const styles = StyleSheet.create({
   list: {
     gap: spacing.lg,
   },
-  contextBar: {
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: 'rgba(15, 24, 31, 0.84)',
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.lg,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 7,
-    gap: spacing.lg,
-  },
-  contextHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: spacing.md,
-  },
-  contextHeaderRowCompact: {
-    flexDirection: 'column',
-  },
-  contextHeaderCopy: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  contextBadge: {
-    minHeight: 34,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 215, 255, 0.2)',
-    backgroundColor: 'rgba(0, 215, 255, 0.10)',
-    paddingHorizontal: spacing.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  contextBadgeCompact: {
-    alignSelf: 'flex-start',
-  },
-  contextBarEyebrow: {
-    ...textStyles.labelCaps,
-    color: colors.textSoft,
-  },
-  contextBadgeText: {
-    ...textStyles.caption,
-    color: '#B7F4FF',
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-  contextBarTitle: {
-    ...textStyles.section,
-    color: colors.text,
-  },
-  contextBarText: {
-    ...textStyles.body,
-    color: colors.textMuted,
-    lineHeight: 22,
-  },
   contextPillRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.md,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xs,
   },
   contextPill: {
     flexDirection: 'row',

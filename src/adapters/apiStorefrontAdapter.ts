@@ -39,6 +39,8 @@ export function fromStorefrontSummaryApiDocument(
     activePromotionCount: document.activePromotionCount ?? null,
     favoriteFollowerCount: document.favoriteFollowerCount ?? null,
     menuUrl: document.menuUrl ?? null,
+    supportsDelivery:
+      typeof document.supportsDelivery === 'boolean' ? document.supportsDelivery : null,
     verifiedOwnerBadgeLabel: document.verifiedOwnerBadgeLabel ?? null,
     ownerFeaturedBadges: document.ownerFeaturedBadges ?? [],
     ownerCardSummary: document.ownerCardSummary ?? null,

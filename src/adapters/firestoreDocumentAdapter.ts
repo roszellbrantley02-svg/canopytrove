@@ -146,6 +146,7 @@ export function fromStorefrontSummaryDocument(
         ? data.favoriteFollowerCount
         : null,
     menuUrl: asOptionalString(data.menuUrl),
+    supportsDelivery: typeof data.supportsDelivery === 'boolean' ? data.supportsDelivery : null,
     verifiedOwnerBadgeLabel: asOptionalString(data.verifiedOwnerBadgeLabel),
     ownerFeaturedBadges: asStringArray(data.ownerFeaturedBadges),
     ownerCardSummary: asOptionalString(data.ownerCardSummary),
