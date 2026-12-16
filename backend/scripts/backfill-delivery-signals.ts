@@ -3,17 +3,26 @@
 // public website for delivery signals.
 //
 // Strategy per storefront:
-//   1. Read the website from storefront_details (summaries don't carry it).
-//   2. Fetch the homepage and strip tags to plain text.
-//   3. Score for delivery keywords ("we deliver", "delivery to your door",
-//      Dutchie/Jane/Weedmaps delivery markers, "/delivery" nav hints).
-//   4. Strong hits → writes supportsDelivery: true (--apply).
+//   1. Resolve the site to scan: summary.menuUrl first (present on ~99% of
+//      docs), falling back to storefront_details.website.
+//   2. Fetch the homepage and strip tags to plain text; probe /delivery when
+//      the homepage is inconclusive.
+//   3. Score for delivery keywords ("we deliver", "same-day delivery",
+//      Dutchie/Jane/Weedmaps delivery markers).
+//   4. Strong hits → writes supportsDelivery: true (--apply). Platform-hosted
+//      order menus (Dutchie embeds, "pickup or delivery" nav) also apply by
+//      default — pass --high-only to restrict to strong phrases only.
 //      Weak/ambiguous hits → logged for manual review only.
 //      No website or no signals → skipped (stays null = unknown).
 //
 // The write path mirrors the app-store backfill: `supportsDelivery` on the
 // summary doc, which the enhancement layer already merges onto summaries +
 // details (the owner profile-tools toggle takes precedence when set).
+//
+// NOTE — after applying, the API lags by up to ~16 minutes before new flags
+// surface: storefrontCacheService page TTL (30s) → materialized summary cache
+// in firestoreStorefrontSource (15 min) → HTTP Cache-Control (max-age=60).
+// Don't panic when the counts don't move immediately.
 //
 // Usage (from project root):
 //   # Dry run — scan everything, print the plan, write nothing:
@@ -58,12 +67,18 @@ const STRONG_SIGNALS = [
   'recreational delivery',
   'order online and get it delivered',
   'same-day delivery',
+  'next-day delivery',
+  'overnight delivery',
+  'cannabis delivery',
+  'marijuana delivery',
 ];
 
-// Platform markers: these order platforms surface "Delivery" alongside pickup.
+// Platform markers: order platforms that surface "Delivery" alongside pickup.
+// These are high-precision enough to auto-apply (pass --high-only to opt out).
 const PLATFORM_SIGNALS = [
   'dutchie.com/embed/order',
   'iheartjane.com',
+  'weedmaps.com/dispensaries',
   '"delivery"',
   "'delivery'",
   '>delivery<',
@@ -71,14 +86,16 @@ const PLATFORM_SIGNALS = [
   'pickup or delivery',
   'pickup & delivery',
   'pickup and delivery',
+  'order for delivery',
+  'delivery & pickup',
+  'delivery and pickup',
 ];
 
-// Weak signals — worth logging for review but not auto-applying.
+// Weak signals — worth logging for review but not auto-applying. Anything else
+// that merely mentions "deliver" counts as weak too.
 const WEAK_SIGNALS = [
   'delivery',
   'delivering',
-  'marijuana delivery',
-  'cannabis delivery',
 ];
 
 function parseArgs() {
@@ -86,6 +103,7 @@ function parseArgs() {
   return {
     apply: args.includes('--apply'),
     includeMedium: args.includes('--include-medium'),
+    highOnly: args.includes('--high-only'),
     limit: readNumberArg(args, '--limit'),
     onlyFilter: readStringArg(args, '--only')?.toLowerCase() ?? null,
   };
@@ -179,7 +197,7 @@ function scoreDeliverySignals(text: string): { confidence: Confidence; signal: s
 }
 
 async function main() {
-  const { apply, includeMedium, limit, onlyFilter } = parseArgs();
+  const { apply, includeMedium, highOnly, limit, onlyFilter } = parseArgs();
 
   if (!getApps().length) {
     // ADC (gcloud auth application-default login) resolves credentials.
@@ -190,7 +208,7 @@ async function main() {
   console.log('══ Delivery signal backfill ══════════════════════════════');
   console.log(`Target: ${PROJECT_ID} / ${DATABASE_ID} / ${SUMMARY_COLLECTION}`);
   console.log(
-    `Mode: ${apply ? (includeMedium ? 'APPLY (high + medium)' : 'APPLY (high only)') : 'DRY RUN'}`,
+    `Mode: ${apply ? (highOnly ? 'APPLY (high only)' : includeMedium ? 'APPLY (high + medium)' : 'APPLY (high + platform)') : 'DRY RUN'}`,
   );
   if (onlyFilter) console.log(`Name filter: "${onlyFilter}"`);
 
@@ -231,7 +249,10 @@ async function main() {
     }
 
     const rawWebsite = websitesByStorefrontId.get(doc.id);
-    const website = rawWebsite ? normalizeWebsite(rawWebsite) : null;
+    // Prefer the summary's menuUrl — it's present on ~99% of docs and is the
+    // actual order site; storefront_details.website lags or is missing.
+    const rawMenuUrl = typeof data.menuUrl === 'string' ? data.menuUrl : '';
+    const website = normalizeWebsite(rawMenuUrl) ?? (rawWebsite ? normalizeWebsite(rawWebsite) : null);
     if (!website) {
       skippedNoWebsite += 1;
       continue;
@@ -241,7 +262,7 @@ async function main() {
     console.log(`\n[${scanned}] ${displayName}`);
     console.log(`  site: ${website}`);
 
-    const html = await fetchText(website);
+    const html = await fetchText(website) ?? (await fetchText(website)); // one retry for transient TLS/handshake hiccups
     if (html === null) {
       fetchFailed += 1;
       console.log('  [skip] homepage fetch failed');
@@ -298,12 +319,19 @@ async function main() {
   console.log(`No signals:           ${noSignal.length}`);
 
   if (!apply) {
-    console.log('\nDry run — nothing written. Re-run with --apply to write high-confidence hits.');
+    console.log('\nDry run — nothing written. Re-run with --apply to write high + platform hits.');
     return;
   }
 
-  const toApply = includeMedium ? [...highPlan, ...mediumPlan] : highPlan;
-  console.log(`\nApplying ${toApply.length} writes...`);
+  // Platform hits apply by default — order platforms reliably surface a
+  // delivery option. --high-only restricts to strong phrases.
+  const platformPlan = includeMedium
+    ? mediumPlan.filter((entry) => entry.confidence === 'medium' && !WEAK_SIGNALS.includes(entry.signal))
+    : [];
+  const toApply = highOnly
+    ? [...highPlan]
+    : [...highPlan, ...platformPlan];
+  console.log(`\nApplying ${toApply.length} writes (high: ${highPlan.length}, platform: ${platformPlan.length})...`);
   let written = 0;
   for (const entry of toApply) {
     try {
