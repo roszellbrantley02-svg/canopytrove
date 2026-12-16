@@ -34,6 +34,11 @@ type LoadingScreenProps = {
 
 const DEFAULT_FILL_FRACTION = 0.85;
 
+// Cap the stage so very tall/short windows can't push a huge square past the
+// screen (the SVG inside was getting clipped by the window edge — icon looked
+// chopped in half on some iPhones).
+const MAX_STAGE_PX = 320;
+
 // Brand mark palette — matches BrandMarkIcon V2 + the deep-space header halo.
 const PIN_FILL = '#6BAF7A';
 const PIN_HIGHLIGHT = '#A0EEBC';
@@ -91,8 +96,10 @@ export function LoadingScreen({
   backgroundColor = '#121614',
 }: LoadingScreenProps) {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const resolvedSize =
-    typeof size === 'number' && size > 0 ? size : Math.min(windowWidth, windowHeight) * DEFAULT_FILL_FRACTION;
+  const resolvedSize = Math.min(
+    typeof size === 'number' && size > 0 ? size : Math.min(windowWidth, windowHeight) * DEFAULT_FILL_FRACTION,
+    MAX_STAGE_PX,
+  );
 
   const pinSpin = useRef(new Animated.Value(0)).current;
   const compassSpin = useRef(new Animated.Value(0)).current;
@@ -157,7 +164,7 @@ export function LoadingScreen({
       />
 
       {/* Square stage — two 3D layers sharing the tilt rig */}
-      <View style={{ width: resolvedSize, height: resolvedSize }}>
+      <View style={{ width: resolvedSize, height: resolvedSize }} collapsable={false}>
         {/* Pin disc (ring + notches + dial) — rotates LEFT→RIGHT around Y.
             Transform order matters: scale about canvas center FIRST, then move
             the head (y=9) down onto it via translate(0, +3). */}
