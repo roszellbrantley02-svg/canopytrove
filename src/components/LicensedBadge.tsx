@@ -175,6 +175,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 245, 140, 0.10)',
     borderColor: 'rgba(0, 245, 140, 0.24)',
     borderWidth: StyleSheet.hairlineWidth,
+    // Hug the content — without this the pill stretches to full width in
+    // the card's column body and reads as an elongated green bar.
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
   },
   inlineText: {
     fontFamily: fontFamilies.bodyMedium,

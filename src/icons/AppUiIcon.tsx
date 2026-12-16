@@ -530,6 +530,26 @@ const iconRenderers = {
       <Path d="M3.75 9.9h16.5" stroke={color} strokeWidth={strokeWidth} />
     </>
   ),
+  'delivery-outline': ({ color, strokeWidth }) => (
+    <>
+      <Path
+        d="M3.5 7.9a1.2 1.2 0 0 1 1.2-1.2h7.3v8.1H4.7a1.2 1.2 0 0 1-1.2-1.2V7.9Z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M12 9.3h2.5l3.4 3.2v2.3H12"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx="7.2" cy="16.4" r="1.7" stroke={color} strokeWidth={strokeWidth} />
+      <Circle cx="14.9" cy="16.4" r="1.7" stroke={color} strokeWidth={strokeWidth} />
+    </>
+  ),
   'cash-outline': ({ color, strokeWidth }) => (
     <>
       <Path

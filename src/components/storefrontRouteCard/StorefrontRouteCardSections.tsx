@@ -4,6 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { HapticPressable } from '../HapticPressable';
 import { MapGridPreview } from '../MapGridPreview';
 import type { PreviewStatusTone } from '../mapGridPreview/mapGridPreviewTones';
+import { DeliveryBadge } from '../DeliveryBadge';
 import { LicensedBadge } from '../LicensedBadge';
 import { PaymentMethodsBadge } from '../PaymentMethodsBadge';
 import { supportsStorefrontPromotionUi } from '../../config/playStorePolicy';
@@ -247,6 +248,7 @@ export function StorefrontRouteCardBody({
           isVerifiedFallback={storefront.isVerified}
           variant="inline"
         />
+        <DeliveryBadge supportsDelivery={storefront.supportsDelivery} />
         {storefront.paymentMethods ? (
           <PaymentMethodsBadge paymentMethods={storefront.paymentMethods} variant="inline" />
         ) : null}
