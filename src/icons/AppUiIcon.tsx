@@ -503,6 +503,45 @@ const iconRenderers = {
       />
     </>
   ),
+  'shield-checkmark-solid': ({ color }) => (
+    <>
+      <Path
+        d="M12 4.8 17.7 6.85v4.72c0 3.17-2.18 5.97-5.7 7.58-3.52-1.61-5.7-4.41-5.7-7.58V6.85L12 4.8Z"
+        fill={color}
+      />
+      <Path
+        d="m9.35 12.05 1.85 1.95 3.9-4.35"
+        stroke="#0A120E"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  'card-outline': ({ color, strokeWidth }) => (
+    <>
+      <Path
+        d="M3.75 7.6A1.85 1.85 0 0 1 5.6 5.75h12.8a1.85 1.85 0 0 1 1.85 1.85v8.8a1.85 1.85 0 0 1-1.85 1.85H5.6a1.85 1.85 0 0 1-1.85-1.85V7.6Z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path d="M3.75 9.9h16.5" stroke={color} strokeWidth={strokeWidth} />
+    </>
+  ),
+  'cash-outline': ({ color, strokeWidth }) => (
+    <>
+      <Path
+        d="M4.6 8.1h14.8a1.3 1.3 0 0 1 1.3 1.3v5.2a1.3 1.3 0 0 1-1.3 1.3H4.6a1.3 1.3 0 0 1-1.3-1.3V9.4a1.3 1.3 0 0 1 1.3-1.3Z"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx="12" cy="10.7" r="2.05" stroke={color} strokeWidth={strokeWidth} />
+    </>
+  ),
   'shield-checkmark-outline': ({ color, strokeWidth }) => (
     <>
       <Path

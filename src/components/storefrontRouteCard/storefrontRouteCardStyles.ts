@@ -367,7 +367,7 @@ export const styles = StyleSheet.create({
   },
   /** Gradient shell — the LinearGradient paints the gold face. */
   primaryCta: {
-    minHeight: 52,
+    minHeight: 46,
     borderRadius: radii.lg,
     overflow: 'hidden',
     shadowColor: colors.gold,
@@ -377,7 +377,7 @@ export const styles = StyleSheet.create({
     elevation: 7,
   },
   primaryCtaInner: {
-    minHeight: 52,
+    minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -399,7 +399,7 @@ export const styles = StyleSheet.create({
   },
   secondaryCta: {
     flex: 1,
-    minHeight: 52,
+    minHeight: 46,
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.borderSoft,

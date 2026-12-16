@@ -29,16 +29,16 @@ const METHOD_COPY: Record<
   PaymentMethodId,
   { short: string; full: string; iconName: AppUiIconName }
 > = {
-  cash: { short: 'Cash', full: 'Cash', iconName: 'pricetag-outline' },
-  debit: { short: 'Debit', full: 'Debit card', iconName: 'layers-outline' },
-  credit: { short: 'Credit', full: 'Credit card', iconName: 'layers-outline' },
+  cash: { short: 'Cash', full: 'Cash', iconName: 'cash-outline' },
+  debit: { short: 'Debit', full: 'Debit card', iconName: 'card-outline' },
+  credit: { short: 'Credit', full: 'Credit card', iconName: 'card-outline' },
   tap_pay: {
     short: 'Tap pay',
     full: 'Apple Pay / tap to pay',
     iconName: 'phone-portrait-outline',
   },
   ach_app: { short: 'ACH app', full: 'ACH / pay-by-bank app', iconName: 'globe-outline' },
-  atm_on_site: { short: 'ATM', full: 'ATM on site', iconName: 'pricetag-outline' },
+  atm_on_site: { short: 'ATM', full: 'ATM on site', iconName: 'cash-outline' },
   crypto: { short: 'Crypto', full: 'Crypto', iconName: 'sparkles-outline' },
 };
 
@@ -102,7 +102,7 @@ export function PaymentMethodsBadge({
         accessibilityLabel={`Accepts: ${accepted.map((m) => m.label).join(', ')}`}
         style={styles.inlinePill}
       >
-        <AppUiIcon name="pricetag-outline" size={12} color={colors.blue} />
+        <AppUiIcon name="cash-outline" size={12} color={colors.blue} />
         <Text style={styles.inlineText} numberOfLines={1}>
           {summary}
         </Text>

@@ -160,9 +160,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.md,
   },
+  /** Slim accent tick — a short marker, not a banner rule. */
   headerAccent: {
-    width: 52,
-    height: 4,
+    width: 28,
+    height: 3,
     borderRadius: radii.pill,
     shadowOpacity: 0.28,
     shadowRadius: 12,

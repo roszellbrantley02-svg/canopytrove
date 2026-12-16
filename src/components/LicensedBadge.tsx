@@ -56,7 +56,7 @@ export function LicensedBadge({
         accessibilityLabel="Verified licensed per OCM public records"
         style={styles.inlinePill}
       >
-        <AppUiIcon name="shield-checkmark" size={12} color={colors.primary} />
+        <AppUiIcon name="shield-checkmark-solid" size={12} color={colors.primary} />
         <Text style={styles.inlineText}>Licensed</Text>
       </View>
     );
@@ -75,7 +75,7 @@ export function LicensedBadge({
         style={styles.row}
       >
         <View style={styles.iconWell}>
-          <AppUiIcon name="shield-checkmark" size={20} color="#7CFFC4" />
+          <AppUiIcon name="shield-checkmark-solid" size={21} color="#7CFFC4" />
         </View>
         <View style={styles.copy}>
           <Text style={styles.kicker}>OCM Public Records</Text>
