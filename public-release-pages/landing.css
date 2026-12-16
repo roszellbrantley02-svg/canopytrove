@@ -1,0 +1,216 @@
+/* Canopy Trove landing page — cosmic theme, app-live banner, spotlight cards.
+   Loaded after styles.css on the homepage (and download-banner.css on /download/). */
+
+/* ---------- Cosmic backdrop: starfield canvas + drifting orbs ---------- */
+#sky-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cosmic-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(72px);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+.orb-gold {
+  width: 420px;
+  height: 420px;
+  top: -120px;
+  right: -80px;
+  background: radial-gradient(circle, rgba(239, 200, 110, 0.5), transparent 68%);
+  animation: orb-drift-a 26s ease-in-out infinite alternate;
+}
+
+.orb-green {
+  width: 480px;
+  height: 480px;
+  top: 38%;
+  left: -180px;
+  background: radial-gradient(circle, rgba(46, 204, 113, 0.34), transparent 68%);
+  animation: orb-drift-b 32s ease-in-out infinite alternate;
+}
+
+.orb-teal {
+  width: 340px;
+  height: 340px;
+  bottom: -100px;
+  right: 18%;
+  background: radial-gradient(circle, rgba(125, 198, 168, 0.3), transparent 68%);
+  animation: orb-drift-a 38s ease-in-out infinite alternate-reverse;
+}
+
+.orb-violet {
+  display: none; /* homepage-only accent (see .cosmic-orbs-home) */
+  width: 300px;
+  height: 300px;
+  top: 12%;
+  left: 26%;
+  background: radial-gradient(circle, rgba(159, 140, 232, 0.2), transparent 68%);
+  animation: orb-drift-b 44s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes orb-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(-60px, 70px, 0) scale(1.12); }
+}
+
+@keyframes orb-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.06); }
+  to   { transform: translate3d(70px, -50px, 0) scale(0.94); }
+}
+
+/* Content sits above the fixed backdrop */
+.home-body .page-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* Homepage-only orb variant (adds a fourth accent orb) */
+.cosmic-orbs-home .orb-violet {
+  display: block;
+}
+
+/* ---------- App live banner (served from download-banner.css) ---------- */
+.app-live-banner .button-primary {
+  justify-self: start;
+}
+
+@media (max-width: 640px) {
+  .app-live-banner .button-primary {
+    width: 100%;
+  }
+}
+
+/* ---------- Pricing promo flag + strike price (were inline styles) ---------- */
+.pricing-promo-flag {
+  display: inline-block;
+  justify-self: start;
+  background: #ffd84d;
+  color: #1a1a1a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.pricing-price-strike {
+  text-decoration: line-through;
+  opacity: 0.55;
+  font-size: 18px;
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.pricing-promo-note {
+  color: #1a8a4f;
+  font-weight: 700;
+}
+
+/* ---------- Spotlight cards: cursor-follow glow + gentle tilt ---------- */
+[data-spotlight] {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-reveal].revealed [data-spotlight] {
+    transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  }
+}
+
+[data-spotlight]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--spot-x) var(--spot-y),
+    rgba(239, 200, 110, 0.12),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+[data-spotlight]:hover::before {
+  opacity: 1;
+}
+
+/* Staggered reveal for cards inside revealed sections */
+[data-reveal] [data-spotlight] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+[data-reveal].revealed [data-spotlight] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-reveal].revealed .link-grid > *:nth-child(2),
+[data-reveal].revealed .feature-grid > *:nth-child(2),
+[data-reveal].revealed .trust-grid > *:nth-child(2) { transition-delay: 70ms; }
+[data-reveal].revealed .link-grid > *:nth-child(3),
+[data-reveal].revealed .feature-grid > *:nth-child(3),
+[data-reveal].revealed .trust-grid > *:nth-child(3) { transition-delay: 140ms; }
+[data-reveal].revealed .link-grid > *:nth-child(4),
+[data-reveal].revealed .feature-grid > *:nth-child(4) { transition-delay: 210ms; }
+[data-reveal].revealed .link-grid > *:nth-child(5),
+[data-reveal].revealed .feature-grid > *:nth-child(5) { transition-delay: 280ms; }
+[data-reveal].revealed .link-grid > *:nth-child(6),
+[data-reveal].revealed .pricing-grid-5col > *:nth-child(3) { transition-delay: 350ms; }
+[data-reveal].revealed .link-grid > *:nth-child(7),
+[data-reveal].revealed .pricing-grid-5col > *:nth-child(4) { transition-delay: 420ms; }
+[data-reveal].revealed .link-grid > *:nth-child(8),
+[data-reveal].revealed .pricing-grid-5col > *:nth-child(5) { transition-delay: 490ms; }
+
+/* ---------- Reduced motion: static sky, no tilt/stagger ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .orb { animation: none; }
+  #sky-canvas { display: none; }
+  [data-spotlight],
+  [data-reveal].revealed [data-spotlight] {
+    transform: none !important;
+  }
+  [data-reveal] [data-spotlight],
+  [data-reveal].revealed [data-spotlight] {
+    opacity: 1;
+    transition-delay: 0ms;
+  }
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 920px) {
+  .orb-gold { width: 300px; height: 300px; }
+  .orb-green { width: 340px; height: 340px; }
+}
+
+@media (max-width: 640px) {
+  #sky-canvas { opacity: 0.7; }
+  .webapp-bar-text { font-size: 0.82rem; }
+}

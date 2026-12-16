@@ -430,14 +430,6 @@ function SettingsScreenInner() {
           />
 
           <SettingsRow
-            icon="trash-outline"
-            title="Delete account"
-            subtitle="Start permanent account deletion"
-            onPress={() => navigation.navigate('DeleteAccount')}
-            isDanger
-          />
-
-          <SettingsRow
             icon="information-circle-outline"
             title="App version"
             value={appVersion}
