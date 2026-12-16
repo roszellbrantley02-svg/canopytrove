@@ -75,6 +75,16 @@ vi.mock('../hooks/useStorefrontSummaryData', () => ({
   useStorefrontSummariesByIds: summaryMocks.useStorefrontSummariesByIds,
 }));
 
+// The detail screen reads the active origin from the query controller to
+// compute client-side distance; stub it so tests don't pull in the provider.
+vi.mock('../context/StorefrontController', () => ({
+  useStorefrontQueryController: () => ({
+    storefrontQuery: {
+      origin: { latitude: 40.7128, longitude: -74.006 },
+    },
+  }),
+}));
+
 vi.mock('../services/analyticsService', () => ({
   trackAnalyticsEvent: analyticsMocks.trackAnalyticsEvent,
 }));
@@ -113,6 +123,13 @@ vi.mock('./storefrontDetail/storefrontDetailStyles', () => ({
     safeArea: {},
     content: {},
   },
+}));
+
+// Distance helper is pure math — mock to keep the screen test off the
+// repository module graph (which pulls in secure-store-backed auth).
+vi.mock('../repositories/storefrontRepositorySummaryUtils', () => ({
+  calculateDistanceMiles: () => 3.4,
+  estimateTravelMinutes: () => 6,
 }));
 
 import { StorefrontDetailScreen } from './StorefrontDetailScreen';

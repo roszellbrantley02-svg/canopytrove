@@ -94,7 +94,11 @@ export function DetailHero({ storefront, ratingDisplay }: DetailHeroProps) {
   const summaryItems: StatItem[] = [
     { id: 'rating', label: 'Rating', value: ratingDisplay.badgeLabel },
     { id: 'reviews', label: 'Reviews', value: ratingDisplay.countLabel },
-    { id: 'distance', label: 'Distance', value: `${storefront.distanceMiles.toFixed(1)} mi` },
+    // Hide the stat entirely when no origin-relative distance is available
+    // (e.g. a deep link before location resolves) rather than showing 0.0 mi.
+    ...(storefront.distanceMiles > 0
+      ? [{ id: 'distance', label: 'Distance', value: `${storefront.distanceMiles.toFixed(1)} mi` }]
+      : []),
     ...(typeof storefront.favoriteFollowerCount === 'number'
       ? [
           {

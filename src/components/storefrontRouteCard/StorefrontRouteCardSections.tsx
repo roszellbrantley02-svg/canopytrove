@@ -248,6 +248,9 @@ export function StorefrontRouteCardBody({
           isVerifiedFallback={storefront.isVerified}
           variant="inline"
         />
+        {/* Single delivery indicator on cards — the green "Delivers" meta chip
+            below was a duplicate; the purple trust pill here is canonical and
+            matches the detail hero. */}
         <DeliveryBadge supportsDelivery={storefront.supportsDelivery} />
         {storefront.paymentMethods ? (
           <PaymentMethodsBadge paymentMethods={storefront.paymentMethods} variant="inline" />
@@ -293,20 +296,6 @@ export function StorefrontRouteCardBody({
                 solid
               />
               <Text style={styles.metaChipText}>{storefront.distanceMiles.toFixed(1)} mi</Text>
-            </View>
-          ) : null}
-          {/* Delivery — owner-declared or website-scan detected. */}
-          {storefront.supportsDelivery === true ? (
-            <View style={[styles.metaChip, styles.metaChipDelivery]}>
-              <IconPuck
-                iconName="car-sport-outline"
-                tone="#2ECC71"
-                iconColor="#8FF2C3"
-                size={20}
-                iconSize={11}
-                solid
-              />
-              <Text style={[styles.metaChipText, styles.metaChipDeliveryText]}>Delivers</Text>
             </View>
           ) : null}
           {/* Owner-entered App Store link — tappable chip that opens the

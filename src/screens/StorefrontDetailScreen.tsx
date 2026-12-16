@@ -15,9 +15,11 @@ import { resolveStorefrontSlug } from '../sources/apiStorefrontSource';
 import { MapGridPreview } from '../components/MapGridPreview';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { useStorefrontSummariesByIds } from '../hooks/useStorefrontSummaryData';
+import { useStorefrontQueryController } from '../context/StorefrontController';
 import { colors } from '../theme/tokens';
 import { trackAnalyticsEvent } from '../services/analyticsService';
 import type { StorefrontSummary } from '../types/storefront';
+import { calculateDistanceMiles, estimateTravelMinutes } from '../repositories/storefrontRepositorySummaryUtils';
 import { styles } from './storefrontDetail/storefrontDetailStyles';
 import {
   DetailComplianceWarningSection,
@@ -64,6 +66,28 @@ type StorefrontDetailContentProps = {
 
 function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailContentProps) {
   const model = useStorefrontDetailScreenModel(storefront, navigation);
+  const { storefrontQuery } = useStorefrontQueryController();
+
+  // Distance: the by-ids summary endpoint (deep links, saved lists) doesn't
+  // carry origin-relative metrics like the browse path does — compute them
+  // client-side from the active location so the hero stats strip always shows
+  // a real distance instead of "0.0 mi". Route params keep whatever the caller
+  // passed when present (browse cards arrive pre-computed).
+  const storefrontWithDistance = React.useMemo(() => {
+    if (storefront.distanceMiles > 0) {
+      return storefront;
+    }
+
+    const distanceMiles = Number(
+      calculateDistanceMiles(storefrontQuery.origin, storefront.coordinates).toFixed(1),
+    );
+    return {
+      ...storefront,
+      distanceMiles,
+      travelMinutes: estimateTravelMinutes(distanceMiles),
+    };
+  }, [storefront, storefrontQuery.origin]);
+
   const canViewMemberLockedContent = model.authSession.status === 'authenticated';
   const visibleLiveDealCount = storefront.activePromotionCount ?? 0;
   const paymentMethods = model.detailData.paymentMethods ?? storefront.paymentMethods ?? null;
@@ -123,7 +147,7 @@ function StorefrontDetailContent({ navigation, storefront }: StorefrontDetailCon
           <MotionInView delay={90}>
             <DetailHero
               storefront={{
-                ...storefront,
+                ...storefrontWithDistance,
                 favoriteFollowerCount: model.detailData.favoriteFollowerCount,
                 ownerFeaturedBadges: model.detailData.ownerFeaturedBadges,
                 ownerCardSummary: storefront.ownerCardSummary,
