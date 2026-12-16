@@ -80,9 +80,220 @@
   z-index: 1;
 }
 
-/* Homepage-only orb variant (adds a fourth accent orb) */
+/* Homepage-only orb variants (extra accent orbs on the landing page) */
 .cosmic-orbs-home .orb-violet {
   display: block;
+}
+
+.orb-rose {
+  display: none;
+  width: 380px;
+  height: 380px;
+  top: 58%;
+  right: -140px;
+  background: radial-gradient(circle, rgba(226, 121, 147, 0.16), transparent 68%);
+  animation: orb-drift-b 36s ease-in-out infinite alternate;
+}
+
+.orb-amber {
+  display: none;
+  width: 280px;
+  height: 280px;
+  top: 4%;
+  left: -100px;
+  background: radial-gradient(circle, rgba(255, 169, 77, 0.18), transparent 68%);
+  animation: orb-drift-a 30s ease-in-out infinite alternate-reverse;
+}
+
+.cosmic-orbs-home .orb-rose,
+.cosmic-orbs-home .orb-amber {
+  display: block;
+}
+
+/* ---------- Slim topbar (homepage declutter) ---------- */
+.topbar-slim .topbar-inner {
+  padding: 12px 0;
+}
+
+.topbar-slim .nav {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.topbar-slim .pill-link {
+  font-size: 0.85rem;
+  padding: 7px 13px;
+}
+
+/* Nav CTA now lives outside .nav — keep it in the row on mobile too */
+@media (max-width: 920px) {
+  .topbar-slim .nav-cta {
+    display: none; /* toggle menu carries navigation; avoid two buttons crammed beside hamburger */
+  }
+
+  .topbar-slim .nav.nav-open .pill-link,
+  .topbar-slim .nav.nav-open {
+    width: 100%;
+  }
+}
+
+/* Mobile nav includes a Download CTA when opened */
+.topbar-slim .nav-mobile-cta {
+  display: none;
+}
+
+@media (max-width: 920px) {
+  .topbar-slim .nav.nav-open .nav-mobile-cta {
+    display: inline-flex;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ---------- Hero declutter: centered, airy, one CTA story ---------- */
+.hero-copy-centered {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.hero-copy-centered h1 {
+  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  margin-bottom: 18px;
+}
+
+.hero-lede {
+  font-size: 1.08rem;
+  color: var(--text-soft);
+  max-width: 46ch;
+  margin: 0 auto 28px;
+}
+
+.hero-actions-centered {
+  justify-content: center;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+.status-row-centered {
+  justify-content: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #2ecc71;
+  margin-right: 7px;
+  vertical-align: middle;
+  box-shadow: 0 0 8px rgba(46, 204, 113, 0.9);
+  animation: live-dot-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes live-dot-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(46, 204, 113, 0.9); }
+  50% { opacity: 0.55; box-shadow: 0 0 3px rgba(46, 204, 113, 0.4); }
+}
+
+/* Glowing primary CTA */
+.button-glow {
+  position: relative;
+  box-shadow: 0 8px 28px rgba(46, 204, 113, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.button-glow:hover {
+  box-shadow: 0 12px 40px rgba(46, 204, 113, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* ---------- Web App CTA (purple) — co-equal with Get the App ---------- */
+.button-webapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  color: #f4efff;
+  background: linear-gradient(135deg, #7c5cd6, #9d6fe0);
+  border: 1px solid rgba(180, 150, 245, 0.45);
+  box-shadow: 0 8px 28px rgba(124, 92, 214, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.button-webapp:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 40px rgba(124, 92, 214, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.button-webapp-sm {
+  padding: 9px 18px;
+  font-size: 0.88rem;
+}
+
+/* Nav pill accent for Web App */
+.pill-webapp {
+  color: #c9b6f2 !important;
+  border-color: rgba(157, 111, 224, 0.35) !important;
+  background: rgba(124, 92, 214, 0.12) !important;
+}
+
+.pill-webapp:hover {
+  background: rgba(124, 92, 214, 0.22) !important;
+  border-color: rgba(157, 111, 224, 0.55) !important;
+}
+
+/* Topbar right-side action group */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 920px) {
+  .topbar-actions .button-webapp-sm,
+  .topbar-actions .nav-cta {
+    display: none; /* hamburger menu carries them */
+  }
+}
+
+.hero-note {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-top: -12px;
+  margin-bottom: 26px;
+}
+
+/* Solo hero visual: floating logo mark with halo */
+.hero-visual-solo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.hero-logo-float {
+  width: clamp(120px, 16vw, 190px);
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 30px rgba(239, 200, 110, 0.18));
+  animation: logo-float 7s ease-in-out infinite alternate;
+}
+
+@keyframes logo-float {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to   { transform: translateY(-14px) rotate(1.5deg); }
 }
 
 /* ---------- App live banner (served from download-banner.css) ---------- */
@@ -203,6 +414,8 @@
 @media (prefers-reduced-motion: reduce) {
   .orb { animation: none; }
   #sky-canvas { display: none; }
+  .live-dot { animation: none; }
+  .hero-logo-float { animation: none; }
   [data-spotlight],
   [data-reveal].revealed [data-spotlight] {
     transform: none !important;

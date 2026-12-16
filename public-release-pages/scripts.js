@@ -33,7 +33,8 @@
   });
 })();
 
-// Starfield canvas (homepage only) — twinkling stars with slow drift.
+// Starfield canvas (homepage only) — twinkling stars with slow drift,
+// occasional colored stars, and rare shooting stars. CSP-safe: external file.
 (function () {
   var canvas = document.getElementById('sky-canvas');
   if (!canvas) return;
@@ -44,10 +45,20 @@
 
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var stars = [];
+  var shootingStars = [];
   var width = 0;
   var height = 0;
   var rafId = null;
   var running = false;
+  var nextShootAt = 4000 + Math.random() * 6000; // ms until first shooting star
+
+  // A few tinted stars add color depth without looking like confetti.
+  var tints = [
+    'rgba(239, 200, 110,',  // gold
+    'rgba(167, 215, 154,',  // mint green
+    'rgba(125, 198, 168,',  // teal
+    'rgba(178, 160, 235,',  // violet
+  ];
 
   function resize() {
     width = window.innerWidth;
@@ -59,30 +70,45 @@
   }
 
   function seed() {
-    var count = Math.min(220, Math.max(90, Math.round((width * height) / 11000)));
+    var count = Math.min(340, Math.max(120, Math.round((width * height) / 7600)));
     stars = [];
     for (var i = 0; i < count; i++) {
+      var tinted = Math.random() < 0.12; // ~12% colored stars
       stars.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: 0.4 + Math.random() * 1.3,
-        baseAlpha: 0.25 + Math.random() * 0.55,
-        twinkleSpeed: 0.4 + Math.random() * 1.4,
+        r: 0.35 + Math.random() * 1.4,
+        baseAlpha: 0.22 + Math.random() * 0.6,
+        twinkleSpeed: 0.35 + Math.random() * 1.5,
         phase: Math.random() * Math.PI * 2,
-        drift: 0.008 + Math.random() * 0.03, // px per frame, slow upward drift
+        drift: 0.008 + Math.random() * 0.032, // px per frame, slow upward drift
+        tint: tinted ? tints[Math.floor(Math.random() * tints.length)] : null,
       });
     }
   }
 
+  function spawnShootingStar(time) {
+    var fromLeft = Math.random() < 0.5;
+    shootingStars.push({
+      x: fromLeft ? width * 0.1 + Math.random() * width * 0.3 : width * 0.6 + Math.random() * width * 0.3,
+      y: height * 0.05 + Math.random() * height * 0.3,
+      vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 4),
+      vy: 3.2 + Math.random() * 2.2,
+      life: 1, // fades to 0
+      born: time,
+    });
+  }
+
   function draw(time) {
     ctx.clearRect(0, 0, width, height);
+
     for (var i = 0; i < stars.length; i++) {
       var s = stars[i];
       var twinkle = 0.5 + 0.5 * Math.sin(s.phase + time * 0.001 * s.twinkleSpeed);
       var alpha = s.baseAlpha * (0.45 + 0.55 * twinkle);
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(247, 244, 238,' + alpha.toFixed(3) + ')';
+      ctx.fillStyle = (s.tint || 'rgba(247, 244, 238,') + alpha.toFixed(3) + ')';
       ctx.fill();
       // Slow upward drift; wrap around.
       s.y -= s.drift;
@@ -91,6 +117,34 @@
         s.x = Math.random() * width;
       }
     }
+
+    // Shooting stars: occasional streak with a fading tail.
+    if (time > nextShootAt && shootingStars.length < 2) {
+      spawnShootingStar(time);
+      nextShootAt = time + 5000 + Math.random() * 9000;
+    }
+    for (var j = shootingStars.length - 1; j >= 0; j--) {
+      var m = shootingStars[j];
+      m.x += m.vx;
+      m.y += m.vy;
+      m.life -= 0.016;
+      if (m.life <= 0 || m.x < -80 || m.x > width + 80 || m.y > height + 40) {
+        shootingStars.splice(j, 1);
+        continue;
+      }
+      var tailX = m.x - m.vx * 9;
+      var tailY = m.y - m.vy * 9;
+      var grad = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+      grad.addColorStop(0, 'rgba(255, 250, 235,' + (0.85 * m.life).toFixed(3) + ')');
+      grad.addColorStop(1, 'rgba(255, 250, 235, 0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.stroke();
+    }
+
     rafId = window.requestAnimationFrame(draw);
   }
 
