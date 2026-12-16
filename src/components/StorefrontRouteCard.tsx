@@ -1,4 +1,5 @@
 import React from 'react';
+import { View } from 'react-native';
 import { supportsStorefrontPromotionUi } from '../config/playStorePolicy';
 import type { StorefrontSummary } from '../types/storefront';
 import { useStorefrontOperationalStatus } from '../hooks/useStorefrontOperationalStatus';
@@ -112,6 +113,7 @@ function StorefrontRouteCardComponent({
       ]}
     >
       <StorefrontHeatGlow heatLevel={heatLevel} />
+      <View pointerEvents="none" style={styles.cardHairline} />
       <StorefrontRouteCardBody
         storefront={storefront}
         compact={compact}

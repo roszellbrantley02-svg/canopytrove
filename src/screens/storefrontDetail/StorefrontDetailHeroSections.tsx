@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { LocationPinIcon } from '../../icons/AppIcons';
+import type { TextStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { AppUiIconName } from '../../icons/AppUiIcon';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import { CustomerStateCard } from '../../components/CustomerStateCard';
@@ -84,36 +85,26 @@ export function DetailHero({ storefront, ratingDisplay }: DetailHeroProps) {
   const heatLevel = routeStartsToHeatLevel(storefront.routeStartsPerHour ?? 0);
   const heatLabel = getHeatLabel(heatLevel);
   const heatColor = getHeatColor(heatLevel);
-  const heatChipBorderStyle = heatLabel ? { borderColor: `${heatColor}33` } : undefined;
-  const heatTextColorStyle = heatLabel ? { color: heatColor } : undefined;
-  const summaryItems = [
-    {
-      id: 'rating',
-      label: 'Rating',
-      value: ratingDisplay.badgeLabel,
-      body: ratingDisplay.helperLabel ?? 'Average rating from customer reviews.',
-    },
-    {
-      id: 'reviews',
-      label: 'Reviews',
-      value: ratingDisplay.countLabel,
-      body: 'How many customer reviews this storefront has so far.',
-    },
-    {
-      id: 'distance',
-      label: 'Distance',
-      value: `${storefront.distanceMiles.toFixed(1)} mi`,
-      body: 'About how far this storefront is from the location you are using.',
-    },
+
+  // One slim stats strip — the old tile grid + duplicate metaChip row both
+  // repeated rating/reviews/distance three times over. Value + label only;
+  // no explanatory body copy.
+  type StatItem = { id: string; label: string; value: string; valueStyle?: TextStyle };
+  const summaryItems: StatItem[] = [
+    { id: 'rating', label: 'Rating', value: ratingDisplay.badgeLabel },
+    { id: 'reviews', label: 'Reviews', value: ratingDisplay.countLabel },
+    { id: 'distance', label: 'Distance', value: `${storefront.distanceMiles.toFixed(1)} mi` },
     ...(typeof storefront.favoriteFollowerCount === 'number'
       ? [
           {
             id: 'saved',
             label: 'Following',
             value: `${storefront.favoriteFollowerCount}`,
-            body: 'People following this storefront for updates.',
           },
         ]
+      : []),
+    ...(heatLabel
+      ? [{ id: 'traffic', label: 'Traffic', value: heatLabel, valueStyle: { color: heatColor } }]
       : []),
   ];
 
@@ -128,60 +119,21 @@ export function DetailHero({ storefront, ratingDisplay }: DetailHeroProps) {
         {storefront.addressLine1}, {storefront.city}, {storefront.state} {storefront.zip}
       </Text>
 
-      <View style={styles.heroSummaryStrip}>
-        {summaryItems.map((item) => (
-          <View key={item.id} style={styles.heroSummaryTile}>
-            <Text numberOfLines={1} style={styles.heroSummaryValue}>
-              {item.value}
-            </Text>
-            <Text numberOfLines={1} style={styles.heroSummaryLabel}>
-              {item.label}
-            </Text>
-            <Text numberOfLines={2} style={styles.heroSummaryBody}>
-              {item.body}
-            </Text>
-          </View>
+      <View style={styles.statsStrip}>
+        {summaryItems.map((item, index) => (
+          <React.Fragment key={item.id}>
+            {index > 0 ? <View style={styles.statDivider} /> : null}
+            <View style={styles.statItem}>
+              <Text numberOfLines={1} style={[styles.statValue, item.valueStyle]}>
+                {item.value}
+              </Text>
+              <Text numberOfLines={1} style={styles.statLabel}>
+                {item.label}
+              </Text>
+            </View>
+          </React.Fragment>
         ))}
       </View>
-
-      <View style={styles.metaRow}>
-        <View style={styles.metaChip}>
-          <AppUiIcon
-            name={ratingDisplay.isReady ? 'star' : 'star-outline'}
-            size={12}
-            color={ratingDisplay.isReady ? colors.gold : colors.textSoft}
-          />
-          <Text numberOfLines={1} style={styles.metaText}>
-            {ratingDisplay.badgeLabel}
-          </Text>
-        </View>
-        <View style={styles.metaChip}>
-          <AppUiIcon name="people-outline" size={12} color={colors.cyan} />
-          <Text numberOfLines={1} style={styles.metaText}>
-            {ratingDisplay.countLabel}
-          </Text>
-        </View>
-        <View style={styles.metaChip}>
-          <LocationPinIcon size={14} color={colors.goldSoft} />
-          <Text numberOfLines={1} style={styles.metaText}>
-            {storefront.distanceMiles.toFixed(1)} mi away
-          </Text>
-        </View>
-        {heatLabel ? (
-          <View style={[styles.metaChip, heatChipBorderStyle]}>
-            <AppUiIcon name="flame" size={12} color={heatColor} />
-            <Text numberOfLines={1} style={[styles.metaText, heatTextColorStyle]}>
-              {heatLabel}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
-      {ratingDisplay.helperLabel ? (
-        <Text numberOfLines={1} style={styles.ratingHelperText}>
-          {ratingDisplay.helperLabel}
-        </Text>
-      ) : null}
 
       {storefront.ownerFeaturedBadges?.length ? (
         <View style={styles.ownerBadgeRow}>
@@ -235,6 +187,11 @@ function OperationalRowItem({ row }: { row: OperationalRow }) {
   const isPressable = Boolean(row.onPress);
   const showExpanded = Boolean(row.expandable && row.expanded);
   const pillLabel = getOperationalPillLabel(row);
+  // A plain "Available" pill on a non-interactive, non-expandable row adds
+  // noise without affordance — hide it. Checking / Not-listed / tappable /
+  // expandable rows keep their pill because the text carries information.
+  const showStatusPill =
+    row.status !== 'available' || Boolean(row.onPress) || Boolean(row.expandable);
 
   const inner = (
     <View style={styles.operationalRow}>
@@ -274,29 +231,31 @@ function OperationalRowItem({ row }: { row: OperationalRow }) {
         </View>
       </View>
       <View style={styles.operationalRowTrailing}>
-        <View
-          style={[
-            styles.operationalStatusPill,
-            row.status === 'available'
-              ? styles.operationalStatusAvailable
-              : row.status === 'checking'
-                ? styles.operationalStatusChecking
-                : styles.operationalStatusUnavailable,
-          ]}
-        >
-          <Text
+        {showStatusPill ? (
+          <View
             style={[
-              styles.operationalStatusText,
+              styles.operationalStatusPill,
               row.status === 'available'
-                ? styles.operationalStatusTextAvailable
+                ? styles.operationalStatusAvailable
                 : row.status === 'checking'
-                  ? styles.operationalStatusTextChecking
-                  : styles.operationalStatusTextUnavailable,
+                  ? styles.operationalStatusChecking
+                  : styles.operationalStatusUnavailable,
             ]}
           >
-            {pillLabel}
-          </Text>
-        </View>
+            <Text
+              style={[
+                styles.operationalStatusText,
+                row.status === 'available'
+                  ? styles.operationalStatusTextAvailable
+                  : row.status === 'checking'
+                    ? styles.operationalStatusTextChecking
+                    : styles.operationalStatusTextUnavailable,
+              ]}
+            >
+              {pillLabel}
+            </Text>
+          </View>
+        ) : null}
         {row.expandable ? (
           <AppUiIcon
             name={showExpanded ? 'chevron-down' : 'chevron-forward'}
@@ -372,16 +331,23 @@ export function DetailPrimaryActions({ onGoNow }: { onGoNow: () => void }) {
   // the highest-intent action on the page.
   return (
     <View style={styles.ctaRow}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Open directions"
-        accessibilityHint="Starts navigation to this storefront."
-        onPress={onGoNow}
+      <LinearGradient
+        colors={['#FFDD91', '#F5C86A', '#E2A83F']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={styles.primaryButton}
       >
-        <AppUiIcon name="navigate" size={16} color={colors.backgroundDeep} />
-        <Text style={styles.primaryButtonText}>Directions</Text>
-      </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open directions"
+          accessibilityHint="Starts navigation to this storefront."
+          onPress={onGoNow}
+          style={({ pressed }) => [styles.buttonFillInner, pressed && styles.buttonPressedOpacity]}
+        >
+          <AppUiIcon name="navigate" size={16} color={colors.backgroundDeep} />
+          <Text style={styles.primaryButtonText}>Directions</Text>
+        </Pressable>
+      </LinearGradient>
     </View>
   );
 }
@@ -405,7 +371,7 @@ export function DetailSecondaryActions({
 }) {
   return (
     <>
-      <View style={styles.secondaryCtaRow}>
+      <View style={styles.pillActionRow}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={
@@ -415,51 +381,57 @@ export function DetailSecondaryActions({
           }
           accessibilityHint="Toggles this storefront in your saved list."
           onPress={() => onToggleSaved(storefront.id)}
-          style={styles.tertiaryButton}
+          style={({ pressed }) => [
+            styles.pillActionButton,
+            isSaved && styles.pillActionButtonSaved,
+            pressed && styles.buttonPressedOpacity,
+          ]}
         >
           <AppUiIcon
             name={isSaved ? 'bookmark' : 'bookmark-outline'}
-            size={16}
+            size={15}
             color={isSaved ? colors.primary : colors.text}
           />
-          <Text style={styles.tertiaryButtonText}>{isSaved ? 'Saved' : 'Save'}</Text>
+          <Text style={[styles.pillActionButtonText, isSaved && styles.pillActionButtonTextSaved]}>
+            {isSaved ? 'Saved' : 'Save'}
+          </Text>
         </Pressable>
-      </View>
 
-      <View style={styles.secondaryCtaRow}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${writeReviewLabel} for ${storefront.displayName}`}
           accessibilityHint="Opens the review composer for this storefront."
           onPress={onWriteReview}
-          style={styles.tertiaryButton}
+          style={({ pressed }) => [
+            styles.pillActionButton,
+            pressed && styles.buttonPressedOpacity,
+          ]}
         >
-          <AppUiIcon name="create-outline" size={16} color={colors.text} />
-          <Text style={styles.tertiaryButtonText}>{writeReviewLabel}</Text>
+          <AppUiIcon name="create-outline" size={15} color={colors.text} />
+          <Text style={styles.pillActionButtonText}>{writeReviewLabel}</Text>
         </Pressable>
+      </View>
 
+      {/* Housekeeping actions — quiet links, not hero-weight buttons. */}
+      <View style={styles.utilityFooterRow}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Suggest an edit for ${storefront.displayName}`}
           accessibilityHint="Opens the storefront correction flow."
           onPress={onSuggestEdit}
-          style={styles.tertiaryButton}
+          hitSlop={8}
         >
-          <AppUiIcon name="create-outline" size={16} color={colors.text} />
-          <Text style={styles.tertiaryButtonText}>Suggest Edit</Text>
+          <Text style={styles.utilityFooterText}>Suggest an edit</Text>
         </Pressable>
-      </View>
-
-      <View style={styles.secondaryCtaRow}>
+        <View style={styles.utilityFooterDot} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Report ${storefront.displayName} as closed`}
           accessibilityHint="Opens the storefront closure report flow."
           onPress={onReportClosed}
-          style={styles.tertiaryButton}
+          hitSlop={8}
         >
-          <AppUiIcon name="flag-outline" size={16} color={colors.text} />
-          <Text style={styles.tertiaryButtonText}>Report Closed</Text>
+          <Text style={styles.utilityFooterText}>Report closed</Text>
         </Pressable>
       </View>
     </>

@@ -80,60 +80,41 @@ export const styles = StyleSheet.create({
     color: colors.textMuted,
     lineHeight: 22,
   },
-  heroSummaryStrip: {
+  /**
+   * Slim single-row stats strip — replaces the old tile grid + duplicate
+   * metaChip row. Big value over a small-caps label, hairline dividers
+   * between items, no explanatory body copy.
+   */
+  statsStrip: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-  },
-  heroSummaryTile: {
-    minWidth: 132,
-    flexGrow: 1,
+    alignItems: 'stretch',
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.borderSoft,
-    backgroundColor: 'rgba(8, 14, 19, 0.68)',
-    paddingHorizontal: spacing.xl,
+    backgroundColor: 'rgba(8, 14, 19, 0.55)',
     paddingVertical: spacing.lg,
-    gap: spacing.sm,
   },
-  heroSummaryValue: {
-    ...textStyles.title,
-    color: colors.text,
-  },
-  heroSummaryLabel: {
-    ...textStyles.caption,
-    color: colors.textSoft,
-    letterSpacing: 0.12,
-  },
-  heroSummaryBody: {
-    ...textStyles.body,
-    color: colors.textMuted,
-    lineHeight: 20,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    flexWrap: 'wrap',
-  },
-  metaChip: {
-    flexDirection: 'row',
+  statItem: {
+    flex: 1,
     alignItems: 'center',
-    gap: spacing.xs,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    backgroundColor: 'rgba(8, 14, 19, 0.66)',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    gap: 3,
+    paddingHorizontal: spacing.xs,
   },
-  metaText: {
-    ...textStyles.caption,
-    color: colors.textSoft,
+  statDivider: {
+    width: 1,
+    alignSelf: 'stretch',
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
   },
-  ratingHelperText: {
-    ...textStyles.body,
+  statValue: {
+    ...textStyles.section,
+    color: colors.text,
+    fontSize: 19,
+  },
+  statLabel: {
+    ...textStyles.labelCaps,
     color: colors.textSoft,
-    lineHeight: 20,
+    fontSize: 10,
+    letterSpacing: 0.8,
   },
   ownerBadgeRow: {
     flexDirection: 'row',
@@ -170,15 +151,15 @@ export const styles = StyleSheet.create({
     minWidth: 140,
     minHeight: 52,
     borderRadius: radii.lg,
-    backgroundColor: colors.gold,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: spacing.md,
     paddingHorizontal: spacing.xl,
     shadowColor: colors.gold,
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
+    shadowOpacity: 0.22,
+    shadowRadius: 16,
     shadowOffset: { width: 0, height: 8 },
     elevation: 7,
   },
@@ -204,32 +185,66 @@ export const styles = StyleSheet.create({
     ...textStyles.button,
     color: colors.text,
   },
-  secondaryCtaRow: {
+  /** Shared inner layout for pressables nested inside gradient/pill shells. */
+  buttonFillInner: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
+  },
+  buttonPressedOpacity: {
+    opacity: 0.85,
+  },
+  /** Save + Write Review — side-by-side pill buttons. */
+  pillActionRow: {
     flexDirection: 'row',
     gap: spacing.md,
-    flexWrap: 'wrap',
   },
-  tertiaryButton: {
+  pillActionButton: {
     flex: 1,
-    minWidth: 140,
-    minHeight: 52,
-    borderRadius: radii.lg,
-    backgroundColor: 'rgba(8, 14, 19, 0.72)',
+    minHeight: 48,
+    borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.borderSoft,
+    backgroundColor: 'rgba(8, 14, 19, 0.72)',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingHorizontal: spacing.lg,
   },
-  tertiaryButtonText: {
-    ...textStyles.caption,
+  pillActionButtonSaved: {
+    borderColor: 'rgba(0, 245, 140, 0.30)',
+    backgroundColor: 'rgba(0, 245, 140, 0.10)',
+  },
+  pillActionButtonText: {
+    ...textStyles.button,
     color: colors.text,
+    fontSize: typography.body - 1,
+    letterSpacing: 0.2,
+  },
+  pillActionButtonTextSaved: {
+    color: colors.primary,
+  },
+  /** Suggest Edit / Report Closed — quiet housekeeping links under the pills. */
+  utilityFooterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.lg,
+  },
+  utilityFooterText: {
+    ...textStyles.caption,
+    color: colors.textSoft,
     letterSpacing: 0.12,
   },
-  buttonDisabled: {
-    opacity: 0.45,
+  utilityFooterDot: {
+    width: 3,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
   },
   loadingInline: {
     flexDirection: 'row',
@@ -254,8 +269,9 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSoft,
     backgroundColor: 'rgba(8, 14, 19, 0.72)',
-    padding: spacing.xl,
-    gap: spacing.lg,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.xl,
+    gap: spacing.md,
   },
   operationalRowMain: {
     flexDirection: 'row',
@@ -301,8 +317,8 @@ export const styles = StyleSheet.create({
   operationalStatusPill: {
     alignSelf: 'flex-start',
     borderRadius: radii.pill,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
     borderWidth: 1,
   },
   operationalStatusAvailable: {

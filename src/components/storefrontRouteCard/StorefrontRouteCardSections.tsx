@@ -1,5 +1,6 @@
 import React from 'react';
 import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { HapticPressable } from '../HapticPressable';
 import { MapGridPreview } from '../MapGridPreview';
 import type { PreviewStatusTone } from '../mapGridPreview/mapGridPreviewTones';
@@ -421,28 +422,32 @@ export function StorefrontRouteCardBody({
             </HapticPressable>
           ) : null}
 
-          <HapticPressable
-            accessibilityRole="button"
-            accessibilityLabel={`${primaryActionLabel} for ${storefront.displayName}`}
-            accessibilityHint="Runs the primary storefront card action."
-            hapticType="impact"
-            enableScale={false}
-            onPressIn={(event) => {
-              if (Platform.OS !== 'web') event.stopPropagation();
-              (onPrimaryActionPressIn ?? onPressIn)?.();
-            }}
-            onPress={(event) => {
-              event.stopPropagation();
-              (onPrimaryActionPress ?? onPress)?.();
-            }}
-            style={[
-              styles.primaryCta,
-              secondaryActionLabel && onSecondaryActionPress && styles.primaryCtaSplit,
-            ]}
+          <LinearGradient
+            colors={['#FFDD91', '#F5C86A', '#E2A83F']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.primaryCta, secondaryActionLabel && onSecondaryActionPress ? styles.primaryCtaSplit : null]}
           >
-            <AppUiIcon name="arrow-forward" size={14} color={colors.backgroundDeep} />
-            <Text style={styles.primaryCtaText}>{primaryActionLabel}</Text>
-          </HapticPressable>
+            <HapticPressable
+              accessibilityRole="button"
+              accessibilityLabel={`${primaryActionLabel} for ${storefront.displayName}`}
+              accessibilityHint="Runs the primary storefront card action."
+              hapticType="impact"
+              enableScale={false}
+              onPressIn={(event) => {
+                if (Platform.OS !== 'web') event.stopPropagation();
+                (onPrimaryActionPressIn ?? onPressIn)?.();
+              }}
+              onPress={(event) => {
+                event.stopPropagation();
+                (onPrimaryActionPress ?? onPress)?.();
+              }}
+              style={styles.primaryCtaInner}
+            >
+              <AppUiIcon name="arrow-forward" size={14} color={colors.backgroundDeep} />
+              <Text style={styles.primaryCtaText}>{primaryActionLabel}</Text>
+            </HapticPressable>
+          </LinearGradient>
         </View>
       </View>
     </>

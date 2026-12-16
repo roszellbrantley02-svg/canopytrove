@@ -41,6 +41,15 @@ export const styles = StyleSheet.create({
     opacity: 0.94,
     transform: [{ scale: 0.988 }],
   },
+  /** Hairline highlight along the top edge — catches light like real glass. */
+  cardHairline: {
+    position: 'absolute',
+    top: 0,
+    left: spacing.xl,
+    right: spacing.xl,
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.09)',
+  },
   previewWrap: {
     // Preview sits flush inside the unified card shell — no extra padding or shadow.
   },
@@ -252,9 +261,9 @@ export const styles = StyleSheet.create({
     flex: 1,
     fontFamily: fontFamilies.display,
     color: colors.text,
-    fontSize: 22,
-    lineHeight: 28,
-    letterSpacing: -0.3,
+    fontSize: 23,
+    lineHeight: 29,
+    letterSpacing: -0.4,
   },
   titleRow: {
     flexDirection: 'row',
@@ -263,7 +272,7 @@ export const styles = StyleSheet.create({
   },
   metaRow: {
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: spacing.sm,
     flexWrap: 'wrap',
   },
   metaChip: {
@@ -274,8 +283,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: radii.pill,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
   },
   metaChipText: {
     ...textStyles.caption,
@@ -352,21 +361,24 @@ export const styles = StyleSheet.create({
     color: colors.text,
     lineHeight: 20,
   },
+  /** Gradient shell — the LinearGradient paints the gold face. */
   primaryCta: {
     minHeight: 52,
     borderRadius: radii.lg,
-    backgroundColor: colors.gold,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    overflow: 'hidden',
+    shadowColor: colors.gold,
+    shadowOpacity: 0.24,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 7,
+  },
+  primaryCtaInner: {
+    minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: spacing.md,
     paddingHorizontal: spacing.xl,
-    shadowColor: colors.gold,
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 7 },
   },
   primaryCtaSplit: {
     flex: 1,
