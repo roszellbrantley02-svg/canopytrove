@@ -9,13 +9,10 @@ import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import {
   accountDeletionDisclosureText,
   communityGuidelines,
-  hasPublishedLegalLinks,
   legalConfig,
   legalDocumentLinks,
-  legalReadinessText,
   legalSupportLinks,
   locationDisclosureText,
-  missingPublishedLegalLinks,
   moderationPolicyNotes,
   privacyPolicySections,
 } from '../config/legal';
@@ -81,45 +78,32 @@ function LegalCenterScreenInner() {
     <ScreenShell
       eyebrow="Legal"
       title="Privacy and safety."
-      subtitle="This is the in-app compliance hub for privacy, community standards, moderation, and account control."
+      subtitle="How Canopy Trove handles your data, what keeps the community safe, and how you stay in control of your account."
       headerPill="Legal"
     >
       <MotionInView delay={120}>
         <SectionCard
-          title="Release status"
-          body={
-            hasPublishedLegalLinks
-              ? legalReadinessText
-              : 'The app still needs live public legal pages before store submission. This screen now shows exactly what is missing.'
-          }
+          title="Legal documents"
+          body="Full versions of everything summarized here, plus a direct line to support."
         >
-          <View style={styles.list}>
-            {!hasPublishedLegalLinks ? (
-              <CustomerStateCard
-                title="Public legal links are still incomplete"
-                body="The in-app legal center is present, but store submission still needs live public privacy, terms, and community-guidelines URLs."
-                tone="danger"
-                iconName="document-text-outline"
-                eyebrow="Release readiness"
-                note={`Still missing ${missingPublishedLegalLinks.length} public legal link${missingPublishedLegalLinks.length === 1 ? '' : 's'}.`}
-              />
-            ) : null}
+          <View style={styles.form}>
             {legalDocumentLinks.map((link) => (
-              <View key={link.key} style={[styles.resultCard, !link.url && styles.resultCardWarm]}>
-                <Text style={styles.resultMeta}>{link.envVar}</Text>
-                <Text style={styles.resultTitle}>
-                  {link.label} {link.url ? 'Ready' : 'Missing'}
-                </Text>
-                <Text style={styles.helperText}>
-                  {link.url ?? `Set ${link.envVar} to a live public URL.`}
-                </Text>
+              <View key={link.key} style={styles.resultCard}>
+                <Text style={styles.resultTitle}>{link.label}</Text>
+                <Text style={styles.helperText}>{link.description}</Text>
+                {link.url ? (
+                  <HapticPressable
+                    onPress={() => openExternalLink(link.url)}
+                    style={styles.secondaryButton}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${link.label}`}
+                    accessibilityHint="Opens the full document in a browser."
+                  >
+                    <Text style={styles.secondaryButtonText}>Read {link.label}</Text>
+                  </HapticPressable>
+                ) : null}
               </View>
             ))}
-            <View style={[styles.resultCard, styles.resultCardWarm]}>
-              <Text style={styles.resultMeta}>Support</Text>
-              <Text style={styles.resultTitle}>Support email</Text>
-              <Text style={styles.helperText}>{legalConfig.supportEmail}</Text>
-            </View>
           </View>
         </SectionCard>
       </MotionInView>
@@ -127,7 +111,7 @@ function LegalCenterScreenInner() {
       <MotionInView delay={180}>
         <SectionCard
           title="Privacy policy summary"
-          body="Publish the matching web policy URL before store submission. This in-app summary keeps the app itself transparent."
+          body="The essentials of how Canopy Trove handles your data. Read the full privacy policy any time."
         >
           <View style={styles.list}>
             {privacyPolicySections.map((section) => (
@@ -240,8 +224,8 @@ function LegalCenterScreenInner() {
 
       <MotionInView delay={540}>
         <SectionCard
-          title="External links"
-          body="These URLs should point to live public documents before the app goes to the stores."
+          title="Support and more"
+          body="Reach a human, or jump to the rest of our public pages."
         >
           <View style={styles.form}>
             <HapticPressable
@@ -261,51 +245,12 @@ function LegalCenterScreenInner() {
                   style={styles.secondaryButton}
                   accessibilityRole="button"
                   accessibilityLabel={`Open ${link.label}`}
-                  accessibilityHint="Opens the external legal link in a browser."
+                  accessibilityHint="Opens the page in a browser."
                 >
                   <Text style={styles.secondaryButtonText}>{`Open ${link.label}`}</Text>
                 </HapticPressable>
               ) : null,
             )}
-            {legalDocumentLinks.map((link) =>
-              link.url ? (
-                <HapticPressable
-                  key={link.key}
-                  onPress={() => openExternalLink(link.url)}
-                  style={styles.secondaryButton}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open ${link.label}`}
-                  accessibilityHint="Opens the external legal document in a browser."
-                >
-                  <Text style={styles.secondaryButtonText}>{`Open ${link.label}`}</Text>
-                </HapticPressable>
-              ) : null,
-            )}
-            {!hasPublishedLegalLinks ? (
-              <CustomerStateCard
-                title="Some external legal links are still missing"
-                body="The support email works now, but missing public legal URLs still need to be published before release."
-                tone="warm"
-                iconName="link-outline"
-                eyebrow="External links"
-              >
-                <View style={styles.list}>
-                  {missingPublishedLegalLinks.map((link) => (
-                    <Text key={link.key} style={styles.helperText}>
-                      {`\u2022 Missing ${link.label}: set ${link.envVar}`}
-                    </Text>
-                  ))}
-                </View>
-              </CustomerStateCard>
-            ) : null}
-            {!legalConfig.privacyPolicyUrl &&
-            !legalConfig.termsUrl &&
-            !legalConfig.communityGuidelinesUrl ? (
-              <Text style={styles.helperText}>
-                Publish the public legal URLs and add them to the Expo public env vars before store
-                submission.
-              </Text>
-            ) : null}
           </View>
         </SectionCard>
       </MotionInView>

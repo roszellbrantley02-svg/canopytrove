@@ -24,6 +24,7 @@ export const legalDocumentLinks = [
   {
     key: 'privacy',
     label: 'Privacy Policy',
+    description: 'What Canopy Trove collects, how it is used, and the choices you have.',
     url: legalConfig.privacyPolicyUrl,
     envVar: 'EXPO_PUBLIC_PRIVACY_POLICY_URL',
     required: true,
@@ -31,6 +32,7 @@ export const legalDocumentLinks = [
   {
     key: 'terms',
     label: 'Terms of Use',
+    description: 'The rules for using Canopy Trove and its community features.',
     url: legalConfig.termsUrl,
     envVar: 'EXPO_PUBLIC_TERMS_URL',
     required: true,
@@ -38,6 +40,7 @@ export const legalDocumentLinks = [
   {
     key: 'guidelines',
     label: 'Community Guidelines',
+    description: 'What keeps reviews useful, honest, and safe for everyone.',
     url: legalConfig.communityGuidelinesUrl,
     envVar: 'EXPO_PUBLIC_COMMUNITY_GUIDELINES_URL',
     required: true,
