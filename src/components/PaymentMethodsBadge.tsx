@@ -92,6 +92,8 @@ export function PaymentMethodsBadge({
 
   if (!accepted.length) return null;
 
+  const hasOwner = Boolean(paymentMethods?.hasOwnerDeclaration);
+
   if (variant === 'inline') {
     const summary = summarizeInline(accepted);
     return (
@@ -108,7 +110,6 @@ export function PaymentMethodsBadge({
     );
   }
 
-  const hasOwner = Boolean(paymentMethods?.hasOwnerDeclaration);
   return (
     <View
       accessibilityRole="summary"
@@ -116,28 +117,18 @@ export function PaymentMethodsBadge({
       style={styles.detailCard}
     >
       <View style={styles.detailHeader}>
-        <View style={styles.detailIconWell}>
-          <AppUiIcon name="layers-outline" size={18} color={colors.blue} />
-        </View>
-        <View style={styles.detailCopy}>
-          <Text style={styles.detailTitle}>Accepted here</Text>
-          <Text style={styles.detailSubtitle}>
-            {hasOwner
-              ? 'Confirmed by the verified owner.'
-              : 'Based on public data and community reports.'}
-          </Text>
-        </View>
+        <Text style={styles.detailTitle}>Accepted here</Text>
+        {hasOwner ? (
+          <View style={styles.ownerSourcePill}>
+            <Text style={styles.ownerSourceText}>Confirmed by owner</Text>
+          </View>
+        ) : null}
       </View>
       <View style={styles.chipWrap}>
         {accepted.map((method) => (
-          <View key={method.methodId} style={styles.chip}>
-            <AppUiIcon name={method.iconName} size={12} color={colors.blue} />
+          <View key={method.methodId} style={[styles.chip, method.source === 'owner' && styles.chipOwner]}>
+            <AppUiIcon name={method.iconName} size={12} color="#9CC8FF" />
             <Text style={styles.chipText}>{METHOD_COPY[method.methodId].full}</Text>
-            {method.source === 'owner' ? (
-              <View style={styles.ownerFlag}>
-                <Text style={styles.ownerFlagText}>Owner</Text>
-              </View>
-            ) : null}
           </View>
         ))}
       </View>
@@ -158,7 +149,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: BLUE_TINT_SOFT,
     borderColor: BLUE_TINT_STRONG,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     alignSelf: 'flex-start',
     maxWidth: '100%',
   },
@@ -170,73 +161,62 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   detailCard: {
-    backgroundColor: BLUE_TINT_SOFT,
-    borderColor: BLUE_TINT_STRONG,
+    backgroundColor: 'rgba(77, 156, 255, 0.09)',
+    borderColor: 'rgba(77, 156, 255, 0.24)',
     borderWidth: 1,
-    borderRadius: radii.md,
+    borderRadius: radii.xl,
     padding: spacing.lg,
-    gap: spacing.sm,
+    gap: spacing.md,
   },
   detailHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.md,
-  },
-  detailIconWell: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.sm,
-    backgroundColor: BLUE_TINT_STRONG,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  detailCopy: {
-    flex: 1,
-    gap: 2,
   },
   detailTitle: {
     fontFamily: fontFamilies.bodyBold,
-    fontSize: 15,
-    color: colors.text,
+    fontSize: 10.5,
+    letterSpacing: 1.1,
+    color: colors.blue,
+    textTransform: 'uppercase',
   },
-  detailSubtitle: {
-    fontFamily: fontFamilies.body,
-    fontSize: 12,
-    color: colors.textMuted,
+  ownerSourcePill: {
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 3,
+    backgroundColor: 'rgba(0, 245, 140, 0.10)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(0, 245, 140, 0.28)',
+  },
+  ownerSourceText: {
+    fontFamily: fontFamilies.bodyMedium,
+    fontSize: 10.5,
+    letterSpacing: 0.3,
+    color: '#8FF2C3',
   },
   chipWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.xs,
+    gap: spacing.sm,
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 7,
     borderRadius: radii.pill,
-    backgroundColor: 'rgba(77, 156, 255, 0.08)',
-    borderColor: BLUE_TINT_STRONG,
-    borderWidth: 1,
+    backgroundColor: 'rgba(8, 14, 24, 0.55)',
+    borderColor: 'rgba(77, 156, 255, 0.30)',
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  chipOwner: {
+    borderColor: 'rgba(0, 245, 140, 0.30)',
   },
   chipText: {
     fontFamily: fontFamilies.bodyMedium,
     fontSize: 12,
     color: colors.text,
-  },
-  ownerFlag: {
-    marginLeft: 2,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: radii.pill,
-    backgroundColor: 'rgba(0, 245, 140, 0.14)',
-  },
-  ownerFlagText: {
-    fontFamily: fontFamilies.bodyBold,
-    fontSize: 9,
-    letterSpacing: 0.4,
-    color: colors.primary,
-    textTransform: 'uppercase',
   },
 });

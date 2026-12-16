@@ -71,10 +71,7 @@ export function DetailStoreSummarySection({
   displayAmenities: string[];
 }) {
   return (
-    <SectionCard
-      title="About this storefront"
-      body={editorialSummary || 'Highlights and amenities for this storefront.'}
-    >
+    <SectionCard title="About this storefront" body={editorialSummary ?? undefined}>
       <View style={styles.amenityWrap}>
         {displayAmenities.map((amenity) => (
           <View key={amenity} style={styles.amenityChip}>

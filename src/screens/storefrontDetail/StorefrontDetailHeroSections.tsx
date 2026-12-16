@@ -157,9 +157,9 @@ export function DetailHero({ storefront, ratingDisplay }: DetailHeroProps) {
   );
 }
 
-export function DetailOperationalSection({ body, rows }: { body: string; rows: OperationalRow[] }) {
+export function DetailOperationalSection({ body, rows }: { body?: string | null; rows: OperationalRow[] }) {
   return (
-    <SectionCard title="Before you go" body={body}>
+    <SectionCard title="Before you go" body={body ?? undefined}>
       <View style={styles.operationalList}>
         {rows.map((row) => (
           <OperationalRowItem key={row.id} row={row} />

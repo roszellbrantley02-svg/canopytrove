@@ -138,7 +138,7 @@ export function StorefrontRouteCardBody({
             ? styles.bodyVisited
             : cardVisualLane === 'newToYou'
               ? styles.bodyNewToYou
-              : null;
+              : styles.bodyDefault;
   const kickerChipStyle =
     cardVisualLane === 'hotDeal'
       ? styles.kickerChipHotDeal

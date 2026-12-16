@@ -267,13 +267,11 @@ export function useStorefrontDetailDerivedState({
       supportsDelivery,
     ],
   );
-  const operationalCardBody = isOperationalDataPending
-    ? 'Checking the latest hours and contact details for this storefront.'
-    : hasOperationalInfo
-      ? isAndroid
-        ? 'Hours, website, and phone details are shown here when they are available.'
-        : 'Hours, website, menu, and phone details are shown here when they are available.'
-      : 'Hours and contact details have not been added for this storefront yet.';
+  // Body copy only while data is pending — once rows render, the section is
+  // self-explanatory and a standing explainer just adds noise.
+  const operationalCardBody: string | null = isOperationalDataPending
+    ? 'Checking hours and contact details…'
+    : null;
   const ratingDisplay = React.useMemo(
     () =>
       getStorefrontRatingDisplay({

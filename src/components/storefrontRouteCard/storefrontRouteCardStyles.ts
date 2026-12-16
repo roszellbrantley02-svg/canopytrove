@@ -48,7 +48,7 @@ export const styles = StyleSheet.create({
     left: spacing.xl,
     right: spacing.xl,
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.09)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
   },
   previewWrap: {
     // Preview sits flush inside the unified card shell — no extra padding or shadow.
@@ -60,20 +60,24 @@ export const styles = StyleSheet.create({
     gap: spacing.lg,
     backgroundColor: 'transparent',
   },
-  bodyHotDeal: {
+  /** Lane-tinted gradient wash over the card body — gives each state a bit of vibrancy. */
+  bodyDefault: {
     backgroundColor: 'transparent',
+  },
+  bodyHotDeal: {
+    backgroundColor: 'rgba(255, 90, 80, 0.10)',
   },
   bodyOwnerFeatured: {
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(0, 245, 140, 0.07)',
   },
   bodySaved: {
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(0, 245, 140, 0.05)',
   },
   bodyVisited: {
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(77, 156, 255, 0.07)',
   },
   bodyNewToYou: {
-    backgroundColor: 'transparent',
+    backgroundColor: 'rgba(247, 199, 101, 0.08)',
   },
   kickerRow: {
     flexDirection: 'row',
@@ -88,8 +92,8 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
   },
   kickerChipDefault: {
-    backgroundColor: 'rgba(245, 200, 106, 0.10)',
-    borderColor: 'rgba(245, 200, 106, 0.20)',
+    backgroundColor: 'rgba(245, 200, 106, 0.16)',
+    borderColor: 'rgba(245, 200, 106, 0.38)',
   },
   kickerChipHotDeal: {
     backgroundColor: 'rgba(255, 122, 122, 0.12)',
@@ -279,7 +283,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    backgroundColor: 'rgba(8, 14, 19, 0.78)',
+    backgroundColor: 'rgba(8, 14, 19, 0.62)',
     borderWidth: 1,
     borderColor: colors.borderSoft,
     borderRadius: radii.pill,

@@ -39,26 +39,8 @@ export function DetailReviewsSection({
   onReportReview: (review: StorefrontDetails['appReviews'][number]) => void;
 }) {
   return (
-    <SectionCard
-      title="Customer reviews"
-      body="Reviews from Canopy Trove customers. You can report abusive content or hide an author's reviews on this storefront from Privacy and safety."
-    >
+    <SectionCard title="Customer reviews">
       <View style={styles.reviewList}>
-        <View style={[styles.infoNoticeCard, styles.infoNoticeCardCyan]}>
-          <View style={styles.infoNoticeHeader}>
-            <View style={styles.infoNoticeIconWrap}>
-              <AppUiIcon name="shield-checkmark-outline" size={18} color={colors.cyan} />
-            </View>
-            <View style={styles.infoNoticeCopy}>
-              <Text style={styles.infoNoticeTitle}>Report or hide reviews</Text>
-              <Text style={styles.infoNoticeBody}>
-                Report sends a review to our team. Hide affects this storefront for your account and
-                can be managed later in Privacy and safety.
-              </Text>
-            </View>
-          </View>
-        </View>
-
         {reviewModerationStatusText ? (
           <View style={[styles.infoNoticeCard, styles.infoNoticeCardWarm]}>
             <View style={styles.infoNoticeHeader}>
@@ -299,7 +281,7 @@ export function DetailReviewsSection({
 
 export function DetailReviewsEmptyCard() {
   return (
-    <SectionCard title="Customer reviews" body="No customer reviews are available yet.">
+    <SectionCard title="Customer reviews">
       <CustomerStateCard
         title="No reviews yet"
         body="This storefront is still waiting for its first customer review."
@@ -320,10 +302,7 @@ export function DetailPhotosSection({
   storefrontId: string;
 }) {
   return (
-    <SectionCard
-      title="Photos"
-      body="Photos are shown here so the main listing stays easy to scan."
-    >
+    <SectionCard title="Photos">
       <ScrollView
         horizontal
         contentContainerStyle={styles.photoRow}

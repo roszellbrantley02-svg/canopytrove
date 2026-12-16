@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AppUiIcon } from '../icons/AppUiIcon';
 import { colors, fontFamilies, radii, spacing, typography } from '../theme/tokens';
 import type { OcmVerification } from '../types/storefrontBaseTypes';
@@ -44,9 +45,6 @@ export function LicensedBadge({
   if (!dynamicallyVerified && !isVerifiedFallback) return null;
 
   const freshness = dynamicallyVerified ? formatAsOf(verification?.asOf) : null;
-  const subtitle = freshness
-    ? `Per OCM public records, updated ${freshness}.`
-    : 'Per OCM public records.';
   const accessibilityLabel = freshness
     ? `Verified licensed dispensary per OCM public records, updated ${freshness}`
     : 'Verified licensed dispensary per OCM public records';
@@ -58,51 +56,60 @@ export function LicensedBadge({
         accessibilityLabel="Verified licensed per OCM public records"
         style={styles.inlinePill}
       >
-        <AppUiIcon name="shield-checkmark-outline" size={12} color={colors.primary} />
-        <Text style={styles.inlineText}>Verified licensed</Text>
+        <AppUiIcon name="shield-checkmark" size={12} color={colors.primary} />
+        <Text style={styles.inlineText}>Licensed</Text>
       </View>
     );
   }
 
   return (
-    <View accessibilityRole="summary" accessibilityLabel={accessibilityLabel} style={styles.card}>
-      <View style={styles.row}>
+    <LinearGradient
+      colors={['rgba(0, 245, 140, 0.13)', 'rgba(8, 16, 13, 0.9)']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.card}
+    >
+      <View
+        accessibilityRole="summary"
+        accessibilityLabel={accessibilityLabel}
+        style={styles.row}
+      >
         <View style={styles.iconWell}>
-          <AppUiIcon name="shield-checkmark-outline" size={18} color={colors.primary} />
+          <AppUiIcon name="shield-checkmark" size={20} color="#7CFFC4" />
         </View>
         <View style={styles.copy}>
-          <Text style={styles.title}>Verified licensed</Text>
-          <Text style={styles.subtitle}>{subtitle}</Text>
+          <Text style={styles.kicker}>OCM Public Records</Text>
+          <Text style={styles.title}>Verified licensed dispensary</Text>
+          {verification?.licenseNumber ? (
+            <Text numberOfLines={1} ellipsizeMode="middle" style={styles.metaValue}>
+              License {verification.licenseNumber}
+            </Text>
+          ) : null}
         </View>
+        {freshness ? (
+          <View style={styles.freshPill}>
+            <Text numberOfLines={1} style={styles.freshPillText}>
+              Updated {freshness}
+            </Text>
+          </View>
+        ) : null}
       </View>
-      {verification?.licenseNumber ? (
-        <View style={styles.metaRow}>
-          <Text style={styles.metaLabel}>License</Text>
-          <Text style={styles.metaValue} numberOfLines={1} ellipsizeMode="middle">
-            {verification.licenseNumber}
-          </Text>
-        </View>
-      ) : null}
-      {verification?.licenseType ? (
-        <View style={styles.metaRow}>
-          <Text style={styles.metaLabel}>Type</Text>
-          <Text style={styles.metaValue} numberOfLines={1}>
-            {verification.licenseType}
-          </Text>
-        </View>
-      ) : null}
-    </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: 'rgba(0, 245, 140, 0.06)',
-    borderColor: colors.borderStrong,
+    borderColor: 'rgba(0, 245, 140, 0.30)',
     borderWidth: 1,
-    borderRadius: radii.md,
+    borderRadius: radii.xl,
     padding: spacing.lg,
-    gap: spacing.sm,
+    shadowColor: colors.primary,
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 7,
+    overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
@@ -110,10 +117,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   iconWell: {
-    width: 36,
-    height: 36,
-    borderRadius: radii.sm,
-    backgroundColor: 'rgba(0, 245, 140, 0.12)',
+    width: 42,
+    height: 42,
+    borderRadius: radii.lg,
+    backgroundColor: 'rgba(0, 245, 140, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(0, 245, 140, 0.38)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -121,36 +130,40 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  title: {
+  kicker: {
     fontFamily: fontFamilies.bodyBold,
-    fontSize: typography.body,
-    color: colors.text,
-  },
-  subtitle: {
-    fontFamily: fontFamilies.body,
-    fontSize: typography.caption,
-    color: colors.textMuted,
-  },
-  metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: spacing.xs,
-  },
-  metaLabel: {
-    fontFamily: fontFamilies.bodyMedium,
-    fontSize: typography.caption,
-    color: colors.textSoft,
-    letterSpacing: 0.4,
+    fontSize: 9.5,
+    letterSpacing: 1.1,
+    color: colors.primary,
     textTransform: 'uppercase',
+  },
+  title: {
+    fontFamily: fontFamilies.display,
+    fontSize: 16,
+    lineHeight: 20,
+    letterSpacing: -0.2,
+    color: colors.text,
   },
   metaValue: {
     fontFamily: fontFamilies.bodyMedium,
     fontSize: typography.caption,
-    color: colors.text,
-    flexShrink: 1,
-    marginLeft: spacing.md,
-    maxWidth: '70%',
+    color: colors.textMuted,
+    letterSpacing: 0.3,
+  },
+  freshPill: {
+    alignSelf: 'flex-start',
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
+    backgroundColor: 'rgba(0, 245, 140, 0.10)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(0, 245, 140, 0.30)',
+  },
+  freshPillText: {
+    fontFamily: fontFamilies.bodyMedium,
+    fontSize: 10.5,
+    letterSpacing: 0.3,
+    color: '#8FF2C3',
   },
   inlinePill: {
     flexDirection: 'row',
