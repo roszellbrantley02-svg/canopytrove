@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { serverConfig } from '../config';
 import { recordAbuseSignal } from '../http/abuseScoring';
 import { createRateLimitMiddleware } from '../http/rateLimit';
+import { disableRequestTimeout, createRequestTimeoutMiddleware } from '../http/requestTimeout';
 import { createUserRateLimitMiddleware } from '../http/userRateLimit';
 import { parseOwnerAiDraftBody, parseReviewIdParam } from '../http/validation';
 import {
@@ -28,6 +29,14 @@ const ownerAiUserRateLimiter = createUserRateLimitMiddleware({
   max: serverConfig.ownerAiUserRateLimitPerMinute,
   persistent: true,
 });
+
+// The global 30s request timeout fires mid-generation for the local model:
+// uncensored Qwen4-35B-A3B at ~21 tok/s can spend 30s+ on an action plan once
+// leaked thinking tokens are included (the service's own fetch budget is 45s).
+// Swap in a 60s timeout for owner-AI routes so Cloud Run's 300s ceiling — not
+// the app-level guard — remains the hard limit.
+ownerPortalAiRoutes.use('/owner-portal/ai', disableRequestTimeout());
+ownerPortalAiRoutes.use('/owner-portal/ai', createRequestTimeoutMiddleware(60_000));
 
 ownerPortalAiRoutes.use(
   '/owner-portal/ai',
