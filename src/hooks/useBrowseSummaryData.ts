@@ -52,9 +52,14 @@ export function useBrowseSummaries(
   );
   const cachedPage =
     offset === 0 ? getCachedBrowseSummarySnapshot(resolvedQuery, sortKey, limit) : null;
-  // If no cached page, try the cross-tab shared pool for instant UI
+  // If no cached page, try the cross-tab shared pool for instant UI.
+  // Skip it when deliveriesOnly is active and there's no delivery-specific
+  // snapshot — the warm pool was primed from an unfiltered browse fetch, so
+  // serving it would flash ~8 non-delivering shops before the live filtered
+  // response arrives (~200ms later).
+  const skipWarmPool = Boolean(resolvedQuery.deliveriesOnly) && !cachedPage;
   const warmPage = useMemo<BrowseSummaryResult | null>(() => {
-    if (cachedPage || offset !== 0) {
+    if (cachedPage || offset !== 0 || skipWarmPool) {
       return null;
     }
     const warmItems = getWarmSharedSummaries(limit);
@@ -62,7 +67,7 @@ export function useBrowseSummaries(
       return null;
     }
     return { items: warmItems, total: warmItems.length, limit, offset: 0, hasMore: true };
-  }, [cachedPage, limit, offset]);
+  }, [cachedPage, limit, offset, skipWarmPool]);
   const initialPage = cachedPage ?? warmPage;
   const [data, setData] = useState<BrowseSummaryResult>(() =>
     enabled
@@ -108,8 +113,12 @@ export function useBrowseSummaries(
     let alive = true;
     const cached =
       offset === 0 ? getCachedBrowseSummarySnapshot(resolvedQuery, sortKey, limit) : null;
-    // Use warm shared pool as fallback before going to AsyncStorage / API
-    const warmFallback = !cached && offset === 0 ? getWarmSharedSummaries(limit) : [];
+    // Use warm shared pool as fallback before going to AsyncStorage / API.
+    // Same guard as the initial-state path above: skip when deliveriesOnly is
+    // active without a matching snapshot, otherwise unfiltered items flash.
+    const allowWarmFallback = !resolvedQuery.deliveriesOnly || Boolean(cached);
+    const warmFallback =
+      !cached && offset === 0 && allowWarmFallback ? getWarmSharedSummaries(limit) : [];
     const initialData: BrowseSummaryResult | null = cached
       ? cached
       : warmFallback.length
