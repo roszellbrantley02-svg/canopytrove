@@ -174,3 +174,27 @@ test('falls back when the response is only a think block', async () => {
 
   assert.equal(plan.usedFallback, true);
 });
+
+test('trims over-length reasoning at a mid-sentence clause comma', async () => {
+  // Measured failure mode on qwen4-35b-a3b-uncensored: structurally perfect
+  // payloads whose expository fields run ~2x the cap with no sentence end or
+  // terminal punctuation inside the window. The trim now cuts at the last comma
+  // past half the cap instead of rejecting the whole draft.
+  const longSummary =
+    'The storefront shows zero followers and no promotion is live, so the primary objective is discovery rather than retention, which means the offer should lead with a concrete reason to walk in this week and avoid loyalty framing that presumes an existing audience';
+
+  mockLmStudioResponse(
+    JSON.stringify({
+      headline: 'Fix service speed',
+      summary: longSummary,
+      priorities: [{ title: 'Answer reviews', body: 'Reply and name a fix.', tone: 'warning' }],
+    }),
+  );
+
+  const plan = await getOwnerAiActionPlan('owner-clause-trim-test');
+
+  assert.equal(plan.usedFallback, false);
+  assert.ok(plan.summary.length <= 260, `summary length ${plan.summary.length}`);
+  // Clause cut ends at a comma (kept), never mid-word.
+  assert.match(plan.summary.trimEnd(), /,$/);
+});

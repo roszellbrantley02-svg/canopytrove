@@ -240,6 +240,14 @@ function trimToWordBoundary(
     return text.slice(0, Math.max(...sentenceEnds)).trim();
   }
 
+  // Mid-sentence clause end: the last comma inside the cap. Small models blow
+  // past character limits constantly but write in well-punctuated clauses, so a
+  // comma cut usually lands on a complete phrase ("..., designed to convert ...").
+  const lastComma = window.lastIndexOf(',');
+  if (lastComma > maxLength * 0.5) {
+    return text.slice(0, lastComma).trim();
+  }
+
   const lastSpace = window.lastIndexOf(' ');
   if (lastSpace > 0 && /[.!?,]$/.test(text.slice(0, lastSpace).trim())) {
     return text.slice(0, lastSpace).trim();
