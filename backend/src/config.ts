@@ -119,6 +119,18 @@ export function getTransactionalEmailRuntimeConfig(): TransactionalEmailRuntimeC
 
 const transactionalEmailRuntimeConfig = getTransactionalEmailRuntimeConfig();
 
+// Owner-portal AI provider. Defaults to OpenAI; can be pointed at any
+// OpenAI-compatible server (e.g., an LM Studio box running Qwen3-4B-Instruct,
+// exposed via tunnel). When OWNER_AI_BASE_URL is set to something other than
+// api.openai.com the service drops `response_format: json_object` (many local
+// servers reject it) and relaxes the API-key requirement.
+const ownerAiBaseUrl =
+  readConfiguredValue(process.env.OWNER_AI_BASE_URL) ?? 'https://api.openai.com';
+
+function isDefaultOpenAiEndpoint() {
+  return ownerAiBaseUrl.replace(/\/+$/, '') === 'https://api.openai.com';
+}
+
 export const serverConfig = {
   // Cloud Run injects PORT=8080; local dev defaults to 4100. Guard against a
   // malformed value (e.g. PORT="abc" → NaN) which would make app.listen bind
@@ -141,6 +153,13 @@ export const serverConfig = {
   adminApiKey: readConfiguredValue(process.env.ADMIN_API_KEY),
   openAiApiKey: readConfiguredValue(process.env.OPENAI_API_KEY),
   openAiModel: readConfiguredValue(process.env.OPENAI_MODEL) ?? 'gpt-4o-mini',
+  // Owner-AI endpoint override (see ownerAiBaseUrl above). Key falls back to
+  // the OpenAI key so a single-key setup keeps working.
+  ownerAiBaseUrl,
+  ownerAiApiKey:
+    readConfiguredValue(process.env.OPEN_AI_API_KEY) ??
+    readConfiguredValue(process.env.OPENAI_API_KEY),
+  ownerAiSupportsJsonResponseFormat: isDefaultOpenAiEndpoint(),
   emailDeliveryProvider: transactionalEmailRuntimeConfig.emailDeliveryProvider,
   resendApiKey: transactionalEmailRuntimeConfig.resendApiKey,
   resendWebhookSecret: transactionalEmailRuntimeConfig.resendWebhookSecret,

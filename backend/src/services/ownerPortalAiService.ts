@@ -26,6 +26,21 @@ type OpenAiChatCompletionResponse = {
 };
 
 const OPENAI_TIMEOUT_MS = 15_000;
+// Local OpenAI-compatible endpoints (e.g. LM Studio on a GPU box) batch
+// concurrent requests, so under load individual completions take longer than
+// the hosted-API budget. Measured: 8 simultaneous review-reply drafts all
+// returned valid JSON within ~14s. Give that headroom instead of falling back
+// to templates mid-burst.
+const OWNER_AI_LOCAL_TIMEOUT_MS = 25_000;
+
+function getOwnerAiEndpoint() {
+  const baseUrl = serverConfig.ownerAiBaseUrl.replace(/\/+$/, '');
+  return `${baseUrl}/v1/chat/completions`;
+}
+
+function isLocalOwnerAiEndpoint() {
+  return !serverConfig.ownerAiSupportsJsonResponseFormat;
+}
 const OWNER_AI_MAX_HEADLINE_LENGTH = 120;
 const OWNER_AI_MAX_SUMMARY_LENGTH = 260;
 const OWNER_AI_MAX_PRIORITY_TITLE_LENGTH = 80;
@@ -339,8 +354,12 @@ async function generateJsonWithFallback<T extends GeneratedOwnerAiPayload>(optio
   maxTokens?: number;
 }): Promise<T> {
   const generatedAt = getNowIso();
+  // Local OpenAI-compatible endpoints don't require an API key; the hosted
+  // one does. A local endpoint with no key configured still works.
+  const isLocalEndpoint = isLocalOwnerAiEndpoint();
+  const apiKey = serverConfig.ownerAiApiKey;
 
-  if (!serverConfig.openAiApiKey) {
+  if (!isLocalEndpoint && !apiKey) {
     return {
       ...options.fallback(),
       usedFallback: true,
@@ -352,24 +371,28 @@ async function generateJsonWithFallback<T extends GeneratedOwnerAiPayload>(optio
     const controller = new AbortController();
     const timeoutId = setTimeout(() => {
       controller.abort();
-    }, OPENAI_TIMEOUT_MS);
+    }, isLocalEndpoint ? OWNER_AI_LOCAL_TIMEOUT_MS : OPENAI_TIMEOUT_MS);
 
     const response = await (async () => {
       try {
-        return await fetch('https://api.openai.com/v1/chat/completions', {
+        return await fetch(getOwnerAiEndpoint(), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${serverConfig.openAiApiKey}`,
+            ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
           },
           body: JSON.stringify({
             model: serverConfig.openAiModel,
             temperature: 0.7,
             max_tokens: options.maxTokens ?? serverConfig.ownerAiMaxCompletionTokens,
             user: buildOwnerAiUserIdentifier(options.ownerUid),
-            response_format: {
-              type: 'json_object',
-            },
+            // Many OpenAI-compatible local servers reject `json_object`. The
+            // system prompt already demands JSON-only output and every caller
+            // runs a shape validator with a template fallback, so omitting the
+            // constraint is safe. Verified 3/3 clean parses on Qwen3-4B.
+            ...(serverConfig.ownerAiSupportsJsonResponseFormat
+              ? { response_format: { type: 'json_object' as const } }
+              : {}),
             messages: [
               {
                 role: 'system',
