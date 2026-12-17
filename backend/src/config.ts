@@ -120,7 +120,10 @@ export function getTransactionalEmailRuntimeConfig(): TransactionalEmailRuntimeC
 const transactionalEmailRuntimeConfig = getTransactionalEmailRuntimeConfig();
 
 export const serverConfig = {
-  port: Number(process.env.PORT || 4100),
+  // Cloud Run injects PORT=8080; local dev defaults to 4100. Guard against a
+  // malformed value (e.g. PORT="abc" → NaN) which would make app.listen bind
+  // a random ephemeral port and silently break health checks.
+  port: parsePositiveInteger(process.env.PORT, 4100),
   trustProxyHops: parsePositiveInteger(process.env.TRUST_PROXY_HOPS, 1),
   corsOrigin: parseCorsOrigin(process.env.CORS_ORIGIN),
   rateLimitPepper: readConfiguredValue(process.env.RATE_LIMIT_PEPPER),

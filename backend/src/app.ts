@@ -73,9 +73,67 @@ import { parseStorefrontIdParam } from './http/validation';
 import { ensureProfileWriteAccess } from './services/profileAccessService';
 import { checkCommunityVelocity } from './http/communityVelocityGuard';
 import { assertSecureServerConfig, serverConfig } from './config';
-import { hasBackendFirebaseConfig } from './firebase';
+import { hasBackendFirebaseConfig, getBackendFirebaseDb } from './firebase';
 import { backendStorefrontSourceStatus } from './sources';
 import { isShuttingDown } from './observability/shutdownState';
+
+// --- Readiness probe ------------------------------------------------------
+// /readyz used to check `activeMode === 'firestore' || 'mock'`, which was
+// true whenever the source resolved at boot — i.e. always. A Firestore
+// credentials or network failure still reported "ready". Now we do a real
+// (cheap) round-trip: one limit-1 doc get against storefront_summaries,
+// raced against a timeout. Results are cached for READYZ_PROBE_CACHE_MS so
+// Cloud Run's frequent health-check hits don't multiply Firestore reads;
+// failures cache too, but only briefly, so recovery is picked up quickly.
+
+const READYZ_PROBE_TIMEOUT_MS = 3_000;
+const READYZ_PROBE_CACHE_MS = 5_000;
+
+type ReadinessProbeResult = { ready: true } | { ready: false; reason: string };
+
+let readinessProbeCache: { result: ReadinessProbeResult; expiresAt: number } | null = null;
+
+async function probeFirestoreReadiness(): Promise<ReadinessProbeResult> {
+  if (readinessProbeCache && readinessProbeCache.expiresAt > Date.now()) {
+    return readinessProbeCache.result;
+  }
+
+  // Mock mode has no Firestore dependency by definition — keep the old
+  // behavior of reporting ready without a probe.
+  const activeMode = backendStorefrontSourceStatus.activeMode;
+  let result: ReadinessProbeResult;
+  if (activeMode === 'mock') {
+    result = { ready: true };
+  } else {
+    const db = getBackendFirebaseDb();
+    if (!db) {
+      result = { ready: false, reason: 'source-unavailable' };
+    } else {
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          db.collection('storefront_summaries').limit(1).get(),
+          new Promise<never>((_resolve, reject) => {
+            timeoutId = setTimeout(() => {
+              reject(new Error('readiness probe timed out'));
+            }, READYZ_PROBE_TIMEOUT_MS);
+          }),
+        ]);
+        result = { ready: true };
+      } catch (err) {
+        logger.warn('readyz probe failed', {
+          err: err instanceof Error ? err.message : String(err),
+        });
+        result = { ready: false, reason: 'firestore-probe-failed' };
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+    }
+  }
+
+  readinessProbeCache = { result, expiresAt: Date.now() + READYZ_PROBE_CACHE_MS };
+  return result;
+}
 
 function shouldBypassAbuseGate(method: string) {
   const normalizedMethod = method.toUpperCase();
@@ -309,18 +367,12 @@ export function createApp() {
       return;
     }
 
-    try {
-      const firestoreReady =
-        backendStorefrontSourceStatus.activeMode === 'firestore' ||
-        backendStorefrontSourceStatus.activeMode === 'mock';
-      if (!firestoreReady) {
-        response.status(503).json({ status: 'not ready', reason: 'source-unavailable' });
-        return;
-      }
-      response.status(200).json({ status: 'ready' });
-    } catch {
-      response.status(503).json({ status: 'not ready', reason: 'internal' });
+    const firestoreReady = await probeFirestoreReadiness();
+    if (!firestoreReady.ready) {
+      response.status(503).json({ status: 'not ready', reason: firestoreReady.reason });
+      return;
     }
+    response.status(200).json({ status: 'ready' });
   });
 
   // Public health check — safe, no infrastructure details

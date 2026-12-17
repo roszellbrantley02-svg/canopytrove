@@ -48,6 +48,34 @@ import {
 
 const SUMMARY_GOOGLE_ENRICHMENT_TIMEOUT_MS = 1_500;
 const SUMMARY_DETAIL_FALLBACK_TIMEOUT_MS = 400;
+
+/**
+ * Run the three listing enrichment passes (OCM verification, payment
+ * methods, route heat) concurrently instead of sequentially. Each pass:
+ *   - reads only base summary fields (never another pass's output),
+ *   - writes exactly one disjoint field (`ocmVerification`,
+ *     `paymentMethods`, `routeStartsPerHour`),
+ *   - preserves input order and length, and is fail-soft internally.
+ * So the three results can be zipped index-by-index: each pass returns
+ * either the original item or a shallow copy with its field added, and
+ * spreading all three in sequence merges every field onto one object.
+ */
+async function attachSummaryEnrichments<T extends StorefrontSummaryApiDocument>(
+  items: T[],
+): Promise<T[]> {
+  const [withOcm, withPayments, withHeat] = await Promise.all([
+    attachOcmVerificationToSummaries(items),
+    attachPaymentMethodsToSummaries(items),
+    attachRouteHeatToSummaries(items),
+  ]);
+
+  return items.map((item, index) => ({
+    ...item,
+    ...withOcm[index],
+    ...withPayments[index],
+    ...withHeat[index],
+  }));
+}
 const DETAIL_BASE_TIMEOUT_MS = 2_500;
 const DETAIL_QUERY_TIMEOUT_MS = 1_500;
 const DETAIL_ENHANCEMENT_TIMEOUT_MS = 1_500;
@@ -401,13 +429,11 @@ export async function getStorefrontSummaries(
   //   prewarmGooglePlacesEnrichmentForSummaries(payload.items, Math.min(limit, 3));
   // }
 
-  const itemsWithOcm = await attachOcmVerificationToSummaries(payload.items);
-  const itemsWithPayments = await attachPaymentMethodsToSummaries(itemsWithOcm);
-  const itemsWithHeat = await attachRouteHeatToSummaries(itemsWithPayments);
+  const enrichedItems = await attachSummaryEnrichments(payload.items);
 
   return {
     ...payload,
-    items: itemsWithHeat,
+    items: enrichedItems,
   };
 }
 
@@ -431,9 +457,7 @@ export async function getStorefrontSummariesByIds(
   const items = enhancedResults.flatMap((result) =>
     result.status === 'fulfilled' ? [result.value] : [],
   );
-  const withOcm = await attachOcmVerificationToSummaries(items);
-  const withPayments = await attachPaymentMethodsToSummaries(withOcm);
-  return attachRouteHeatToSummaries(withPayments);
+  return attachSummaryEnrichments(items);
 }
 
 export async function resolveStorefrontBySlug(slug: string) {

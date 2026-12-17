@@ -10,6 +10,112 @@ import { listProfiles } from './profileService';
 
 const USERS_COLLECTION = 'users';
 
+// --- Leaderboard assembly cache --------------------------------------------
+// Every request used to re-read up to 5,000 profiles + 5,000 gamification
+// states + all owner/admin UIDs and redo the dedupe/sort in JS. The board
+// only needs to be fresh within a minute or two (points accrue from reviews
+// and routes), so we cache the fully assembled entry list briefly. Rank
+// lookups reuse the same cache, making them O(1) instead of rebuilding the
+// whole board per call.
+
+const LEADERBOARD_CACHE_TTL_MS = 60_000;
+
+type LeaderboardCacheEntry = {
+  entries: GamificationLeaderboardEntryApiDocument[];
+  expiresAt: number;
+};
+
+let leaderboardCache: LeaderboardCacheEntry | null = null;
+let leaderboardInFlight: Promise<GamificationLeaderboardEntryApiDocument[]> | null = null;
+
+function buildSortedEntries(
+  profiles: AppProfileApiDocument[],
+  gamificationStates: StorefrontGamificationStateApiDocument[],
+  ownerAccountIds: Set<string>,
+): GamificationLeaderboardEntryApiDocument[] {
+  const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
+
+  // Exclude owners and admins — the leaderboard is for regular users only.
+  const nonOwnerStates = gamificationStates.filter((state) => {
+    const profile = profileById.get(state.profileId);
+    const accountId = profile?.accountId ?? null;
+    return !accountId || !ownerAccountIds.has(accountId);
+  });
+
+  const deduplicatedStates = deduplicateByAccount(nonOwnerStates, profileById);
+
+  return deduplicatedStates
+    .slice()
+    .sort((left, right) => {
+      if (right.totalPoints !== left.totalPoints) {
+        return right.totalPoints - left.totalPoints;
+      }
+
+      if (right.level !== left.level) {
+        return right.level - left.level;
+      }
+
+      if (right.badges.length !== left.badges.length) {
+        return right.badges.length - left.badges.length;
+      }
+
+      return left.joinedDate.localeCompare(right.joinedDate);
+    })
+    .map<GamificationLeaderboardEntryApiDocument>((state, index) => {
+      const profile = profileById.get(state.profileId);
+
+      return {
+        profileId: state.profileId,
+        displayName: profile?.displayName ?? null,
+        profileKind: profile?.kind ?? 'anonymous',
+        totalPoints: state.totalPoints,
+        level: state.level,
+        badgeCount: state.badges.length,
+        totalReviews: state.totalReviews,
+        totalPhotos: state.totalPhotos,
+        dispensariesVisited: state.dispensariesVisited,
+        totalRoutesStarted: state.totalRoutesStarted,
+        rank: index + 1,
+        updatedAt: profile?.updatedAt ?? state.lastActiveDate ?? state.joinedDate,
+      };
+    });
+}
+
+async function loadSortedEntries(): Promise<GamificationLeaderboardEntryApiDocument[]> {
+  if (leaderboardCache && leaderboardCache.expiresAt > Date.now()) {
+    return leaderboardCache.entries;
+  }
+
+  if (leaderboardInFlight) {
+    return leaderboardInFlight;
+  }
+
+  leaderboardInFlight = (async () => {
+    const [profiles, gamificationStates, ownerAccountIds] = await Promise.all([
+      listProfiles(5000),
+      listGamificationStates(5000),
+      loadOwnerAccountIds(),
+    ]);
+
+    const entries = buildSortedEntries(profiles, gamificationStates, ownerAccountIds);
+    leaderboardCache = {
+      entries,
+      expiresAt: Date.now() + LEADERBOARD_CACHE_TTL_MS,
+    };
+    return entries;
+  })().finally(() => {
+    leaderboardInFlight = null;
+  });
+
+  return leaderboardInFlight;
+}
+
+/** Test-only: drop the assembly cache between cases. */
+export function clearLeaderboardCacheForTests(): void {
+  leaderboardCache = null;
+  leaderboardInFlight = null;
+}
+
 function normalizeLimit(limit: number | undefined) {
   if (!Number.isFinite(limit)) {
     return 25;
@@ -159,58 +265,7 @@ export async function getLeaderboard(
   limit?: number,
   offset?: number,
 ): Promise<GamificationLeaderboardApiResponse> {
-  const [profiles, gamificationStates, ownerAccountIds] = await Promise.all([
-    listProfiles(5000),
-    listGamificationStates(5000),
-    loadOwnerAccountIds(),
-  ]);
-
-  const profileById = new Map(profiles.map((profile) => [profile.id, profile]));
-
-  // Exclude owners and admins — the leaderboard is for regular users only.
-  const nonOwnerStates = gamificationStates.filter((state) => {
-    const profile = profileById.get(state.profileId);
-    const accountId = profile?.accountId ?? null;
-    return !accountId || !ownerAccountIds.has(accountId);
-  });
-
-  const deduplicatedStates = deduplicateByAccount(nonOwnerStates, profileById);
-
-  const sortedEntries = deduplicatedStates
-    .slice()
-    .sort((left, right) => {
-      if (right.totalPoints !== left.totalPoints) {
-        return right.totalPoints - left.totalPoints;
-      }
-
-      if (right.level !== left.level) {
-        return right.level - left.level;
-      }
-
-      if (right.badges.length !== left.badges.length) {
-        return right.badges.length - left.badges.length;
-      }
-
-      return left.joinedDate.localeCompare(right.joinedDate);
-    })
-    .map<GamificationLeaderboardEntryApiDocument>((state, index) => {
-      const profile = profileById.get(state.profileId);
-
-      return {
-        profileId: state.profileId,
-        displayName: profile?.displayName ?? null,
-        profileKind: profile?.kind ?? 'anonymous',
-        totalPoints: state.totalPoints,
-        level: state.level,
-        badgeCount: state.badges.length,
-        totalReviews: state.totalReviews,
-        totalPhotos: state.totalPhotos,
-        dispensariesVisited: state.dispensariesVisited,
-        totalRoutesStarted: state.totalRoutesStarted,
-        rank: index + 1,
-        updatedAt: profile?.updatedAt ?? state.lastActiveDate ?? state.joinedDate,
-      };
-    });
+  const sortedEntries = await loadSortedEntries();
 
   const normalizedLimit = normalizeLimit(limit);
   const normalizedOffset = normalizeOffset(offset);
@@ -224,12 +279,12 @@ export async function getLeaderboard(
 }
 
 export async function getLeaderboardRank(profileId: string) {
-  const leaderboard = await getLeaderboard(5000, 0);
-  const entry = leaderboard.items.find((item) => item.profileId === profileId);
+  const entries = await loadSortedEntries();
+  const entry = entries.find((item) => item.profileId === profileId);
 
   return {
     profileId,
     rank: entry?.rank ?? 0,
-    total: leaderboard.total,
+    total: entries.length,
   };
 }
