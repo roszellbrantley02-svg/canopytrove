@@ -1,6 +1,26 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+// scripts/generate-city-landing-pages.mjs
+// Generates the /dispensaries/ city hub + one landing page per NY city with
+// meaningful storefront coverage. Every city page lists its real storefronts
+// (internal links), carries CollectionPage + ItemList + BreadcrumbList JSON-LD,
+// and cross-links to neighbouring cities. Storefront counts and hours are pulled
+// from the live enrichment feed so the pages never drift from the app.
+//
+// Shared head/header/footer, enrichment loading, schema helpers and sitemap
+// building live in scripts/seo-shared.mjs.
+
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  buildSitemap,
+  enrichRecords,
+  escapeHtml,
+  fetchEnrichmentMap,
+  formatNumber,
+  loadSeedRecords,
+  renderShell,
+  slugify,
+} from './seo-shared.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -12,221 +32,98 @@ const storefrontDataPath = path.join(
 );
 const publicPagesRoot = path.join(repoRoot, 'public-release-pages');
 const cityPagesRoot = path.join(publicPagesRoot, 'dispensaries');
-const lastUpdated = 'April 9, 2026';
+const mainSitemapPath = path.join(publicPagesRoot, 'sitemap.xml');
+const SITE_ORIGIN = 'https://canopytrove.com';
+const APP_ORIGIN = 'https://app.canopytrove.com';
+const lastUpdated = new Date().toISOString().slice(0, 10);
 
-const cityConfigs = [
-  {
-    city: 'New York',
-    slug: 'new-york',
-    label: 'New York, NY',
-    shortLabel: 'New York',
-    intro:
-      'New York, NY has the deepest Canopy Trove coverage in the state. This page gives people a direct starting point for comparing licensed storefronts in the city before they open the live web app.',
-  },
-  {
-    city: 'Brooklyn',
-    slug: 'brooklyn',
-    label: 'Brooklyn, NY',
-    shortLabel: 'Brooklyn',
-    intro:
-      'Brooklyn has one of the strongest storefront clusters in the state. This landing page helps people move from broad cannabis intent into a calmer licensed-dispensary comparison flow.',
-  },
-  {
-    city: 'Bronx',
-    slug: 'bronx',
-    label: 'Bronx, NY',
-    shortLabel: 'Bronx',
-    intro:
-      'Bronx storefront coverage is already large enough to support its own search landing page. The goal here is straightforward local intent: who is licensed, where they are, and where to go next.',
-  },
-  {
-    city: 'Buffalo',
-    slug: 'buffalo',
-    label: 'Buffalo, NY',
-    shortLabel: 'Buffalo',
-    intro:
-      'Buffalo gives Canopy Trove a strong upstate search surface. This page is designed for people looking for real licensed storefronts in Western New York without forcing them through a generic national marketplace pitch.',
-  },
-  {
-    city: 'Rochester',
-    slug: 'rochester',
-    label: 'Rochester, NY',
-    shortLabel: 'Rochester',
-    intro:
-      'Rochester already has enough verified storefront coverage to justify a direct city page. This page keeps the message simple: licensed storefronts, real details, and a clean jump into the live app.',
-  },
-  {
-    city: 'Albany',
-    slug: 'albany',
-    label: 'Albany, NY',
-    shortLabel: 'Albany',
-    intro:
-      'Albany is one of the clearest capital-region entry points for the product. This landing page is meant to capture city-level search intent and push that traffic into the real storefront experience.',
-  },
-  {
-    city: 'Syracuse',
-    slug: 'syracuse',
-    label: 'Syracuse, NY',
-    shortLabel: 'Syracuse',
-    intro:
-      'Syracuse rounds out the first set of city pages with a focused Central New York entry point. It keeps the public story centered on licensed discovery and real storefront comparison.',
-  },
-];
+// Minimum storefronts a city needs before it earns its own landing page.
+const MIN_STOREFRONTS_FOR_CITY_PAGE = 2;
 
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+// Hand-written intros for the flagship cities (kept from the original set);
+// auto-generated copy covers the long tail.
+const CITY_INTROS = {
+  'New York':
+    'New York, NY has the deepest Canopy Trove coverage in the state — a block-by-block map of licensed dispensaries from Lower Manhattan to the outer boroughs. Use this page as your starting point for comparing verified storefronts before you open the live app.',
+  Brooklyn:
+    'Brooklyn has one of the strongest licensed-dispensary clusters in the country. This page gathers the OCM-verified storefronts across the borough so you can compare locations, hours, and licenses in one place before you head out.',
+  Bronx:
+    'Bronx storefront coverage is deep enough to support its own search landing page. The goal here is straightforward local intent: who is licensed, where they are, and how to get there.',
+  Buffalo:
+    'Buffalo anchors Canopy Trove’s Western New York coverage. This page is built for people looking for real licensed storefronts across Buffalo and the surrounding counties without wading through a generic national marketplace.',
+  Rochester:
+    'Rochester has enough verified storefront coverage to justify a direct city page. Licensed dispensaries, real details, and a clean jump into the live web app.',
+  Albany:
+    'Albany is the clearest capital-region entry point for the product. This page captures city-level search intent across Albany and the greater Capital District and routes that traffic into the real storefront experience.',
+  Syracuse:
+    'Syracuse rounds out the Central New York entry point, keeping the public story centered on licensed discovery and real storefront comparison across the region.',
+};
+
+function autoIntro(cityLabel, shortLabel, count) {
+  return `Canopy Trove tracks ${formatNumber(count)} OCM-verified licensed ${count === 1 ? 'dispensary' : 'dispensaries'} in ${escapeHtml(cityLabel)}. Browse the verified storefronts below for real addresses and posted hours, or open the live web app for map view, reviews, and license verification.`;
 }
 
-function formatNumber(value) {
-  return new Intl.NumberFormat('en-US').format(value);
-}
-
-function loadStorefronts() {
-  const source = readFileSync(storefrontDataPath, 'utf8');
-  const exportMarker = source.indexOf('ocmVerifiedStorefrontRecords');
-  const arrayStart = source.indexOf('[', source.indexOf('=', exportMarker));
-  const arrayEnd = source.lastIndexOf('];');
-  if (arrayStart === -1 || arrayEnd === -1) {
-    throw new Error('Could not locate storefront record array in generated data file.');
-  }
-
-  return JSON.parse(source.slice(arrayStart, arrayEnd + 1));
-}
-
-function renderSharedHead({ title, description, canonical }) {
-  return `    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeHtml(title)}</title>
-    <meta name="description" content="${escapeHtml(description)}" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="${escapeHtml(canonical)}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="${escapeHtml(title)}" />
-    <meta property="og:description" content="${escapeHtml(description)}" />
-    <meta property="og:url" content="${escapeHtml(canonical)}" />
-    <meta property="og:image" content="https://canopytrove.com/media/og-image.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${escapeHtml(title)}" />
-    <meta name="twitter:description" content="${escapeHtml(description)}" />
-    <meta name="twitter:image" content="https://canopytrove.com/media/og-image.png" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" href="/favicon.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/styles.css" />`;
-}
-
-function renderSharedHeader() {
-  return `      <header class="topbar">
-        <div class="container topbar-inner">
-          <a class="brand" href="/">
-            <span class="brand-mark" aria-hidden="true"></span>
-            <span class="brand-copy">
-              <span class="brand-title">Canopy Trove&#8482;</span>
-              <span class="brand-subtitle">Where legal cannabis feels chosen.</span>
-            </span>
-          </a>
-          <nav class="nav" aria-label="Canopy Trove public pages">
-            <a class="pill-link" href="/">Home</a>
-            <a class="pill-link" href="/dispensaries/">Cities</a>
-            <a class="pill-link" href="/about/">About</a>
-            <a class="pill-link" href="/support/">Support</a>
-            <a class="button-primary nav-cta" href="https://app.canopytrove.com">Open Web App</a>
-          </nav>
-          <button class="nav-toggle" aria-label="Open navigation" aria-expanded="false">
-            <span></span><span></span><span></span>
-          </button>
-        </div>
-      </header>`;
-}
-
-function renderSharedFooter() {
-  return `      <footer class="footer">
-        <div class="container">
-          <div class="footer-inner">
-            <div class="footer-brand">
-              <a class="brand footer-brand-link" href="/">
-                <span class="brand-mark" aria-hidden="true"></span>
-                <span class="brand-copy">
-                  <span class="brand-title">Canopy Trove&#8482;</span>
-                  <span class="brand-subtitle">Where legal cannabis feels chosen.</span>
-                </span>
-              </a>
-              <p class="footer-descriptor">Licensed dispensary discovery for adults in New York. Real storefront details, thoughtful reviews, and a calmer route into the live app.</p>
-              <p class="footer-legal">Adults 21+ where lawful. Licensed dispensaries only.</p>
-              <p class="footer-copy">&#169; 2026 Canopy Trove LLC. All rights reserved.</p>
-            </div>
-
-            <nav class="footer-nav" aria-label="Browse links">
-              <span class="footer-nav-label">Browse</span>
-              <a href="/dispensaries/">Cities</a>
-              <a href="/">Home</a>
-              <a href="https://app.canopytrove.com">Live Web App</a>
-              <a href="/storefronts/">Storefront Links</a>
-            </nav>
-
-            <nav class="footer-nav" aria-label="Company links">
-              <span class="footer-nav-label">Company</span>
-              <a href="/about/">About</a>
-              <a href="/privacy/">Privacy</a>
-              <a href="/terms/">Terms</a>
-              <a href="/community-guidelines/">Community Guidelines</a>
-            </nav>
-
-            <div class="footer-contact">
-              <span class="footer-nav-label">Contact</span>
-              <a href="/support/">Support</a>
-              <a href="mailto:askmehere@canopytrove.com">askmehere@canopytrove.com</a>
-              <a class="button-primary footer-cta" href="https://app.canopytrove.com">Open Web App</a>
-            </div>
-          </div>
-        </div>
-      </footer>`;
-}
-
-function renderShell({ title, description, canonical, body }) {
-  return `<!DOCTYPE html>
-<html lang="en">
-  <head>
-${renderSharedHead({ title, description, canonical })}
-  </head>
-  <body>
-    <div class="page-shell">
-${renderSharedHeader()}
-      <main>
-${body}
-      </main>
-${renderSharedFooter()}
-    </div>
-
-    <script src="/scripts.js"></script>
-  </body>
-</html>
-`;
+function renderStoreCard(store) {
+  const cityLabel = `${store.city}, ${store.state}`;
+  const addressBits = [store.addressLine1, cityLabel, store.zip].filter(Boolean).join(' · ');
+  const hoursLine =
+    Array.isArray(store.hours) && store.hours.length && store.hours[0] !== 'Hours not published yet'
+      ? `<span class="store-card-hours">Hours posted</span>`
+      : `<span class="store-card-hours">Hours not yet posted</span>`;
+  const siteLink = store.website
+    ? `<a class="inline-link" href="${escapeHtml(store.website)}" rel="noopener nofollow ugc" target="_blank">Website</a>`
+    : '';
+  return `              <article class="store-card">
+                <h3><a class="inline-link" href="/storefronts/${escapeHtml(store.id)}/">${escapeHtml(store.displayName)}</a></h3>
+                <p class="store-card-address">${escapeHtml(addressBits)}</p>
+                <p class="store-card-meta">${hoursLine}${siteLink ? ` · ${siteLink}` : ''}</p>
+              </article>`;
 }
 
 function renderCityCard(cityData) {
   const names = cityData.sampleNames.slice(0, 3).join(', ');
   return `              <a class="link-card" href="/dispensaries/${cityData.slug}/">
                 <h3>${escapeHtml(cityData.shortLabel)}</h3>
-                <p>Browse ${formatNumber(cityData.count)} licensed dispensaries in ${escapeHtml(cityData.label)} with real hours, reviews, and storefront links.</p>
+                <p>Browse ${formatNumber(cityData.count)} licensed ${cityData.count === 1 ? 'dispensary' : 'dispensaries'} in ${escapeHtml(cityData.label)} with real hours, reviews, and storefront links.</p>
                 <p><strong>Examples:</strong> ${escapeHtml(names)}</p>
                 <span class="cta-text">Open ${escapeHtml(cityData.shortLabel)} page</span>
               </a>`;
 }
 
-function renderHubPage(cityPages, statewideTotal) {
+function renderHubPage(cityPages, statewideTotal, cityCount) {
   const cards = cityPages.map(renderCityCard).join('\n');
   const topCities = cityPages
+    .slice(0, 20)
     .map(
       (cityPage) =>
-        `<li><a class="inline-link" href="/dispensaries/${cityPage.slug}/">${escapeHtml(cityPage.label)}</a> — ${formatNumber(cityPage.count)} storefronts</li>`,
+        `<li><a class="inline-link" href="/dispensaries/${cityPage.slug}/">${escapeHtml(cityPage.label)}</a> — ${formatNumber(cityPage.count)} ${cityPage.count === 1 ? 'storefront' : 'storefronts'}</li>`,
     )
     .join('\n');
+
+  const cityJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${SITE_ORIGIN}/dispensaries/`,
+        url: `${SITE_ORIGIN}/dispensaries/`,
+        name: 'Licensed Dispensaries in New York by City',
+        description: `Browse ${formatNumber(statewideTotal)} OCM-verified licensed dispensaries across New York, organized by city.`,
+        isPartOf: { '@type': 'WebSite', name: 'Canopy Trove', url: SITE_ORIGIN },
+      },
+      {
+        '@type': 'ItemList',
+        name: 'Canopy Trove city dispensary pages',
+        numberOfItems: cityPages.length,
+        itemListElement: cityPages.slice(0, 50).map((cityPage, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: `Licensed dispensaries in ${cityPage.label}`,
+          url: `${SITE_ORIGIN}/dispensaries/${cityPage.slug}/`,
+        })),
+      },
+    ],
+  };
 
   const body = `        <section class="hero">
           <div class="container">
@@ -235,10 +132,10 @@ function renderHubPage(cityPages, statewideTotal) {
                 <p class="eyebrow">Browse by city</p>
                 <h1>Licensed dispensaries in New York by city.</h1>
                 <p>
-                  Canopy Trove already tracks ${formatNumber(statewideTotal)} OCM-verified storefronts across New York. These city landing pages create direct entry points for the places where coverage is already strongest.
+                  Canopy Trove tracks ${formatNumber(statewideTotal)} OCM-verified storefronts across New York. These ${formatNumber(cityCount)} city pages create direct entry points for the places where coverage is strongest — each one lists the real licensed dispensaries with posted hours.
                 </p>
                 <div class="hero-actions">
-                  <a class="button-primary" href="https://app.canopytrove.com">Open Live Web App</a>
+                  <a class="button-primary" href="${APP_ORIGIN}">Open Live Web App</a>
                   <a class="button-secondary" href="/">Return Home</a>
                 </div>
               </div>
@@ -248,12 +145,12 @@ function renderHubPage(cityPages, statewideTotal) {
                   <span>Current New York statewide storefront count from the OCM verification feed.</span>
                 </div>
                 <div class="metric-tile">
-                  <strong>${formatNumber(cityPages.length)} city pages live</strong>
-                  <span>Focused city-level entry points tied to the strongest current coverage areas.</span>
+                  <strong>${formatNumber(cityCount)} city pages live</strong>
+                  <span>Every city with meaningful licensed-dispensary coverage gets its own page.</span>
                 </div>
                 <div class="metric-tile">
-                  <strong>Search intent, not filler</strong>
-                  <span>Each page is built from live storefront records so the public site can target local searches with real inventory behind it.</span>
+                  <strong>Real storefronts, not filler</strong>
+                  <span>Each page lists actual OCM-verified dispensaries with addresses and posted hours.</span>
                 </div>
               </div>
             </div>
@@ -266,7 +163,7 @@ function renderHubPage(cityPages, statewideTotal) {
               <p class="eyebrow">City pages</p>
               <h2>Start with the places where the product already has depth.</h2>
               <p>
-                These are the first city pages because they already have meaningful storefront coverage and real local search value.
+                Every city below clears the coverage bar for its own landing page, built from live storefront records.
               </p>
             </div>
 
@@ -285,14 +182,14 @@ ${cards}
                 <section class="section-card">
                   <h2>What the city hub is for</h2>
                   <p>
-                    The marketing site only had a handful of indexable pages before this. The city hub gives Google more public entry points tied to real storefront data instead of relying only on the app shell to rank.
+                    The city hub gives you a public entry point into every covered area in New York. Pick your city, see the licensed dispensaries with real addresses and hours, then jump into the live web app for map view, reviews, and license verification.
                   </p>
                 </section>
 
                 <section class="section-card">
                   <h2>What happens next</h2>
                   <p>
-                    As new cities build enough depth, they can be added to this hub without rewriting the entire public site. The app stays the product surface; these pages just make it easier for people to discover it from search.
+                    As new cities build enough depth, they automatically appear here. The app stays the product surface; these pages just make it easier to discover Canopy Trove from search.
                   </p>
                 </section>
               </div>
@@ -311,7 +208,7 @@ ${topCities}
                 <p>
                   Ready to browse the live data instead of the city summaries?
                 </p>
-                <p><a class="inline-link" href="https://app.canopytrove.com">Open the Canopy Trove web app</a></p>
+                <p><a class="inline-link" href="${APP_ORIGIN}">Open the Canopy Trove web app</a></p>
               </div>
             </aside>
           </div>
@@ -319,53 +216,60 @@ ${topCities}
 
   return renderShell({
     title: 'Licensed Dispensaries in New York by City | Canopy Trove',
-    description:
-      'Browse licensed dispensaries in New York by city. Explore real storefront coverage for New York, Brooklyn, Bronx, Buffalo, Rochester, Albany, and Syracuse.',
-    canonical: 'https://canopytrove.com/dispensaries/',
+    description: `Browse ${formatNumber(statewideTotal)} OCM-verified licensed dispensaries across New York by city. Real storefronts, posted hours, and license verification for ${formatNumber(cityCount)} cities.`,
+    canonical: `${SITE_ORIGIN}/dispensaries/`,
     body,
+    jsonLd: JSON.stringify(cityJsonLd),
   });
 }
 
 function renderCityPage(cityPage, cityPages, statewideTotal) {
   const otherCities = cityPages
     .filter((otherCity) => otherCity.slug !== cityPage.slug)
+    .slice(0, 24)
     .map(
       (otherCity) =>
         `                  <a href="/dispensaries/${otherCity.slug}/">${escapeHtml(otherCity.label)}</a>`,
     )
     .join('\n');
 
-  const sampleStores = cityPage.sampleNames
-    .map((name) => `                    <li>${escapeHtml(name)}</li>`)
-    .join('\n');
+  const storeCards = cityPage.stores.map(renderStoreCard).join('\n');
+  const intro = cityPage.intro;
+  const cityBrowseLink = `${APP_ORIGIN}/browse?q=${encodeURIComponent(cityPage.shortLabel)}`;
 
-  const featuredCards = [
-    {
-      title: 'Check the basics quickly',
-      copy: 'These pages are tuned for people who want licensed storefronts, real hours, and direct next steps without wading through marketplace clutter first.',
-    },
-    {
-      title: 'Move into the live app when ready',
-      copy: 'Once someone is ready to compare more deeply, the city page hands them straight into the live Canopy Trove web app for browse, storefront details, and reviews.',
-    },
-    {
-      title: 'Built from actual storefront coverage',
-      copy: 'The city pages are generated from the same verified storefront dataset that powers the app, so the public story and the real product surface stay aligned.',
-    },
-    {
-      title: 'Verify the shop or product on the spot',
-      copy: 'Once you walk in, the Verify tab in the live app cross-checks the shop license against the public OCM registry and resolves product QR codes to lab Certificate of Analysis details. Anonymous by default, no sign-in.',
-    },
-  ]
-    .map(
-      (card) => `              <article class="feature-card">
-                <h3>${escapeHtml(card.title)}</h3>
-                <p>${escapeHtml(card.copy)}</p>
-              </article>`,
-    )
-    .join('\n');
+  const cityJsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${SITE_ORIGIN}/dispensaries/${cityPage.slug}/`,
+        url: `${SITE_ORIGIN}/dispensaries/${cityPage.slug}/`,
+        name: `Licensed Dispensaries in ${cityPage.label}`,
+        description: cityPage.description,
+        isPartOf: { '@type': 'WebSite', name: 'Canopy Trove', url: SITE_ORIGIN },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Dispensaries', item: `${SITE_ORIGIN}/dispensaries/` },
+          { '@type': 'ListItem', position: 3, name: cityPage.label, item: `${SITE_ORIGIN}/dispensaries/${cityPage.slug}/` },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        name: `Licensed dispensaries in ${cityPage.label}`,
+        numberOfItems: Math.min(cityPage.stores.length, 60),
+        itemListElement: cityPage.stores.slice(0, 60).map((store, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: `${store.displayName} — ${store.city}, ${store.state}`,
+          url: `${SITE_ORIGIN}/storefronts/${store.id}/`,
+        })),
+      },
+    ],
+  };
 
-  const cityBrowseLink = `https://app.canopytrove.com/browse?q=${encodeURIComponent(cityPage.shortLabel)}`;
   const body = `        <section class="hero">
           <div class="container">
             <div class="hero-card">
@@ -373,7 +277,7 @@ function renderCityPage(cityPage, cityPages, statewideTotal) {
                 <p class="eyebrow"><a class="inline-link" href="/dispensaries/">Dispensaries by city</a> / ${escapeHtml(cityPage.label)}</p>
                 <h1>Licensed dispensaries in ${escapeHtml(cityPage.label)}.</h1>
                 <p>
-                  ${escapeHtml(cityPage.intro)}
+                  ${intro}
                 </p>
                 <div class="hero-actions">
                   <a class="button-primary" href="${escapeHtml(cityBrowseLink)}">Browse ${escapeHtml(cityPage.shortLabel)} in the Web App</a>
@@ -382,16 +286,16 @@ function renderCityPage(cityPage, cityPages, statewideTotal) {
               </div>
               <div class="hero-grid">
                 <div class="metric-tile">
-                  <strong>${formatNumber(cityPage.count)} licensed storefronts</strong>
+                  <strong>${formatNumber(cityPage.count)} licensed ${cityPage.count === 1 ? 'dispensary' : 'dispensaries'}</strong>
                   <span>Current Canopy Trove count for ${escapeHtml(cityPage.label)} from the verified OCM storefront dataset.</span>
                 </div>
                 <div class="metric-tile">
-                  <strong>${formatNumber(cityPage.sampleNames.length)} examples featured</strong>
-                  <span>${escapeHtml(cityPage.sampleNames.slice(0, 3).join(', '))}</span>
+                  <strong>${formatNumber(cityPage.withHours)} with posted hours</strong>
+                  <span>Storefronts with current operating hours pulled from live data.</span>
                 </div>
                 <div class="metric-tile">
                   <strong>${cityPage.coverageShare}% of statewide coverage</strong>
-                  <span>${escapeHtml(cityPage.shortLabel)} already represents a meaningful share of the public New York storefront coverage tracked by Canopy Trove.</span>
+                  <span>${escapeHtml(cityPage.shortLabel)} represents a meaningful share of the public New York storefront coverage tracked by Canopy Trove.</span>
                 </div>
               </div>
             </div>
@@ -401,15 +305,15 @@ function renderCityPage(cityPage, cityPages, statewideTotal) {
         <section class="section-block">
           <div class="container">
             <div class="section-heading">
-              <p class="eyebrow">Why this page exists</p>
-              <h2>${escapeHtml(cityPage.shortLabel)} is already a real entry point for the product.</h2>
+              <p class="eyebrow">Verified storefronts</p>
+              <h2>Every licensed dispensary in ${escapeHtml(cityPage.label)}.</h2>
               <p>
-                The public site now needs city-level pages that match actual storefront depth. ${escapeHtml(cityPage.shortLabel)} already clears that bar, so this page can compete for local licensed-dispensary searches while still routing people into the live app.
+                OCM-verified storefronts with real addresses. Click through for posted hours, license details, and directions — or open the live web app for map view and reviews.
               </p>
             </div>
 
-            <div class="feature-grid">
-${featuredCards}
+            <div class="store-card-grid">
+${storeCards}
             </div>
           </div>
         </section>
@@ -417,26 +321,16 @@ ${featuredCards}
         <section>
           <div class="container content-grid">
             <article class="document-card">
-              <h2>Featured licensed dispensaries in ${escapeHtml(cityPage.label)}</h2>
+              <h2>Visiting ${escapeHtml(cityPage.label)}</h2>
               <div class="document-meta">Updated: ${lastUpdated}</div>
-              <p class="document-intro">
-                These example storefronts come directly from the verified New York dispensary dataset Canopy Trove already uses. They are here to make the city page concrete, not to act like a marketplace catalog.
-              </p>
-
               <div class="content-stack">
                 <section class="section-card">
-                  <h2>Example storefronts</h2>
+                  <h2>What you can check on each storefront</h2>
                   <ul>
-${sampleStores}
-                  </ul>
-                </section>
-
-                <section class="section-card">
-                  <h2>What you can check next</h2>
-                  <ul>
-                    <li>storefront hours and whether the location appears open now</li>
-                    <li>ratings, review count, and real storefront details before you choose</li>
-                    <li>website and location links that move you toward the right storefront faster</li>
+                    <li>posted hours and whether the location appears open now</li>
+                    <li>street address, zip code, and a direct Google Maps link</li>
+                    <li>NY OCM license verification against the public dispensary registry</li>
+                    <li>ratings, review counts, and real storefront details in the live app</li>
                   </ul>
                 </section>
 
@@ -444,6 +338,13 @@ ${sampleStores}
                   <h2>How this fits the bigger site</h2>
                   <p>
                     Canopy Trove currently tracks ${formatNumber(statewideTotal)} verified storefronts statewide. The city pages are the public search layer; the live web app is still where deeper browsing, storefront detail, and review exploration happen.
+                  </p>
+                </section>
+
+                <section class="section-card">
+                  <h2>Verify before you go</h2>
+                  <p>
+                    Once you walk in, the Verify tab in the live app cross-checks the shop license against the public OCM registry and resolves product QR codes to lab Certificate of Analysis details. Anonymous by default, no sign-in.
                   </p>
                 </section>
               </div>
@@ -470,49 +371,157 @@ ${otherCities}
 
   return renderShell({
     title: `Licensed Dispensaries in ${cityPage.label} | Canopy Trove`,
-    description: `Browse ${formatNumber(cityPage.count)} licensed dispensaries in ${cityPage.label}. Compare real storefront coverage and jump into the live Canopy Trove web app.`,
-    canonical: `https://canopytrove.com/dispensaries/${cityPage.slug}/`,
+    description: `Browse ${formatNumber(cityPage.count)} licensed ${cityPage.count === 1 ? 'dispensary' : 'dispensaries'} in ${cityPage.label}. Real OCM-verified storefronts with posted hours, addresses, and license verification on Canopy Trove.`,
+    canonical: `${SITE_ORIGIN}/dispensaries/${cityPage.slug}/`,
     body,
+    jsonLd: JSON.stringify(cityJsonLd),
   });
 }
 
-function main() {
-  const storefronts = loadStorefronts();
+// ---- Static (non-city) pages that belong in the main sitemap ----
+const STATIC_SITEMAP_PAGES = [
+  { path: '/', changefreq: 'weekly', priority: '1.0' },
+  { path: '/about/', changefreq: 'monthly', priority: '0.8' },
+  { path: '/cannabis-tales/', changefreq: 'monthly', priority: '0.7' },
+  { path: '/dispensaries/', changefreq: 'weekly', priority: '0.9' },
+  { path: '/support/', changefreq: 'monthly', priority: '0.7' },
+  { path: '/privacy/', changefreq: 'monthly', priority: '0.5' },
+  { path: '/terms/', changefreq: 'monthly', priority: '0.5' },
+  { path: '/community-guidelines/', changefreq: 'monthly', priority: '0.5' },
+];
+
+function buildCityPageSet(storefronts) {
+  const byCity = new Map();
+  for (const record of storefronts) {
+    if (!record.city) continue;
+    if (!byCity.has(record.city)) byCity.set(record.city, []);
+    byCity.get(record.city).push(record);
+  }
+
+  const cityPages = [];
+  const usedSlugs = new Set();
+  for (const [city, stores] of byCity.entries()) {
+    if (stores.length < MIN_STOREFRONTS_FOR_CITY_PAGE) continue;
+    let slug = slugify(city);
+    // Guard against slug collisions (different cities → same slug).
+    let candidate = slug;
+    let n = 2;
+    while (usedSlugs.has(candidate)) {
+      candidate = `${slug}-${n}`;
+      n += 1;
+    }
+    usedSlugs.add(candidate);
+
+    const sortedStores = [...stores].sort(
+      (a, b) => (b.rating || 0) - (a.rating || 0) || a.displayName.localeCompare(b.displayName),
+    );
+    const withHours = sortedStores.filter(
+      (s) => Array.isArray(s.hours) && s.hours.length && s.hours[0] !== 'Hours not published yet',
+    ).length;
+
+    cityPages.push({
+      city,
+      slug: candidate,
+      label: `${city}, ${stores[0].state || 'NY'}`,
+      shortLabel: city,
+      count: stores.length,
+      withHours,
+      intro: CITY_INTROS[city] || autoIntro(`${city}, ${stores[0].state || 'NY'}`, city, stores.length),
+      description: `Browse ${formatNumber(stores.length)} licensed ${stores.length === 1 ? 'dispensary' : 'dispensaries'} in ${city}, ${stores[0].state || 'NY'}. Real OCM-verified storefronts with posted hours, addresses, and license verification.`,
+      sampleNames: [...new Set(stores.map((s) => s.displayName))].slice(0, 8),
+      stores: sortedStores,
+    });
+  }
+
+  cityPages.sort((a, b) => b.count - a.count || a.city.localeCompare(b.city));
+  for (const cp of cityPages) {
+    cp.coverageShare = Math.max(1, Math.round((cp.count / storefronts.length) * 100));
+  }
+  return cityPages;
+}
+
+function writeCitySitemap(cityPages, today) {
+  const cityEntries = cityPages.map((cp) => ({
+    loc: `${SITE_ORIGIN}/dispensaries/${cp.slug}/`,
+    lastmod: today,
+    changefreq: 'weekly',
+    priority: cp.count >= 10 ? '0.8' : '0.7',
+  }));
+  const staticEntries = STATIC_SITEMAP_PAGES.map((p) => ({
+    loc: `${SITE_ORIGIN}${p.path}`,
+    lastmod: today,
+    changefreq: p.changefreq,
+    priority: p.priority,
+  }));
+  // Merge, de-dupe by loc, keep hub + cities + statics.
+  const seen = new Set();
+  const merged = [];
+  for (const entry of [...staticEntries, ...cityEntries]) {
+    if (seen.has(entry.loc)) continue;
+    seen.add(entry.loc);
+    merged.push(entry);
+  }
+  writeFileSync(mainSitemapPath, buildSitemap(merged), 'utf8');
+  return merged.length;
+}
+
+async function main() {
+  const seed = loadSeedRecords(storefrontDataPath);
+  const { map } = await fetchEnrichmentMap();
+  const storefronts = enrichRecords(seed, map);
   const statewideTotal = storefronts.length;
 
-  const cityPages = cityConfigs.map((config) => {
-    const matches = storefronts.filter((record) => record.city === config.city);
-    if (matches.length === 0) {
-      throw new Error(`No storefront records found for ${config.city}.`);
-    }
-
-    const uniqueSampleNames = [...new Set(matches.map((record) => record.displayName))].slice(0, 8);
-    return {
-      ...config,
-      count: matches.length,
-      coverageShare: Math.max(1, Math.round((matches.length / statewideTotal) * 100)),
-      sampleNames: uniqueSampleNames,
-    };
-  });
+  const cityPages = buildCityPageSet(storefronts);
+  if (cityPages.length === 0) {
+    throw new Error('No city pages to generate — refusing to write an empty hub.');
+  }
 
   mkdirSync(cityPagesRoot, { recursive: true });
 
-  const hubHtml = renderHubPage(cityPages, statewideTotal);
+  // Hub
+  const hubHtml = renderHubPage(cityPages, statewideTotal, cityPages.length);
   writeFileSync(path.join(cityPagesRoot, 'index.html'), hubHtml, 'utf8');
+
+  // Clean stale city dirs that are no longer generated (preserve nothing but
+  // known city slugs; index.html is the hub, handled separately).
+  const desiredSlugs = new Set(cityPages.map((cp) => cp.slug));
+  let removedStale = 0;
+  for (const entry of readdirSafe(cityPagesRoot)) {
+    const full = path.join(cityPagesRoot, entry);
+    if (!statSafe(full)?.isDirectory()) continue;
+    if (!desiredSlugs.has(entry)) {
+      rmSafe(full);
+      removedStale += 1;
+    }
+  }
 
   for (const cityPage of cityPages) {
     const cityDir = path.join(cityPagesRoot, cityPage.slug);
     mkdirSync(cityDir, { recursive: true });
-    writeFileSync(
-      path.join(cityDir, 'index.html'),
-      renderCityPage(cityPage, cityPages, statewideTotal),
-      'utf8',
-    );
+    writeFileSync(path.join(cityDir, 'index.html'), renderCityPage(cityPage, cityPages, statewideTotal), 'utf8');
   }
 
+  const today = new Date().toISOString().slice(0, 10);
+  const sitemapCount = writeCitySitemap(cityPages, today);
+
+  const totalStoreLinks = cityPages.reduce((sum, cp) => sum + cp.stores.length, 0);
   console.log(
-    `Generated ${cityPages.length + 1} public dispensary landing pages in ${cityPagesRoot}`,
+    `Generated ${cityPages.length} city pages + hub in ${cityPagesRoot} (${removedStale} stale dirs removed).`,
   );
+  console.log(`  ${formatNumber(totalStoreLinks)} storefront links across city pages.`);
+  console.log(`  Refreshed sitemap.xml with ${sitemapCount} URLs.`);
+}
+
+// Minimal fs helpers (avoid extra imports at top for the few we need).
+import { readdirSync, statSync, rmSync } from 'node:fs';
+function readdirSafe(dir) {
+  try { return readdirSync(dir); } catch { return []; }
+}
+function statSafe(p) {
+  try { return statSync(p); } catch { return null; }
+}
+function rmSafe(p) {
+  try { rmSync(p, { recursive: true, force: true }); } catch { /* ignore */ }
 }
 
 main();

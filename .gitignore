@@ -72,3 +72,20 @@ competitive-brief-*.md
 package-lock.json.corrupt
 
 watcher-log.txt
+
+# Stray tooling artifacts (browser profile copy, npm cache, lint report)
+Microsoft/
+npm-cache/
+eslint-report.json
+
+# Stray NVIDIA DXCache created by a tool run (permission-denied on .nvph)
+AppData/
+
+# Stray tool dirs + temp secrets dumps (never commit)
+/configstore-tmp/
+.config/
+eas-cli/
+eas-cli-nodejs/
+GitHub/
+vers.txt
+backend/scripts/_tmp-*.json

@@ -16,6 +16,17 @@ export default tseslint.config(
       '.expo/',
       'android/',
       'ios/',
+      // Tooling / vendored installs and stray artifacts that must never be linted.
+      // (Microsoft/ is an Edge user-data folder that landed at the repo root —
+      // linting it alone produced ~63k bogus errors and hid the real signal.)
+      'Microsoft/',
+      'npm-cache/',
+      'eas-cli/',
+      'eas-cli-nodejs/',
+      'out/',
+      'gcloud/',
+      '_design_extract_2/',
+      'claude-mcp-browser-bridge-eleve/',
     ],
   },
 

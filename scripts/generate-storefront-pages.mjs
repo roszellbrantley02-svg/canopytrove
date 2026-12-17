@@ -1,16 +1,32 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
+import {
+  buildSitemap,
+  countRealHours,
+  enrichRecords,
+  escapeHtml,
+  fetchEnrichmentMap,
+  formatNumber,
+  loadSeedRecords,
+  renderShell,
+  slugify,
+  todayDateString,
+} from './seo-shared.mjs';
 
 // Generates one indexable HTML page per OCM-verified storefront under
 // public-release-pages/storefronts/{slug}/index.html, plus a refreshed
-// sitemap-storefronts.xml that the main sitemap can reference.
+// sitemap-storefronts.xml.
 //
-// Pattern mirrors scripts/generate-city-landing-pages.mjs so the storefront
-// pages render with identical chrome (same shared head, header, footer,
-// styles.css) and Google sees a consistent design surface across the
-// dispensaries hub and the per-shop detail pages.
+// v2 changes (SEO pass):
+//  - Enriches each seed record with live API data (real hours, rating, review
+//    count, payment methods, placeId, owner summary) via seo-shared.mjs.
+//  - Adds BreadcrumbList JSON-LD (Home > Dispensaries > City > Store).
+//  - Adds openingHoursSpecification when real hours exist.
+//  - Adds a "Nearby licensed dispensaries" cross-link block (same city first,
+//    then nearest by coordinates) so store pages link to each other.
+//  - Emits phone, payment methods, and menu links when enrichment supplies them.
+//  - Writes a real sitemap lastmod instead of the frozen date.
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -23,171 +39,151 @@ const storefrontDataPath = path.join(
 const publicPagesRoot = path.join(repoRoot, 'public-release-pages');
 const storefrontPagesRoot = path.join(publicPagesRoot, 'storefronts');
 const sitemapPath = path.join(publicPagesRoot, 'sitemap-storefronts.xml');
-const lastUpdated = new Date().toISOString().slice(0, 10);
 
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+const SITE_ORIGIN = 'https://canopytrove.com';
+const APP_ORIGIN = 'https://app.canopytrove.com';
+const OG_IMAGE = 'https://canopytrove.com/media/og-image.png';
 
-function loadStorefronts() {
-  const source = readFileSync(storefrontDataPath, 'utf8');
-  const exportMarker = source.indexOf('ocmVerifiedStorefrontRecords');
-  const arrayStart = source.indexOf('[', source.indexOf('=', exportMarker));
-  const arrayEnd = source.lastIndexOf('];');
-  if (arrayStart === -1 || arrayEnd === -1) {
-    throw new Error('Could not locate storefront record array in generated data file.');
+// City slugs that have (or will have) their own /dispensaries/{slug}/ page.
+// Populated at runtime from the city generator's output so cross-links never
+// point at a 404. Falls back to a curated set + the hub.
+const FALLBACK_CITY_SLUGS = new Set([
+  'new-york',
+  'brooklyn',
+  'bronx',
+  'buffalo',
+  'rochester',
+  'albany',
+  'syracuse',
+]);
+
+function loadKnownCitySlugs() {
+  // Read whatever city directories the city generator has produced.
+  const citiesRoot = path.join(publicPagesRoot, 'dispensaries');
+  let slugs = new Set();
+  try {
+    const entries = require('node:fs').readdirSync(citiesRoot, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.isDirectory()) slugs.add(entry.name);
+    }
+  } catch {
+    // ignore — fall back below
   }
-  // The generated TS file uses unquoted keys + single-quote strings (a
-  // valid JS object literal but not valid JSON), so JSON.parse fails. Run
-  // it through Node's vm sandbox instead — handles JS object syntax
-  // natively, no eval pollution of the surrounding scope.
-  const arrayCode = source.slice(arrayStart, arrayEnd + 1);
-  return vm.runInNewContext(arrayCode);
+  if (slugs.size === 0) slugs = FALLBACK_CITY_SLUGS;
+  return slugs;
 }
 
-function renderSharedHead({ title, description, canonical }) {
-  // Note: previously emitted an `apple-itunes-app` Smart App Banner pointing
-  // at the iOS App Store listing. Removed while the iOS app is unavailable
-  // for sale on the App Store — Safari would otherwise show a "Get the App"
-  // prompt that resolves to a Cannot Sell page.
-  return `    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${escapeHtml(title)}</title>
-    <meta name="description" content="${escapeHtml(description)}" />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="${escapeHtml(canonical)}" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="${escapeHtml(title)}" />
-    <meta property="og:description" content="${escapeHtml(description)}" />
-    <meta property="og:url" content="${escapeHtml(canonical)}" />
-    <meta property="og:image" content="https://canopytrove.com/media/og-image.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${escapeHtml(title)}" />
-    <meta name="twitter:description" content="${escapeHtml(description)}" />
-    <meta name="twitter:image" content="https://canopytrove.com/media/og-image.png" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" href="/favicon.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="stylesheet" href="/styles.css" />`;
+// createRequire shim for the readdirSync above in ESM.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+
+function citySlugFor(record) {
+  return slugify(record.city);
 }
 
-function renderSharedHeader() {
-  return `      <header class="topbar">
-        <div class="container topbar-inner">
-          <a class="brand" href="/">
-            <span class="brand-mark" aria-hidden="true"></span>
-            <span class="brand-copy">
-              <span class="brand-title">Canopy Trove&#8482;</span>
-              <span class="brand-subtitle">Where legal cannabis feels chosen.</span>
-            </span>
-          </a>
-          <nav class="nav" aria-label="Canopy Trove public pages">
-            <a class="pill-link" href="/">Home</a>
-            <a class="pill-link" href="/dispensaries/">Cities</a>
-            <a class="pill-link" href="/about/">About</a>
-            <a class="pill-link" href="/support/">Support</a>
-            <a class="button-primary nav-cta" href="https://app.canopytrove.com">Open Web App</a>
-          </nav>
-          <button class="nav-toggle" aria-label="Open navigation" aria-expanded="false">
-            <span></span><span></span><span></span>
-          </button>
-        </div>
-      </header>`;
+function cityHref(record, knownCitySlugs) {
+  const slug = citySlugFor(record);
+  return knownCitySlugs.has(slug) ? `/dispensaries/${slug}/` : '/dispensaries/';
 }
 
-function renderSharedFooter() {
-  return `      <footer class="footer">
-        <div class="container">
-          <div class="footer-inner">
-            <div class="footer-brand">
-              <a class="brand footer-brand-link" href="/">
-                <span class="brand-mark" aria-hidden="true"></span>
-                <span class="brand-copy">
-                  <span class="brand-title">Canopy Trove&#8482;</span>
-                  <span class="brand-subtitle">Where legal cannabis feels chosen.</span>
-                </span>
-              </a>
-              <p class="footer-descriptor">Licensed dispensary discovery for adults in New York. Real storefront details, thoughtful reviews, and a calmer route into the live app.</p>
-              <p class="footer-legal">Adults 21+ where lawful. Licensed dispensaries only.</p>
-              <p class="footer-copy">&#169; 2026 Canopy Trove LLC. All rights reserved.</p>
-            </div>
-
-            <nav class="footer-nav" aria-label="Browse links">
-              <span class="footer-nav-label">Browse</span>
-              <a href="/dispensaries/">Cities</a>
-              <a href="/">Home</a>
-              <a href="https://app.canopytrove.com">Live Web App</a>
-              <a href="/storefronts/">Storefront Links</a>
-            </nav>
-
-            <nav class="footer-nav" aria-label="Company links">
-              <span class="footer-nav-label">Company</span>
-              <a href="/about/">About</a>
-              <a href="/privacy/">Privacy</a>
-              <a href="/terms/">Terms</a>
-              <a href="/community-guidelines/">Community Guidelines</a>
-            </nav>
-
-            <div class="footer-contact">
-              <span class="footer-nav-label">Contact</span>
-              <a href="/support/">Support</a>
-              <a href="mailto:askmehere@canopytrove.com">askmehere@canopytrove.com</a>
-              <a class="button-primary footer-cta" href="https://app.canopytrove.com">Open Web App</a>
-            </div>
-          </div>
-        </div>
-      </footer>`;
-}
-
-function renderShell({ title, description, canonical, body, jsonLd }) {
-  return `<!DOCTYPE html>
-<html lang="en">
-  <head>
-${renderSharedHead({ title, description, canonical })}
-    <script type="application/ld+json">${jsonLd}</script>
-  </head>
-  <body>
-    <div class="page-shell">
-${renderSharedHeader()}
-      <main>
-${body}
-      </main>
-${renderSharedFooter()}
-    </div>
-
-    <script src="/scripts.js"></script>
-  </body>
-</html>
-`;
-}
-
-// Slug strategy: use the existing storefront `id` directly (e.g.
-// `ocm-10923-garnerville-202-cannabis-co`). The id is stable, unique, and
-// already used for app deep-link routing (`/storefronts/*`), so the web
-// page URL matches the path the iOS Universal Link expects.
 function slugFor(storefront) {
   return storefront.id;
 }
 
 function buildAddressLine(storefront) {
-  const parts = [storefront.addressLine1, storefront.city, storefront.state, storefront.zip].filter(
-    Boolean,
-  );
-  return parts.join(', ');
+  return [storefront.addressLine1, storefront.city, storefront.state, storefront.zip]
+    .filter(Boolean)
+    .join(', ');
 }
+
+function mapsHref(storefront) {
+  if (storefront.placeId) {
+    return `https://www.google.com/maps/search/?api=1&query_place_id=${encodeURIComponent(
+      storefront.placeId,
+    )}`;
+  }
+  if (storefront.coordinates && storefront.coordinates.latitude) {
+    return `https://www.google.com/maps/search/?api=1&query=${storefront.coordinates.latitude},${storefront.coordinates.longitude}`;
+  }
+  const address = buildAddressLine(storefront);
+  return address
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+    : null;
+}
+
+// ---------------------------------------------------------------------------
+// Hours: parse the "Monday: 10:00 AM – 10:00 PM" lines into schema.org
+// openingHoursSpecification. Best-effort: if a line does not parse cleanly we
+// still keep the human-readable list on the page and just omit the schema.
+// ---------------------------------------------------------------------------
+
+const DAY_MAP = {
+  monday: 'Monday',
+  tuesday: 'Tuesday',
+  wednesday: 'Wednesday',
+  thursday: 'Thursday',
+  friday: 'Friday',
+  saturday: 'Saturday',
+  sunday: 'Sunday',
+};
+
+function parseHourRange(dayLabel, rangeText) {
+  const day = DAY_MAP[dayLabel.trim().toLowerCase()];
+  if (!day) return null;
+  // rangeText looks like "10:00 AM – 10:00 PM" (en dash or hyphen).
+  const parts = rangeText.split(/\s[–—-]\s/).map((p) => p.trim());
+  if (parts.length !== 2) return null;
+  const to24 = (t) => {
+    const m = t.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!m) return null;
+    let hour = Number.parseInt(m[1], 10);
+    const minute = m[2];
+    const mer = m[3].toUpperCase();
+    if (mer === 'PM' && hour !== 12) hour += 12;
+    if (mer === 'AM' && hour === 12) hour = 0;
+    return `${String(hour).padStart(2, '0')}:${minute}`;
+  };
+  const opens = to24(parts[0]);
+  const closes = to24(parts[1]);
+  if (!opens || !closes) return null;
+  return { day, opens, closes };
+}
+
+function buildOpeningHoursSpec(hours) {
+  if (!Array.isArray(hours)) return null;
+  const specs = [];
+  for (const line of hours) {
+    if (typeof line !== 'string' || line === 'Hours not published yet') continue;
+    const idx = line.indexOf(':');
+    if (idx === -1) continue;
+    const parsed = parseHourRange(line.slice(0, idx), line.slice(idx + 1));
+    if (parsed) {
+      specs.push({
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: parsed.day,
+        opens: parsed.opens,
+        closes: parsed.closes,
+      });
+    }
+  }
+  return specs.length ? specs : null;
+}
+
+// ---------------------------------------------------------------------------
+// FAQ (varies by whether the store has real hours, to reduce boilerplate)
+// ---------------------------------------------------------------------------
 
 function buildFaqEntries(storefront) {
   const fullAddress = buildAddressLine(storefront);
-  const hoursAnswer =
-    Array.isArray(storefront.hours) && storefront.hours.length > 0
-      ? storefront.hours.join('; ')
-      : 'Hours have not been published yet for this storefront. Check the Open in Web App link for live status.';
-  return [
+  const hasRealHours =
+    Array.isArray(storefront.hours) &&
+    storefront.hours.length &&
+    storefront.hours[0] !== 'Hours not published yet';
+  const hoursAnswer = hasRealHours
+    ? `${storefront.displayName}'s posted hours: ${storefront.hours.join('; ')}. Confirm current hours in the Canopy Trove web app before you go — holidays and walk-in status can shift.`
+    : `${storefront.displayName} has not published its hours in the OCM registry yet. Open the storefront in the Canopy Trove web app for the most current status, or call ahead.`;
+
+  const entries = [
     {
       question: `Is ${storefront.displayName} a licensed cannabis dispensary?`,
       answer: `Yes. ${storefront.displayName} appears in the New York Office of Cannabis Management (OCM) public dispensary registry under license ID ${storefront.licenseId}. Canopy Trove cross-references the OCM registry hourly to keep verification current.`,
@@ -209,23 +205,48 @@ function buildFaqEntries(storefront) {
       answer: `Yes. NY OCM-licensed dispensaries are restricted to adults 21 and older. Bring a valid ID. Canopy Trove is licensed-discovery only and does not sell, deliver, or process payment for cannabis products.`,
     },
   ];
+
+  if (storefront.reviewCount > 0) {
+    entries.push({
+      question: `Does ${storefront.displayName} have reviews on Canopy Trove?`,
+      answer: `Yes — ${storefront.displayName} has ${formatNumber(storefront.reviewCount)} review${storefront.reviewCount === 1 ? '' : 's'} on Canopy Trove${storefront.rating > 0 ? ` with an average rating of ${storefront.rating} out of 5` : ''}. Read them in the web app before you choose where to go.`,
+    });
+  }
+  if (storefront.menuUrl) {
+    entries.push({
+      question: `Does ${storefront.displayName} have a menu online?`,
+      answer: `Yes. ${storefront.displayName} lists products and pricing at ${storefront.menuUrl.replace(/^https?:\/\//, '')}. Open it from the storefront page in the Canopy Trove web app.`,
+    });
+  }
+
+  return entries;
 }
 
-function buildSchemaJsonLd(storefront, canonicalUrl) {
-  // The page ships TWO JSON-LD blocks merged into a single @graph: a richer
-  // LocalBusiness/Store entity for the dispensary and a FAQPage for the
-  // question/answer block on the page. Keeping them in one @graph means
-  // Google ingests both without us needing two <script> tags.
+// ---------------------------------------------------------------------------
+// JSON-LD: Store/LocalBusiness + BreadcrumbList + FAQPage in one @graph
+// ---------------------------------------------------------------------------
+
+function buildSchemaJsonLd(storefront, canonicalUrl, knownCitySlugs) {
+  const openingSpec = buildOpeningHoursSpec(storefront.hours);
+  const citySlug = citySlugFor(storefront);
+  const hasCityPage = knownCitySlugs.has(citySlug);
+
   const storeData = {
     '@type': ['Store', 'LocalBusiness'],
     '@id': canonicalUrl,
     name: storefront.displayName,
     legalName: storefront.legalName ?? undefined,
     url: canonicalUrl,
-    image: storefront.thumbnailUrl ?? 'https://canopytrove.com/media/og-image.png',
+    image: storefront.thumbnailUrl ?? OG_IMAGE,
     priceRange: '$$',
     currenciesAccepted: 'USD',
-    paymentAccepted: 'Cash, Debit Card',
+    paymentAccepted: storefront.paymentMethods
+      ? storefront.paymentMethods
+          .filter((m) => m.accepted)
+          .map((m) => m.methodId)
+          .join(', ')
+          .replace(/\b\w/g, (c) => c.toUpperCase())
+      : 'Cash, Debit Card',
     address: {
       '@type': 'PostalAddress',
       streetAddress: storefront.addressLine1 ?? undefined,
@@ -235,9 +256,7 @@ function buildSchemaJsonLd(storefront, canonicalUrl) {
       addressCountry: 'US',
     },
     geo:
-      storefront.coordinates &&
-      storefront.coordinates.latitude !== 0 &&
-      storefront.coordinates.longitude !== 0
+      storefront.coordinates && storefront.coordinates.latitude
         ? {
             '@type': 'GeoCoordinates',
             latitude: storefront.coordinates.latitude,
@@ -246,6 +265,18 @@ function buildSchemaJsonLd(storefront, canonicalUrl) {
         : undefined,
     telephone: storefront.phone ?? undefined,
     sameAs: storefront.website ? [storefront.website] : undefined,
+    hasMap: mapsHref(storefront) ?? undefined,
+    openingHoursSpecification: openingSpec ?? undefined,
+    aggregateRating:
+      storefront.rating > 0 && storefront.reviewCount > 0
+        ? {
+            '@type': 'AggregateRating',
+            ratingValue: storefront.rating,
+            reviewCount: storefront.reviewCount,
+            bestRating: 5,
+            worstRating: 1,
+          }
+        : undefined,
     isAccessibleForFree: true,
     publicAccess: true,
     additionalProperty: [
@@ -270,32 +301,102 @@ function buildSchemaJsonLd(storefront, canonicalUrl) {
       `${storefront.displayName} is a New York OCM-verified licensed cannabis dispensary in ${storefront.city}, ${storefront.state}.`,
   };
 
+  const breadcrumb = {
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalUrl}#breadcrumbs`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Dispensaries by city',
+        item: `${SITE_ORIGIN}/dispensaries/`,
+      },
+      ...(hasCityPage
+        ? [
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: `${storefront.city}, ${storefront.state}`,
+              item: `${SITE_ORIGIN}/dispensaries/${citySlug}/`,
+            },
+            { '@type': 'ListItem', position: 4, name: storefront.displayName },
+          ]
+        : [{ '@type': 'ListItem', position: 3, name: storefront.displayName }]),
+    ],
+  };
+
   const faqData = {
     '@type': 'FAQPage',
     '@id': `${canonicalUrl}#faq`,
     mainEntity: buildFaqEntries(storefront).map((entry) => ({
       '@type': 'Question',
       name: entry.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: entry.answer,
-      },
+      acceptedAnswer: { '@type': 'Answer', text: entry.answer },
     })),
   };
 
-  const graph = {
-    '@context': 'https://schema.org',
-    '@graph': [storeData, faqData],
-  };
-
-  // Strip undefined values so the JSON-LD is clean.
-  const cleaned = JSON.parse(JSON.stringify(graph));
-  return JSON.stringify(cleaned);
+  const graph = { '@context': 'https://schema.org', '@graph': [storeData, breadcrumb, faqData] };
+  return JSON.stringify(JSON.parse(JSON.stringify(graph)));
 }
 
+// ---------------------------------------------------------------------------
+// Nearby stores (same city first, then nearest by haversine) — cross-linking
+// ---------------------------------------------------------------------------
+
+function haversineMiles(a, b) {
+  const R = 3958.8;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(b.coordinates.latitude - a.coordinates.latitude);
+  const dLon = toRad(b.coordinates.longitude - a.coordinates.longitude);
+  const lat1 = toRad(a.coordinates.latitude);
+  const lat2 = toRad(b.coordinates.latitude);
+  const h =
+    Math.sin(dLat / 2) ** 2 + Math.sin(dLon / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function nearbyStores(storefront, all, limit = 6) {
+  const sameCity = all.filter(
+    (r) => r.id !== storefront.id && r.city === storefront.city,
+  );
+  const rest = all
+    .filter((r) => r.id !== storefront.id && r.city !== storefront.city && r.coordinates?.latitude)
+    .sort((a, b) => haversineMiles(storefront, a) - haversineMiles(storefront, b));
+  return [...sameCity, ...rest].slice(0, limit);
+}
+
+function renderNearbySection(storefront, nearby) {
+  if (!nearby.length) return '';
+  const cards = nearby
+    .map(
+      (r) => `              <a class="link-card" href="/storefronts/${escapeHtml(r.id)}/">
+                <h3>${escapeHtml(r.displayName)}</h3>
+                <p>${escapeHtml(`${r.city}, ${r.state}`)}</p>
+                <span class="cta-text">View ${escapeHtml(r.displayName)} &#8594;</span>
+              </a>`,
+    )
+    .join('\n');
+  return `        <section class="section-block">
+          <div class="container">
+            <div class="section-heading">
+              <p class="eyebrow">Nearby</p>
+              <h2>More licensed dispensaries near ${escapeHtml(storefront.displayName)}.</h2>
+              <p>Other OCM-verified storefronts in ${escapeHtml(storefront.city)} and around the area.</p>
+            </div>
+            <div class="link-grid">
+${cards}
+            </div>
+          </div>
+        </section>`;
+}
+
+// ---------------------------------------------------------------------------
+// FAQ section (visible)
+// ---------------------------------------------------------------------------
+
 function renderFaqSection(storefront) {
-  const entries = buildFaqEntries(storefront);
-  const items = entries
+  const items = buildFaqEntries(storefront)
     .map(
       (entry) => `              <article class="section-card">
                 <h3>${escapeHtml(entry.question)}</h3>
@@ -308,9 +409,7 @@ function renderFaqSection(storefront) {
             <div class="section-heading">
               <p class="eyebrow">Common questions</p>
               <h2>Frequently asked about ${escapeHtml(storefront.displayName)}.</h2>
-              <p>
-                Quick answers to the things people search for most about NY-licensed dispensaries.
-              </p>
+              <p>Quick answers to the things people search for most about NY-licensed dispensaries.</p>
             </div>
             <div class="content-stack">
 ${items}
@@ -320,55 +419,51 @@ ${items}
 }
 
 function renderHoursList(hours) {
-  if (!Array.isArray(hours) || hours.length === 0) {
-    return '<p class="text-muted">Hours not published yet.</p>';
+  if (!Array.isArray(hours) || hours.length === 0 || hours[0] === 'Hours not published yet') {
+    return '<p class="text-muted">Hours not published yet. Open the storefront in the web app for live status.</p>';
   }
   const items = hours.map((line) => `              <li>${escapeHtml(line)}</li>`).join('\n');
   return `            <ul class="content-list">\n${items}\n            </ul>`;
 }
 
-function renderAmenities(amenities) {
-  if (!Array.isArray(amenities) || amenities.length === 0) {
-    return '';
+function renderAmenities(storefront) {
+  const pills = [];
+  if (Array.isArray(storefront.amenities)) {
+    for (const a of storefront.amenities) pills.push(a);
   }
-  const pills = amenities
+  if (storefront.paymentMethods) {
+    for (const m of storefront.paymentMethods) {
+      if (m.accepted) {
+        const label = m.methodId.replace(/\b\w/g, (c) => c.toUpperCase());
+        if (!pills.some((p) => p.toLowerCase() === label.toLowerCase())) pills.push(label);
+      }
+    }
+  }
+  if (!pills.length) return '';
+  const rendered = pills
     .map((a) => `              <span class="badge-pill">${escapeHtml(a)}</span>`)
     .join('\n');
-  return `          <div class="badge-row">\n${pills}\n          </div>`;
+  return `          <div class="badge-row">\n${rendered}\n          </div>`;
 }
 
-// Cities that currently have their own /dispensaries/{slug}/ landing page.
-// Storefronts in cities outside this set link back to the /dispensaries/
-// hub instead of a 404 city URL.
-const KNOWN_CITY_SLUGS = new Set([
-  'new-york',
-  'brooklyn',
-  'bronx',
-  'buffalo',
-  'rochester',
-  'albany',
-  'syracuse',
-]);
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
 
-function renderStorefrontPage(storefront) {
+function renderStorefrontPage(storefront, allRecords, knownCitySlugs) {
   const slug = slugFor(storefront);
-  const canonical = `https://canopytrove.com/storefronts/${slug}/`;
+  const canonical = `${SITE_ORIGIN}/storefronts/${slug}/`;
   const fullAddress = buildAddressLine(storefront);
   const cityLabel = `${storefront.city}, ${storefront.state}`;
   const title = `${storefront.displayName} — ${cityLabel} | Canopy Trove`;
   const description = `${storefront.displayName} is a New York OCM-verified licensed cannabis dispensary in ${cityLabel}. License: ${storefront.licenseId}. View hours, location, license verification, and reviews on Canopy Trove.`;
 
-  const citySlug = storefront.city.toLowerCase().replace(/\s+/g, '-');
-  const hasCityPage = KNOWN_CITY_SLUGS.has(citySlug);
-  const cityHref = hasCityPage ? `/dispensaries/${citySlug}/` : '/dispensaries/';
-  const cityCtaLabel = hasCityPage
-    ? `More in ${storefront.city}`
-    : 'Browse all NY dispensaries';
-  const mapHref = storefront.coordinates
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        fullAddress,
-      )}`
-    : null;
+  const citySlug = citySlugFor(storefront);
+  const hasCityPage = knownCitySlugs.has(citySlug);
+  const cityHrefVal = cityHref(storefront, knownCitySlugs);
+  const cityCtaLabel = hasCityPage ? `More in ${storefront.city}` : 'Browse all NY dispensaries';
+  const mapHref = mapsHref(storefront);
+  const nearby = nearbyStores(storefront, allRecords);
 
   const phoneBlock = storefront.phone
     ? `              <div class="metric-tile">
@@ -390,6 +485,17 @@ function renderStorefrontPage(storefront) {
               </div>`
     : '';
 
+  const menuBlock = storefront.menuUrl
+    ? `              <div class="metric-tile">
+                <strong>Menu</strong>
+                <span><a class="inline-link" href="${escapeHtml(
+                  storefront.menuUrl,
+                )}" rel="noopener nofollow ugc">${escapeHtml(
+                  storefront.menuUrl.replace(/^https?:\/\//, ''),
+                )}</a></span>
+              </div>`
+    : '';
+
   const mapBlock = mapHref
     ? `              <div class="metric-tile">
                 <strong>Directions</strong>
@@ -399,13 +505,21 @@ function renderStorefrontPage(storefront) {
               </div>`
     : '';
 
+  const ratingBlock =
+    storefront.rating > 0 && storefront.reviewCount > 0
+      ? `              <div class="metric-tile">
+                <strong>${storefront.rating} &#9733; Rating</strong>
+                <span>${formatNumber(storefront.reviewCount)} review${storefront.reviewCount === 1 ? '' : 's'} from the Canopy Trove community.</span>
+              </div>`
+      : '';
+
   const body = `        <section class="hero">
           <div class="container">
             <div class="hero-card">
               <div class="hero-copy">
                 <p class="eyebrow"><a class="inline-link" href="/dispensaries/">Dispensaries</a> / ${
                   hasCityPage
-                    ? `<a class="inline-link" href="${escapeHtml(cityHref)}">${escapeHtml(cityLabel)}</a>`
+                    ? `<a class="inline-link" href="${escapeHtml(cityHrefVal)}">${escapeHtml(cityLabel)}</a>`
                     : escapeHtml(cityLabel)
                 } / ${escapeHtml(storefront.displayName)}</p>
                 <h1>${escapeHtml(storefront.displayName)}</h1>
@@ -417,11 +531,11 @@ function renderStorefrontPage(storefront) {
                 </p>
                 <p class="text-muted">${escapeHtml(fullAddress)}</p>
                 <div class="hero-actions">
-                  <a class="button-primary" href="https://app.canopytrove.com/storefronts/${escapeHtml(
+                  <a class="button-primary" href="${APP_ORIGIN}/storefronts/${escapeHtml(
                     slug,
                   )}">Open in Web App</a>
                   <a class="button-secondary" href="${escapeHtml(
-                    cityHref,
+                    cityHrefVal,
                   )}">${escapeHtml(cityCtaLabel)}</a>
                 </div>
               </div>
@@ -448,16 +562,14 @@ function renderStorefrontPage(storefront) {
             <div class="section-heading">
               <p class="eyebrow">Storefront details</p>
               <h2>${escapeHtml(storefront.displayName)} at a glance.</h2>
-              <p>
-                Real address, hours, and license-verified status, pulled directly from the OCM public dispensary registry.
-              </p>
+              <p>Real address, hours, and license-verified status, pulled directly from the OCM public dispensary registry.</p>
             </div>
             <div class="hero-grid">
               <div class="metric-tile">
                 <strong>Address</strong>
                 <span>${escapeHtml(fullAddress)}</span>
               </div>
-${[phoneBlock, websiteBlock, mapBlock].filter(Boolean).join('\n')}
+${[phoneBlock, websiteBlock, menuBlock, mapBlock, ratingBlock].filter(Boolean).join('\n')}
             </div>
           </div>
         </section>
@@ -466,9 +578,9 @@ ${[phoneBlock, websiteBlock, mapBlock].filter(Boolean).join('\n')}
           <div class="container content-grid">
             <article class="document-card">
               <h2>Hours</h2>
-              <div class="document-meta">Updated: ${lastUpdated}</div>
+              <div class="document-meta">Updated: ${todayDateString()}</div>
 ${renderHoursList(storefront.hours)}
-${renderAmenities(storefront.amenities)}
+${renderAmenities(storefront)}
             </article>
 
             <aside class="sidebar">
@@ -482,7 +594,7 @@ ${renderAmenities(storefront.amenities)}
               <div class="sidebar-card">
                 <h3>Open in the live app</h3>
                 <p>See current hours, photos, reviews, and brand inventory in the Canopy Trove web app.</p>
-                <p><a class="inline-link" href="https://app.canopytrove.com/storefronts/${escapeHtml(
+                <p><a class="inline-link" href="${APP_ORIGIN}/storefronts/${escapeHtml(
                   slug,
                 )}">Open ${escapeHtml(storefront.displayName)}</a></p>
               </div>
@@ -495,6 +607,8 @@ ${renderAmenities(storefront.amenities)}
           </div>
         </section>
 
+${renderNearbySection(storefront, nearby)}
+
 ${renderFaqSection(storefront)}`;
 
   return renderShell({
@@ -502,55 +616,50 @@ ${renderFaqSection(storefront)}`;
     description,
     canonical,
     body,
-    jsonLd: buildSchemaJsonLd(storefront, canonical),
+    ogImage: storefront.thumbnailUrl ?? OG_IMAGE,
+    jsonLd: buildSchemaJsonLd(storefront, canonical, knownCitySlugs),
   });
 }
 
-function writeStorefrontPage(storefront) {
+function writeStorefrontPage(storefront, allRecords, knownCitySlugs) {
   const slug = slugFor(storefront);
   const dir = path.join(storefrontPagesRoot, slug);
   mkdirSync(dir, { recursive: true });
-  const html = renderStorefrontPage(storefront);
-  writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
+  writeFileSync(
+    path.join(dir, 'index.html'),
+    renderStorefrontPage(storefront, allRecords, knownCitySlugs),
+    'utf8',
+  );
 }
 
 function writeStorefrontSitemap(storefronts) {
-  const today = new Date().toISOString().slice(0, 10);
-  const urls = storefronts
-    .map(
-      (storefront) => `  <url>
-    <loc>https://canopytrove.com/storefronts/${slugFor(storefront)}/</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>`,
-    )
-    .join('\n');
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls}
-</urlset>
-`;
-  writeFileSync(sitemapPath, xml, 'utf8');
+  const urls = storefronts.map((storefront) => ({
+    loc: `${SITE_ORIGIN}/storefronts/${slugFor(storefront)}/`,
+    changefreq: 'weekly',
+    priority: '0.6',
+  }));
+  writeFileSync(sitemapPath, buildSitemap(urls), 'utf8');
 }
 
-function main() {
-  const storefronts = loadStorefronts().filter(
+async function main() {
+  const seedRecords = loadSeedRecords(storefrontDataPath).filter(
     (record) => record && record.isVerified === true && record.routeMode === 'verified',
   );
-
-  if (storefronts.length === 0) {
+  if (seedRecords.length === 0) {
     throw new Error('No verified storefront records found. Refusing to generate empty pages.');
   }
+
+  // Enrich from the live API (fail-soft to seed data).
+  const { map } = await fetchEnrichmentMap();
+  const storefronts = enrichRecords(seedRecords, map);
+
+  const knownCitySlugs = loadKnownCitySlugs();
 
   const limitArg = process.argv.find((arg) => arg.startsWith('--limit='));
   const limit = limitArg ? Number.parseInt(limitArg.split('=')[1], 10) : storefronts.length;
   const target = storefronts.slice(0, Math.max(0, Math.min(limit, storefronts.length)));
 
   if (process.argv.includes('--clean')) {
-    // Wipe the existing storefronts/ directory so stale records don't linger.
-    // The /storefronts/index.html deep-link fallback gets regenerated by the
-    // existing build pipeline elsewhere, so we'd lose it here — preserve it.
     const fallbackPath = path.join(storefrontPagesRoot, 'index.html');
     let fallback = null;
     try {
@@ -560,22 +669,22 @@ function main() {
     }
     rmSync(storefrontPagesRoot, { recursive: true, force: true });
     mkdirSync(storefrontPagesRoot, { recursive: true });
-    if (fallback) {
-      writeFileSync(fallbackPath, fallback, 'utf8');
-    }
+    if (fallback) writeFileSync(fallbackPath, fallback, 'utf8');
   }
 
   for (const storefront of target) {
-    writeStorefrontPage(storefront);
+    writeStorefrontPage(storefront, storefronts, knownCitySlugs);
   }
   writeStorefrontSitemap(target);
 
   const skipped = storefronts.length - target.length;
+  const withHours = countRealHours(target);
   console.log(
-    `Generated ${target.length} storefront pages under public-release-pages/storefronts/.${
-      skipped > 0 ? ` (Skipped ${skipped} due to --limit).` : ''
-    }`,
+    `Generated ${target.length} storefront pages under public-release-pages/storefronts/.` +
+      (skipped > 0 ? ` (Skipped ${skipped} due to --limit.)` : ''),
   );
+  console.log(`  Real hours rendered on ${withHours}/${target.length} pages.`);
+  console.log(`  City pages linked: ${[...knownCitySlugs].length}.`);
   console.log(`Refreshed sitemap-storefronts.xml at ${path.relative(repoRoot, sitemapPath)}.`);
 }
 

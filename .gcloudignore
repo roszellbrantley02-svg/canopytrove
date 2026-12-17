@@ -35,3 +35,16 @@ backend/.env.*
 
 # Logs
 *.log
+
+# Web export output (rebuilt by web:build, not needed for backend deploy)
+dist
+.expo-shared
+
+# Misc workspace folders not needed for backend deploy
+AppData
+Claude
+Microsoft
+docs
+memory
+scripts
+firebase

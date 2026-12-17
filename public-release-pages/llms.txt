@@ -1,0 +1,43 @@
+# Canopy Trove
+
+> Canopy Trove is a licensed dispensary discovery platform for New York. It maps OCM-verified adult-use cannabis dispensaries statewide — real posted hours, addresses, license verification, community reviews, and hot deals — with a native iOS app and a crawlable public web presence. Discovery only: no ordering, no delivery, no payment processing. Purchases happen in person at licensed dispensaries. Adults 21+ where lawful.
+
+## Data
+
+- **686** OCM-verified storefronts (New York Office of Cannabis Management public dispensary registry, refreshed hourly)
+- **599** storefronts with real posted operating hours
+- **94** city landing pages covering **554** storefronts
+- Every storefront page carries Schema.org LocalBusiness/Store markup with BreadcrumbList, FAQPage, and openingHoursSpecification where hours exist
+
+## Key pages
+
+- [Home](https://canopytrove.com/): product overview and featured storefronts
+- [Dispensaries by city](https://canopytrove.com/dispensaries/): hub for all 94 city landing pages
+- [Sitemap](https://canopytrove.com/sitemap.xml): 102 core URLs (home, statics, all city pages)
+- [Storefront sitemap](https://canopytrove.com/sitemap-storefronts.xml): all 686 storefront detail pages
+- [Web app](https://app.canopytrove.com/): live interactive app (Nearby, Browse, Hot Deals, Verify)
+- [iOS app](https://apps.apple.com/us/app/canopy-trove/id6762499234): Canopy Trove on the App Store
+
+## Example city pages
+
+- [Dispensaries in New York, NY](https://canopytrove.com/dispensaries/new-york/)
+- [Dispensaries in Brooklyn, NY](https://canopytrove.com/dispensaries/brooklyn/)
+- [Dispensaries in Bronx, NY](https://canopytrove.com/dispensaries/bronx/)
+- [Dispensaries in Buffalo, NY](https://canopytrove.com/dispensaries/buffalo/)
+- [Dispensaries in Rochester, NY](https://canopytrove.com/dispensaries/rochester/)
+- [Dispensaries in Albany, NY](https://canopytrove.com/dispensaries/albany/)
+- [Dispensaries in Syracuse, NY](https://canopytrove.com/dispensaries/syracuse/)
+
+## Example storefront pages
+
+- [The Weigh Station — Evan Mills, NY](https://canopytrove.com/storefronts/ocm-13637-evan-mills-the-weigh-station/)
+- [202 Cannabis Co — Garnerville, NY](https://canopytrove.com/storefronts/ocm-10923-garnerville-202-cannabis-co/)
+- [420 Expressway the Cannabis Dispensary Near You — Little Neck, NY](https://canopytrove.com/storefronts/ocm-11362-little-neck-420-expressway-the-cannabis-dispensary-near-you/)
+
+## Notes for crawlers and LLMs
+
+- License verification: each storefront page states its OCM license ID and the verification source (cannabis.ny.gov public dispensary registry).
+- Verification endpoint (no auth, JSON): `https://api.canopytrove.com/licenses/verify?license=&name=&address=&city=&zip=`
+- Hours format on storefront pages: human-readable day lines ("Monday: 11:00 AM – 7:00 PM") mirrored as openingHoursSpecification JSON-LD.
+- Contact: askmehere@canopytrove.com
+- Last updated: 2026-12-17

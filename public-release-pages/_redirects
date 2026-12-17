@@ -5,3 +5,4 @@
 /support /support/index.html 200
 /account-deletion /account-deletion/index.html 200
 /storefronts/* /storefronts/index.html 200
+/events/* /events/index.html 200

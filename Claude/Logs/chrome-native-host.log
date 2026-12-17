@@ -1,0 +1,7 @@
+[2026-12-17 14:34:55 INFO chrome-native-host] Chrome native host starting (version 0.1.0)
+[2026-12-17 14:34:55 INFO chrome-native-host] Creating Windows named pipe: \\.\pipe\claude-mcp-browser-bridge-eleve
+[2026-12-17 14:34:55 INFO chrome-native-host] The pipe name is taken. This host waits until the name is free.
+[2026-12-17 14:34:55 INFO chrome-native-host] Pipe name: \\.\pipe\claude-mcp-browser-bridge-eleve
+[2026-12-17 14:34:55 INFO chrome-native-host] Entering main message loop
+[2026-12-17 14:34:55 INFO chrome-native-host] Socket server started
+[2026-12-17 14:34:55 INFO chrome-native-host] Created a marker file for Claude Desktop

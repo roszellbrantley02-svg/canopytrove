@@ -44,14 +44,24 @@ writeFileSync(`${process.env.TEMP}\\ct-deploy-files.txt`, kept.join('\n'), { enc
 console.log(`Tracked files: ${allFiles.length}, after .gcloudignore filter: ${kept.length}`);
 
 execSync(
-  `tar.exe -czf "%TEMP%\\ct-deploy-source.tgz" --files-from="%TEMP%\\ct-deploy-files.txt"`,
+  // Windows bsdtar explicitly: when node is launched from Git Bash, PATH
+  // resolves GNU tar first and it treats the "C:" drive colon as a remote
+  // host ("Cannot connect to C: resolve failed").
+  `C:\\Windows\\System32\\tar.exe -czf "%TEMP%\\ct-deploy-source.tgz" --files-from="%TEMP%\\ct-deploy-files.txt"`,
   { cwd: 'E:/canopytrove', shell: 'cmd.exe' },
 );
 const tgzPath = `${process.env.TEMP}\\ct-deploy-source.tgz`;
 console.log(`Source archive: ${(statSync(tgzPath).size / 1024 / 1024).toFixed(1)} MB`);
 
 // ── 2. OAuth token from ADC refresh token ───────────────────────────────────
-const adc = JSON.parse(readFileSync(`${process.env.APPDATA}\\gcloud\\application_default_credentials.json`, 'utf8'));
+// APPDATA can be redirected to the cwd under the Unsloth Studio shell —
+// fall back to the real profile only when the ADC file isn't there.
+const { existsSync } = await import('node:fs');
+const appdataCand = `${process.env.APPDATA || ''}\\gcloud\\application_default_credentials.json`;
+const adcPath = existsSync(appdataCand)
+  ? appdataCand
+  : 'C:\\Users\\eleve\\AppData\\Roaming\\gcloud\\application_default_credentials.json';
+const adc = JSON.parse(readFileSync(adcPath, 'utf8'));
 async function getToken() {
   const resp = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
