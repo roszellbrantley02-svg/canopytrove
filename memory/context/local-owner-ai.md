@@ -27,7 +27,7 @@ Owner-portal AI calls served from the local box: **Cloud Run → cloudflared tun
 
 - `parseOwnerAiJson`: clean parse → think-stripped parse → string-aware balanced `{...}` scan (stripped, then raw). Think-strip regex must use alternation `(?:think|thinking)` — Node v22.14.0 on this box silently fails optional-letter groups like `(?:thinking?)`.
 - Strict `json_schema` + `additionalProperties:false` holds shape well; enums enforced. **Schema/validator drift is the silent killer**: profile-suggestion's schema described a storefront-edit shape while its validator expected cardSummary/reasoning — every response failed validation → guaranteed fallback (`ba6b4e5`). When adding/changing a generator, diff schema keys against validator keys.
-- Models can't count characters: `reasoning` fields run 400–500ch vs 220 cap with no sentence end inside the window. `allowMidWordEllipsis` trims at last space + "…" within budget — reasoning fields only; titles/headlines keep clean-boundary trim.
+- Models can't count characters: `reasoning` fields run 400–500ch vs 220 cap with no sentence end inside the window. Trim ladder in `trimToWordBoundary`: (1) sentence/clause end `. ! ? ,` + whitespace → cut; (2) comma past half the cap → clause cut (`1d7ed33`); (3) space + "…" via `allowMidWordEllipsis` — reasoning fields only; titles/headlines keep clean-boundary trim.
 - Fallbacks are loud: `usedFallback:true` in response + `x-ownerai-daily-remaining` header decrements either way + runtime incident logged (`source:'owner-portal-ai'`).
 
 ## Test/verify scripts (backend/scripts/)
@@ -45,7 +45,7 @@ PowerShell blocks `.ps1`: use `node C:\Users\eleve\nodejs\node_modules\npm\bin\n
 
 ## Known remaining gaps
 
-- Owner-AI quality at temp 0.7 still occasionally spirals/falls back (~1-in-12 calls; review-reply hit one FALLBACK in a 4-run sweep). Lower temperature for local endpoints is the obvious next knob if it bites.
+- Occasional 1-in-10 FALLBACK remains at temp 0.4 (promotion-draft hit it twice in a sweep before the comma-trim fix; post-fix sweeps run 3/3 AI). If it bites again, the knobs are: per-generator length hints in prompts, or lower temperature further.
 - Cloud Run `timeoutSeconds` = 60 (debug leftover, was 300).
 - Quick tunnel URL is ephemeral — named Cloudflare tunnel is the permanent fix.
 - Machine sleep degrades owner AI to templates (`usedFallback:true`) — keep-alive or accept fallbacks overnight.
