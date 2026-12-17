@@ -212,7 +212,7 @@ export function createBrowseKey(
   limit: number,
   offset: number,
 ) {
-  return `${query.areaId ?? 'all'}::${sortKey}::${query.searchQuery.trim().toLowerCase()}::${query.hotDealsOnly ? 'deals' : 'all'}::${query.origin.latitude.toFixed(3)}::${query.origin.longitude.toFixed(3)}::${limit}::${offset}::${getStorefrontMemberAccessCacheKey()}`;
+  return `${query.areaId ?? 'all'}::${sortKey}::${query.searchQuery.trim().toLowerCase()}::${query.hotDealsOnly ? 'deals' : 'all'}::${query.deliveriesOnly ? 'deliveries' : 'all'}::${query.origin.latitude.toFixed(3)}::${query.origin.longitude.toFixed(3)}::${limit}::${offset}::${getStorefrontMemberAccessCacheKey()}`;
 }
 
 export function clearStorefrontRepositoryCacheEntries() {
