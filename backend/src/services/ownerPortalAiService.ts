@@ -526,6 +526,12 @@ async function generateJsonWithFallback<T extends GeneratedOwnerAiPayload>(optio
                 ? Math.max(serverConfig.ownerAiMaxCompletionTokens, OWNER_AI_LOCAL_MIN_MAX_TOKENS)
                 : serverConfig.ownerAiMaxCompletionTokens),
             user: buildOwnerAiUserIdentifier(options.ownerUid),
+            // Uncensored Qwen4-35B-A3B via LM Studio leaks thinking into content
+            // (see stripThinkBlocks) and burns the whole token budget reasoning.
+            // LM Studio ignores request-body chat_template_kwargs but DOES honor
+            // top-level `reasoning_effort` — 'none' suppresses the think block at
+            // the template level, so generations converge in ~150-600 tokens.
+            ...(isLocalEndpoint ? { reasoning_effort: 'none' } : {}),
             // OpenAI-compatible local servers reject `json_object`, so when a
             // jsonSchema is supplied and the endpoint doesn't support
             // `json_object`, enforce the shape via strict `json_schema`
