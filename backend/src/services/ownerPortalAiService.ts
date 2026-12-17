@@ -352,6 +352,12 @@ async function generateJsonWithFallback<T extends GeneratedOwnerAiPayload>(optio
   fallback: () => GeneratedOwnerAiPayloadBase<T>;
   validate: OwnerAiPayloadValidator<T>;
   maxTokens?: number;
+  // JSON schema for OpenAI-compatible local servers (LM Studio/llama.cpp).
+  // These reject `response_format: json_object` and — measured on Qwen3-4B —
+  // drift to wrapper keys like {"response": ...} without a strict schema,
+  // which the validators then reject. Strict json_schema mode holds the shape
+  // (verified) so local endpoints get schema enforcement instead of none.
+  jsonSchema?: { name: string; schema: Record<string, unknown> };
 }): Promise<T> {
   const generatedAt = getNowIso();
   // Local OpenAI-compatible endpoints don't require an API key; the hosted
@@ -386,13 +392,21 @@ async function generateJsonWithFallback<T extends GeneratedOwnerAiPayload>(optio
             temperature: 0.7,
             max_tokens: options.maxTokens ?? serverConfig.ownerAiMaxCompletionTokens,
             user: buildOwnerAiUserIdentifier(options.ownerUid),
-            // Many OpenAI-compatible local servers reject `json_object`. The
-            // system prompt already demands JSON-only output and every caller
-            // runs a shape validator with a template fallback, so omitting the
-            // constraint is safe. Verified 3/3 clean parses on Qwen3-4B.
-            ...(serverConfig.ownerAiSupportsJsonResponseFormat
-              ? { response_format: { type: 'json_object' as const } }
-              : {}),
+            // OpenAI-compatible local servers reject `json_object`, so when a
+            // jsonSchema is supplied and the endpoint doesn't support
+            // `json_object`, enforce the shape via strict `json_schema`
+            // instead. Hosted OpenAI keeps `json_object`; local-without-schema
+            // relies on the system prompt + validator fallback.
+            ...(options.jsonSchema && !serverConfig.ownerAiSupportsJsonResponseFormat
+              ? {
+                  response_format: {
+                    type: 'json_schema',
+                    json_schema: { ...options.jsonSchema, strict: true },
+                  },
+                }
+              : serverConfig.ownerAiSupportsJsonResponseFormat
+                ? { response_format: { type: 'json_object' as const } }
+                : {}),
             messages: [
               {
                 role: 'system',
@@ -522,6 +536,31 @@ export async function getOwnerAiActionPlan(ownerUid: string): Promise<OwnerAiAct
     }),
     fallback,
     validate: validateOwnerAiActionPlanPayload,
+    jsonSchema: {
+      name: 'owner_ai_action_plan',
+      schema: {
+        type: 'object',
+        properties: {
+          headline: { type: 'string' },
+          summary: { type: 'string' },
+          priorities: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                title: { type: 'string' },
+                body: { type: 'string' },
+                tone: { type: 'string', enum: ['info', 'warning', 'success'] },
+              },
+              required: ['title', 'body', 'tone'],
+              additionalProperties: false,
+            },
+          },
+        },
+        required: ['headline', 'summary', 'priorities'],
+        additionalProperties: false,
+      },
+    },
   });
 }
 
@@ -573,6 +612,42 @@ export async function generateOwnerAiPromotionDraft(
     }),
     fallback,
     validate: validateOwnerAiPromotionDraftPayload,
+    jsonSchema: {
+      name: 'owner_ai_promotion_draft',
+      schema: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          description: { type: 'string' },
+          badges: { type: 'array', items: { type: 'string' } },
+          audiences: {
+            type: 'array',
+            items: {
+              type: 'string',
+              enum: ['all_followers', 'frequent_visitors', 'new_customers'],
+            },
+          },
+          cardTone: { type: 'string', enum: ['standard', 'owner_featured', 'hot_deal'] },
+          placementSurfaces: {
+            type: 'array',
+            items: { type: 'string', enum: ['nearby', 'browse', 'hot_deals'] },
+          },
+          placementScope: { type: 'string', enum: ['storefront_area', 'statewide'] },
+          reasoning: { type: 'string' },
+        },
+        required: [
+          'title',
+          'description',
+          'badges',
+          'audiences',
+          'cardTone',
+          'placementSurfaces',
+          'placementScope',
+          'reasoning',
+        ],
+        additionalProperties: false,
+      },
+    },
   });
 }
 
@@ -617,6 +692,22 @@ export async function generateOwnerAiReviewReplyDraft(
     }),
     fallback,
     validate: validateOwnerAiReviewReplyDraftPayload,
+    jsonSchema: {
+      name: 'owner_ai_review_reply_draft',
+      schema: {
+        type: 'object',
+        properties: {
+          text: { type: 'string' },
+          tone: {
+            type: 'string',
+            enum: ['apologetic', 'proudly-accountable', 'make-it-right'],
+          },
+          reasoning: { type: 'string' },
+        },
+        required: ['text', 'tone', 'reasoning'],
+        additionalProperties: false,
+      },
+    },
   });
 }
 
@@ -659,5 +750,35 @@ export async function generateOwnerAiProfileSuggestion(
     }),
     fallback,
     validate: validateOwnerAiProfileSuggestionPayload,
+    jsonSchema: {
+      name: 'owner_ai_profile_suggestion',
+      schema: {
+        type: 'object',
+        properties: {
+          displayName: { type: 'string' },
+          bio: { type: ['string', 'null'] },
+          categories: { type: 'array', items: { type: 'string' } },
+          socialLinks: {
+            type: 'object',
+            properties: {
+              instagram: { type: ['string', 'null'] },
+              tiktok: { type: ['string', 'null'] },
+              x: { type: ['string', 'null'] },
+            },
+            required: ['instagram', 'tiktok', 'x'],
+            additionalProperties: false,
+          },
+          locationLabel: { type: ['string', 'null'] },
+        },
+        required: [
+          'displayName',
+          'bio',
+          'categories',
+          'socialLinks',
+          'locationLabel',
+        ],
+        additionalProperties: false,
+      },
+    },
   });
 }
