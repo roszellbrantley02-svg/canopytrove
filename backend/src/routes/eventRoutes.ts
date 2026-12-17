@@ -33,7 +33,7 @@ eventRoutes.get('/events', readRateLimiter, async (request: Request, response: R
     response.status(400).json({
       ok: false,
       code: 'INVALID_QUERY',
-      error: parsed.error.errors[0]?.message ?? 'Invalid query parameters.',
+      error: parsed.error.issues[0]?.message ?? 'Invalid query parameters.',
     });
     return;
   }

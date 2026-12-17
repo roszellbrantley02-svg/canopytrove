@@ -50,7 +50,7 @@ const ScanIngestRequestSchema = z
     clientAnalytics: z
       .object({
         eventName: z.string().optional(),
-        context: z.record(z.any()).optional(),
+        context: z.record(z.string(), z.any()).optional(),
       })
       .optional(),
   })

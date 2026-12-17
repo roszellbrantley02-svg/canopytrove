@@ -19,9 +19,9 @@ export function parseAddFavoriteBrandBody(body: unknown): AddFavoriteBrandBody {
   } catch (error) {
     if (error instanceof z.ZodError) {
       logger.warn('[validationFavoriteBrands] Invalid add favorite brand body', {
-        errors: error.errors,
+        errors: error.issues,
       });
-      throw new Error(`Invalid request body: ${error.errors[0]?.message || 'validation failed'}`);
+      throw new Error(`Invalid request body: ${error.issues[0]?.message || 'validation failed'}`);
     }
     throw error;
   }
@@ -34,9 +34,9 @@ export function parseBrandIdParam(value: unknown): string {
     if (error instanceof z.ZodError) {
       logger.warn('[validationFavoriteBrands] Invalid brand ID param', {
         value,
-        errors: error.errors,
+        errors: error.issues,
       });
-      throw new Error(`Invalid brand ID: ${error.errors[0]?.message || 'validation failed'}`);
+      throw new Error(`Invalid brand ID: ${error.issues[0]?.message || 'validation failed'}`);
     }
     throw error;
   }

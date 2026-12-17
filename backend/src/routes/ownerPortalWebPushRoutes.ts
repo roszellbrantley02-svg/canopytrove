@@ -89,7 +89,7 @@ ownerPortalWebPushRoutes.post(
         return {
           ok: false as const,
           code: 'INVALID_BODY' as const,
-          error: parsed.error.errors[0]?.message ?? 'Invalid subscription body.',
+          error: parsed.error.issues[0]?.message ?? 'Invalid subscription body.',
         };
       }
 
@@ -120,7 +120,7 @@ ownerPortalWebPushRoutes.delete(
         return {
           ok: false as const,
           code: 'INVALID_BODY' as const,
-          error: parsed.error.errors[0]?.message ?? 'Invalid delete body.',
+          error: parsed.error.issues[0]?.message ?? 'Invalid delete body.',
         };
       }
 

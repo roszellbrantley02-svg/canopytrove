@@ -23,10 +23,10 @@
     "dotenv": "^17.3.1",
     "express": "^5.1.0",
     "firebase-admin": "~13.7.0",
-    "sharp": "^0.33.5",
+    "sharp": "^0.35.6",
     "svix": "^1.89.0",
     "web-push": "^3.6.7",
-    "zod": "^3.25.76"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
