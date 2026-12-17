@@ -118,14 +118,46 @@ function parseRequiredString(value: unknown) {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
+// Small local models enforce JSON structure (keys, types, enums) reliably via
+// strict schemas but cannot count characters — measured across Qwen3-4B,
+// Qwen3-8B and gpt-oss-20b: every validator rejection was a near-miss length
+// overshoot (e.g. 269 vs 220 chars), never garbage content. Rejecting those
+// dropped an otherwise-perfect draft to the template fallback, so over-length
+// strings are trimmed at the last word boundary instead. A trim only counts as
+// acceptable when it lands on a complete sentence or clause (ends with . ! ?
+// or a comma) — otherwise the overshoot is still rejected and falls back.
+function trimToWordBoundary(text: string, maxLength: number): string | null {
+  if (text.length <= maxLength) {
+    return text;
+  }
+
+  const window = text.slice(0, maxLength + 1);
+  // Prefer sentence/clause ends; fall back to any whitespace boundary.
+  const sentenceEnds = [...window.matchAll(/[.!?,](?=\s|$)/g)].map((m) => m.index! + 1);
+  if (sentenceEnds.length) {
+    return text.slice(0, Math.max(...sentenceEnds)).trim();
+  }
+
+  const lastSpace = window.lastIndexOf(' ');
+  if (lastSpace > 0 && /[.!?,]$/.test(text.slice(0, lastSpace).trim())) {
+    return text.slice(0, lastSpace).trim();
+  }
+
+  return null;
+}
+
 function parseBoundedRequiredString(value: unknown, maxLength: number) {
   if (typeof value !== 'string') {
     return null;
   }
 
   const normalized = value.trim();
-  if (!normalized || normalized.length > maxLength) {
+  if (!normalized) {
     return null;
+  }
+
+  if (normalized.length > maxLength) {
+    return trimToWordBoundary(normalized, maxLength);
   }
 
   return normalized;
@@ -141,8 +173,12 @@ function parseBoundedOptionalString(value: unknown, maxLength: number) {
   }
 
   const normalized = value.trim();
-  if (!normalized || normalized.length > maxLength) {
+  if (!normalized) {
     return null;
+  }
+
+  if (normalized.length > maxLength) {
+    return trimToWordBoundary(normalized, maxLength);
   }
 
   return normalized;
@@ -375,9 +411,12 @@ async function generateJsonWithFallback<T extends GeneratedOwnerAiPayload>(optio
 
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => {
-      controller.abort();
-    }, isLocalEndpoint ? OWNER_AI_LOCAL_TIMEOUT_MS : OPENAI_TIMEOUT_MS);
+    const timeoutId = setTimeout(
+      () => {
+        controller.abort();
+      },
+      isLocalEndpoint ? OWNER_AI_LOCAL_TIMEOUT_MS : OPENAI_TIMEOUT_MS,
+    );
 
     const response = await (async () => {
       try {
@@ -770,13 +809,7 @@ export async function generateOwnerAiProfileSuggestion(
           },
           locationLabel: { type: ['string', 'null'] },
         },
-        required: [
-          'displayName',
-          'bio',
-          'categories',
-          'socialLinks',
-          'locationLabel',
-        ],
+        required: ['displayName', 'bio', 'categories', 'socialLinks', 'locationLabel'],
         additionalProperties: false,
       },
     },
