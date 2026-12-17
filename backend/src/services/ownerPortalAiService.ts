@@ -214,10 +214,16 @@ function parseRequiredString(value: unknown) {
 // Qwen3-8B and gpt-oss-20b: every validator rejection was a near-miss length
 // overshoot (e.g. 269 vs 220 chars), never garbage content. Rejecting those
 // dropped an otherwise-perfect draft to the template fallback, so over-length
-// strings are trimmed at the last word boundary instead. A trim only counts as
-// acceptable when it lands on a complete sentence or clause (ends with . ! ?
-// or a comma) — otherwise the overshoot is still rejected and falls back.
-function trimToWordBoundary(text: string, maxLength: number): string | null {
+// strings are trimmed at the last word boundary instead — including mid-word
+// ellipsis cuts for long expository fields like `reasoning`, where a clean
+// sentence end rarely exists inside the cap (a 518-char reasoning vs a 220 cap
+// is 97% complete content; discarding it loses far more than "…" costs).
+// Short display strings (title, headline) still require a clean boundary.
+function trimToWordBoundary(
+  text: string,
+  maxLength: number,
+  options?: { allowMidWordEllipsis?: boolean },
+): string | null {
   if (text.length <= maxLength) {
     return text;
   }
@@ -234,10 +240,24 @@ function trimToWordBoundary(text: string, maxLength: number): string | null {
     return text.slice(0, lastSpace).trim();
   }
 
+  if (options?.allowMidWordEllipsis) {
+    // Cut at the word boundary before the cap and mark the truncation with an
+    // ellipsis that fits inside maxLength.
+    const cut = window.lastIndexOf(' ');
+    if (cut > 0) {
+      return `${text.slice(0, cut).trimEnd()}…`;
+    }
+    return `${window.slice(0, maxLength - 1).trimEnd()}…`;
+  }
+
   return null;
 }
 
-function parseBoundedRequiredString(value: unknown, maxLength: number) {
+function parseBoundedRequiredString(
+  value: unknown,
+  maxLength: number,
+  options?: { allowMidWordEllipsis?: boolean },
+) {
   if (typeof value !== 'string') {
     return null;
   }
@@ -248,7 +268,7 @@ function parseBoundedRequiredString(value: unknown, maxLength: number) {
   }
 
   if (normalized.length > maxLength) {
-    return trimToWordBoundary(normalized, maxLength);
+    return trimToWordBoundary(normalized, maxLength, options);
   }
 
   return normalized;
@@ -378,7 +398,9 @@ function validateOwnerAiPromotionDraftPayload(
     payload.placementScope,
     OWNER_AI_PROMOTION_PLACEMENT_SCOPES,
   );
-  const reasoning = parseBoundedRequiredString(payload.reasoning, OWNER_AI_MAX_REASONING_LENGTH);
+  const reasoning = parseBoundedRequiredString(payload.reasoning, OWNER_AI_MAX_REASONING_LENGTH, {
+    allowMidWordEllipsis: true,
+  });
 
   if (
     !title ||
@@ -426,7 +448,9 @@ function validateOwnerAiReviewReplyDraftPayload(
 
   const text = parseBoundedRequiredString(payload.text, OWNER_AI_MAX_REPLY_TEXT_LENGTH);
   const tone = parseBoundedRequiredString(payload.tone, OWNER_AI_MAX_REPLY_TONE_LENGTH);
-  const reasoning = parseBoundedRequiredString(payload.reasoning, OWNER_AI_MAX_REASONING_LENGTH);
+  const reasoning = parseBoundedRequiredString(payload.reasoning, OWNER_AI_MAX_REASONING_LENGTH, {
+    allowMidWordEllipsis: true,
+  });
   if (!text || !tone || !reasoning) {
     return null;
   }
@@ -454,7 +478,9 @@ function validateOwnerAiProfileSuggestionPayload(
     maxItems: 5,
     maxItemLength: OWNER_AI_MAX_BADGE_LENGTH,
   });
-  const reasoning = parseBoundedRequiredString(payload.reasoning, OWNER_AI_MAX_REASONING_LENGTH);
+  const reasoning = parseBoundedRequiredString(payload.reasoning, OWNER_AI_MAX_REASONING_LENGTH, {
+    allowMidWordEllipsis: true,
+  });
   const verifiedBadgeLabel = parseBoundedOptionalString(
     payload.verifiedBadgeLabel,
     OWNER_AI_MAX_VERIFIED_BADGE_LABEL_LENGTH,
@@ -895,22 +921,12 @@ export async function generateOwnerAiProfileSuggestion(
       schema: {
         type: 'object',
         properties: {
-          displayName: { type: 'string' },
-          bio: { type: ['string', 'null'] },
-          categories: { type: 'array', items: { type: 'string' } },
-          socialLinks: {
-            type: 'object',
-            properties: {
-              instagram: { type: ['string', 'null'] },
-              tiktok: { type: ['string', 'null'] },
-              x: { type: ['string', 'null'] },
-            },
-            required: ['instagram', 'tiktok', 'x'],
-            additionalProperties: false,
-          },
-          locationLabel: { type: ['string', 'null'] },
+          cardSummary: { type: 'string' },
+          verifiedBadgeLabel: { type: ['string', 'null'] },
+          featuredBadges: { type: 'array', items: { type: 'string' } },
+          reasoning: { type: 'string' },
         },
-        required: ['displayName', 'bio', 'categories', 'socialLinks', 'locationLabel'],
+        required: ['cardSummary', 'verifiedBadgeLabel', 'featuredBadges', 'reasoning'],
         additionalProperties: false,
       },
     },
