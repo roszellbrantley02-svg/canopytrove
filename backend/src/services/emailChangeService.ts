@@ -311,17 +311,17 @@ function buildConfirmationHtml(
                 <div style="width:72px;height:4px;border-radius:999px;background:linear-gradient(90deg,#8fffd1 0%,#f5c86a 100%);margin-bottom:24px;"></div>
                 <h1 style="margin:0 0 12px;font-size:26px;line-height:1.2;color:#f2f8f6;">Confirm your new email</h1>
                 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#a9b9b4;">
-                  Hi ${escapeHtml(name)}, we received a request to change the email address on your Canopy Trove account to this address.
+                  Hi ${escapeHtml(name)}, we got a request to move your Canopy Trove account to this email address.
                 </p>
                 <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#a9b9b4;">
-                  Click the button below to confirm. This link expires in 30 minutes.
+                  Click the button below to confirm — the link expires in 30 minutes.
                 </p>
                 ${actionHtml}
                 <p style="margin:0;font-size:14px;line-height:1.6;color:#738680;">
-                  If you did not request this change, you can safely ignore this email.
+                  Didn&rsquo;t request this? Ignore this email — nothing changes until you click.
                 </p>
                 <div style="margin-top:24px;padding-top:20px;border-top:1px solid rgba(143,255,209,0.10);font-size:13px;line-height:1.7;color:#738680;">
-                  This is an automated email from Canopy Trove.
+                  Automated email from Canopy Trove &middot; canopytrove.com
                 </div>
               </td>
             </tr>
@@ -341,7 +341,7 @@ function buildConfirmationText(
   const lines = [
     'Confirm your new email address',
     '',
-    `Hi ${name}, we received a request to change the email address on your Canopy Trove account to this address.`,
+    `Hi ${name}, we got a request to move your Canopy Trove account to this email address.`,
     '',
   ];
 
@@ -352,11 +352,11 @@ function buildConfirmationText(
   }
 
   lines.push(
-    'This link expires in 30 minutes.',
+    'The link expires in 30 minutes.',
     '',
-    'If you did not request this change, you can safely ignore this email.',
+    "Didn't request this? Ignore this email — nothing changes until you click.",
     '',
-    'This is an automated email from Canopy Trove.',
+    'Automated email from Canopy Trove · canopytrove.com',
   );
 
   return lines.join('\n');

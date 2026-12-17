@@ -209,7 +209,10 @@ export function NearbySkeletonList({ count, delayBase }: { count: number; delayB
       {Array.from({ length: count }).map((_, index) => (
         // Same first-three stagger cap as the real list — skeletons animate
         // in lockstep with cards so the swap doesn't re-run a long chain.
-        <MotionInView key={`nearby-skeleton-${index}`} delay={index < 3 ? delayBase + index * 40 : 0}>
+        <MotionInView
+          key={`nearby-skeleton-${index}`}
+          delay={index < 3 ? delayBase + index * 40 : 0}
+        >
           <StorefrontRouteCardSkeleton variant="feature" />
         </MotionInView>
       ))}

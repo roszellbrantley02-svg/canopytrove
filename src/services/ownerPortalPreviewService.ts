@@ -628,6 +628,7 @@ function buildWorkspace(state: OwnerPortalPreviewState): OwnerPortalWorkspaceDoc
       zip: claimedSummary.zip,
       promotionText: claimedSummary.promotionText ?? null,
       promotionBadges: [...(claimedSummary.promotionBadges ?? [])],
+      publicPageUrl: `https://canopytrove.com/storefronts/${claimedSummary.id}/`,
     },
     metrics: {
       ...cloneValue(ownerPortalPreviewWorkspace.metrics),

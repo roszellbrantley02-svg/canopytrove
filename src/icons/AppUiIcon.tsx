@@ -207,7 +207,12 @@ const iconRenderers = {
       />
       <Circle cx="5.7" cy="17.4" r="1.35" fill={color} />
       <Circle cx="14.9" cy="17.4" r="1.35" fill={color} />
-      <Path d="M6.2 8.9h8.1l1.5 2.3H4.9Z" stroke={color} strokeWidth={strokeWidth * 0.8} strokeLinejoin="round" />
+      <Path
+        d="M6.2 8.9h8.1l1.5 2.3H4.9Z"
+        stroke={color}
+        strokeWidth={strokeWidth * 0.8}
+        strokeLinejoin="round"
+      />
     </>
   ),
   navigate: ({ color, strokeWidth }) => (
@@ -1989,12 +1994,7 @@ const iconRenderers = {
   ),
   'trash-outline': ({ color, strokeWidth }) => (
     <>
-      <Path
-        d="M4.8 7.1h14.4"
-        stroke={color}
-        strokeWidth={strokeWidth}
-        strokeLinecap="round"
-      />
+      <Path d="M4.8 7.1h14.4" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
       <Path
         d="M9.2 7.1V5.9a1.4 1.4 0 0 1 1.4-1.4h2.8a1.4 1.4 0 0 1 1.4 1.4v1.2"
         stroke={color}
@@ -2009,8 +2009,24 @@ const iconRenderers = {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <Line x1="10.3" y1="10.4" x2="10.3" y2="16.2" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
-      <Line x1="13.7" y1="10.4" x2="13.7" y2="16.2" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Line
+        x1="10.3"
+        y1="10.4"
+        x2="10.3"
+        y2="16.2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <Line
+        x1="13.7"
+        y1="10.4"
+        x2="13.7"
+        y2="16.2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
     </>
   ),
   'bug-outline': ({ color, strokeWidth }) => (
@@ -2027,12 +2043,60 @@ const iconRenderers = {
         strokeWidth={strokeWidth}
         strokeLinecap="round"
       />
-      <Line x1="4.9" y1="10.6" x2="8.4" y2="11.6" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
-      <Line x1="19.1" y1="10.6" x2="15.6" y2="11.6" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
-      <Line x1="4.9" y1="14.6" x2="8.4" y2="14.2" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
-      <Line x1="19.1" y1="14.6" x2="15.6" y2="14.2" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
-      <Line x1="8.9" y1="17.3" x2="7.4" y2="19.2" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
-      <Line x1="15.1" y1="17.3" x2="16.6" y2="19.2" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" />
+      <Line
+        x1="4.9"
+        y1="10.6"
+        x2="8.4"
+        y2="11.6"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <Line
+        x1="19.1"
+        y1="10.6"
+        x2="15.6"
+        y2="11.6"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <Line
+        x1="4.9"
+        y1="14.6"
+        x2="8.4"
+        y2="14.2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <Line
+        x1="19.1"
+        y1="14.6"
+        x2="15.6"
+        y2="14.2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <Line
+        x1="8.9"
+        y1="17.3"
+        x2="7.4"
+        y2="19.2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+      <Line
+        x1="15.1"
+        y1="17.3"
+        x2="16.6"
+        y2="19.2"
+        stroke={color}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
     </>
   ),
   'chatbubble-outline': ({ color, strokeWidth }) => (

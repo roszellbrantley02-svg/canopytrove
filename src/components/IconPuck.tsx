@@ -54,6 +54,16 @@ export function IconPuck({
   const radius = size / 2;
   const glyphSize = iconSize ?? Math.round(size * 0.5);
   const alphas = toneAlphas(size);
+  const glowShadow =
+    glow && tone != null
+      ? {
+          shadowColor: tone,
+          shadowOpacity: 0.38,
+          shadowRadius: 14,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 6,
+        }
+      : null;
 
   return (
     <LinearGradient
@@ -74,14 +84,7 @@ export function IconPuck({
           borderRadius: radius,
           borderColor: tone ? `${tone}5C` : colors.borderSoft,
         },
-        glow &&
-          tone != null && {
-            shadowColor: tone,
-            shadowOpacity: 0.38,
-            shadowRadius: 14,
-            shadowOffset: { width: 0, height: 6 },
-            elevation: 6,
-          },
+        glowShadow,
         style,
       ]}
     >

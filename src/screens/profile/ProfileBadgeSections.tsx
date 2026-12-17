@@ -3,7 +3,6 @@ import { Text, View } from 'react-native';
 import { BadgeMedallion } from '../../components/BadgeMedallion';
 import { SectionCard } from '../../components/SectionCard';
 import { CANOPYTROVE_POINTS } from '../../services/canopyTroveGamificationService';
-import { colors } from '../../theme/tokens';
 import type { GamificationBadgeDefinition } from '../../types/storefront';
 import type { BadgeProgressItem } from './profileUtils';
 import { styles } from './profileStyles';
@@ -91,7 +90,12 @@ export function ProfileRewardsSection({
                     { borderColor: `${badge.color}55`, backgroundColor: `${badge.color}12` },
                   ]}
                 >
-                  <BadgeMedallion icon={badge.icon} tier={badge.tier} color={badge.color} size={84} />
+                  <BadgeMedallion
+                    icon={badge.icon}
+                    tier={badge.tier}
+                    color={badge.color}
+                    size={84}
+                  />
                   <Text style={styles.badgeName} numberOfLines={2}>
                     {badge.name}
                   </Text>

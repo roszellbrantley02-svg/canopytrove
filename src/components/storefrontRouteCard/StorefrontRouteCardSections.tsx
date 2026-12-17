@@ -9,7 +9,6 @@ import { LicensedBadge } from '../LicensedBadge';
 import { PaymentMethodsBadge } from '../PaymentMethodsBadge';
 import { supportsStorefrontPromotionUi } from '../../config/playStorePolicy';
 import { IconPuck } from '../IconPuck';
-import { LocationPinIcon } from '../../icons/AppIcons';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import { colors } from '../../theme/tokens';
 import type { StorefrontSummary } from '../../types/storefront';
@@ -417,7 +416,10 @@ export function StorefrontRouteCardBody({
             colors={['#FFDD91', '#F5C86A', '#E2A83F']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={[styles.primaryCta, secondaryActionLabel && onSecondaryActionPress ? styles.primaryCtaSplit : null]}
+            style={[
+              styles.primaryCta,
+              secondaryActionLabel && onSecondaryActionPress ? styles.primaryCtaSplit : null,
+            ]}
           >
             <HapticPressable
               accessibilityRole="button"

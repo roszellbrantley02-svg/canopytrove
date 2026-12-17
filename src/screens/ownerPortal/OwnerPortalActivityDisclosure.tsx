@@ -23,7 +23,9 @@ export function OwnerPortalActivityDisclosure({ children }: { children: React.Re
         <HapticPressable
           accessibilityRole="button"
           accessibilityState={{ expanded: isOpen }}
-          accessibilityLabel={isOpen ? 'Hide customer activity details' : 'Show customer activity details'}
+          accessibilityLabel={
+            isOpen ? 'Hide customer activity details' : 'Show customer activity details'
+          }
           onPress={() => setIsOpen((previous) => !previous)}
           hapticType="selection"
           style={styles.toggleRow}
@@ -37,9 +39,7 @@ export function OwnerPortalActivityDisclosure({ children }: { children: React.Re
             color={colors.textMuted}
           />
         </HapticPressable>
-        {isOpen ? (
-          <View style={styles.disclosureContent}>{children}</View>
-        ) : null}
+        {isOpen ? <View style={styles.disclosureContent}>{children}</View> : null}
       </View>
     </SectionCard>
   );

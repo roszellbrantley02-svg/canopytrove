@@ -156,9 +156,7 @@ function SettingsRow({
 
 /** Small chevron glyph in a glass puck — the row's "tap me" affordance. */
 function RowChevron() {
-  return (
-    <AppUiIcon name="chevron-forward" size={14} color={colors.textSoft} />
-  );
+  return <AppUiIcon name="chevron-forward" size={14} color={colors.textSoft} />;
 }
 
 type SectionGroupProps = {

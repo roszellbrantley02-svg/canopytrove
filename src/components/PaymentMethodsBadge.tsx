@@ -126,7 +126,10 @@ export function PaymentMethodsBadge({
       </View>
       <View style={styles.chipWrap}>
         {accepted.map((method) => (
-          <View key={method.methodId} style={[styles.chip, method.source === 'owner' && styles.chipOwner]}>
+          <View
+            key={method.methodId}
+            style={[styles.chip, method.source === 'owner' && styles.chipOwner]}
+          >
             <AppUiIcon name={method.iconName} size={12} color="#9CC8FF" />
             <Text style={styles.chipText}>{METHOD_COPY[method.methodId].full}</Text>
           </View>

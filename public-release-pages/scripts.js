@@ -54,10 +54,10 @@
 
   // A few tinted stars add color depth without looking like confetti.
   var tints = [
-    'rgba(239, 200, 110,',  // gold
-    'rgba(167, 215, 154,',  // mint green
-    'rgba(125, 198, 168,',  // teal
-    'rgba(178, 160, 235,',  // violet
+    'rgba(239, 200, 110,', // gold
+    'rgba(167, 215, 154,', // mint green
+    'rgba(125, 198, 168,', // teal
+    'rgba(178, 160, 235,', // violet
   ];
 
   function resize() {
@@ -90,7 +90,9 @@
   function spawnShootingStar(time) {
     var fromLeft = Math.random() < 0.5;
     shootingStars.push({
-      x: fromLeft ? width * 0.1 + Math.random() * width * 0.3 : width * 0.6 + Math.random() * width * 0.3,
+      x: fromLeft
+        ? width * 0.1 + Math.random() * width * 0.3
+        : width * 0.6 + Math.random() * width * 0.3,
       y: height * 0.05 + Math.random() * height * 0.3,
       vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 4),
       vy: 3.2 + Math.random() * 2.2,
@@ -179,6 +181,92 @@
   start();
 })();
 
+// Page-view beacon — anonymous analytics for the public marketing pages.
+// Posts a screen_view event to the Canopy Trove API's existing analytics
+// pipeline (POST /analytics/events, anonymous-allowed, App Check exempt)
+// with platform "marketing-web" so marketing traffic never mixes with app
+// telemetry in the daily aggregates. Privacy: no cookies, no PII — just a
+// random per-visitor id in localStorage and a per-session id in
+// sessionStorage. Fire-and-forget: failures are swallowed.
+(function () {
+  var API_URL = 'https://api.canopytrove.com/analytics/events';
+  var VISITOR_KEY = 'canopytrove:public-visitor-id';
+  var SESSION_KEY = 'canopytrove:public-session-id';
+
+  function randomId(prefix) {
+    var rand = Math.random().toString(36).slice(2, 10);
+    return prefix + '-' + Date.now().toString(36) + '-' + rand;
+  }
+
+  function getStored(key, store, prefix) {
+    try {
+      var value = store.getItem(key);
+      if (!value) {
+        value = randomId(prefix);
+        store.setItem(key, value);
+      }
+      return value;
+    } catch {
+      return randomId(prefix);
+    }
+  }
+
+  function send() {
+    var installId = getStored(VISITOR_KEY, window.localStorage, 'web');
+    var sessionId = getStored(SESSION_KEY, window.sessionStorage, 'sess');
+    var body = {
+      platform: 'marketing-web',
+      appVersion: null,
+      events: [
+        {
+          eventType: 'screen_view',
+          installId: installId,
+          sessionId: sessionId,
+          occurredAt: new Date().toISOString(),
+          screen: window.location.pathname,
+          profileKind: 'anonymous',
+          metadata: {
+            pageType: (document.querySelector('meta[name="robots"]') || {}).content || 'index',
+            referrerHost: document.referrer ? safeHost(document.referrer) : '',
+          },
+        },
+      ],
+    };
+
+    function safeHost(url) {
+      try {
+        return new URL(url).hostname;
+      } catch {
+        return '';
+      }
+    }
+
+    try {
+      var payload = JSON.stringify(body);
+      if (navigator.sendBeacon) {
+        var blob = new Blob([payload], { type: 'application/json' });
+        if (navigator.sendBeacon(API_URL, blob)) return;
+      }
+      fetch(API_URL, {
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: payload,
+      }).catch(function () {});
+    } catch {
+      /* fire-and-forget */
+    }
+  }
+
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    window.setTimeout(send, 0);
+  } else {
+    document.addEventListener('DOMContentLoaded', function () {
+      window.setTimeout(send, 0);
+    });
+  }
+})();
+
 // Spotlight cards — cursor-follow glow on hover-capable devices.
 // Tilt lives in CSS (--tilt-x/--tilt-y) so the reveal transform never fights it.
 (function () {
@@ -195,8 +283,8 @@
 
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       // Gentle tilt, capped small.
-      var rx = ((y / rect.height) - 0.5) * -3; // deg
-      var ry = ((x / rect.width) - 0.5) * 3; // deg
+      var rx = (y / rect.height - 0.5) * -3; // deg
+      var ry = (x / rect.width - 0.5) * 3; // deg
       card.style.setProperty('--tilt-x', rx.toFixed(2) + 'deg');
       card.style.setProperty('--tilt-y', ry.toFixed(2) + 'deg');
     });

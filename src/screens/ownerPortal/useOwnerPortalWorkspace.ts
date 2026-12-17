@@ -71,27 +71,45 @@ export function useOwnerPortalWorkspace(preview = false) {
   const [aiErrorText, setAiErrorText] = React.useState<string | null>(null);
   const hasRequestedActionPlanRef = React.useRef(false);
   const [activeLocationId, setActiveLocationId] = React.useState<string | null>(null);
+  // Mirror of activeLocationId readable from inside `refresh` without putting it
+  // in the callback's deps. Previously `refresh` depended on activeLocationId,
+  // so the server-resolved location recreated `refresh`, which re-ran the mount
+  // effect and double-fetched the whole workspace on every owner screen mount.
+  const activeLocationIdRef = React.useRef<string | null>(null);
 
   const refresh = React.useCallback(
     async (locationOverride?: string | null) => {
       if (preview) {
-        const nextWorkspace = await getOwnerPortalPreviewWorkspace();
-        setWorkspace(nextWorkspace);
-        setIsLoading(false);
+        setIsLoading(true);
         setErrorText(null);
         setActionPlan(null);
         hasRequestedActionPlanRef.current = false;
-        return nextWorkspace;
+        try {
+          const nextWorkspace = await getOwnerPortalPreviewWorkspace();
+          setWorkspace(nextWorkspace);
+          return nextWorkspace;
+        } catch (error) {
+          // Preview previously had no error path — a throw left the screens
+          // stuck on "Loading inbox..." forever with isLoading stuck true.
+          setErrorText(
+            getWorkspaceErrorMessage(error, 'Could not load the preview business dashboard.'),
+          );
+          throw error;
+        } finally {
+          setIsLoading(false);
+        }
       }
 
       setIsLoading(true);
       setErrorText(null);
       try {
-        const targetLocation = locationOverride !== undefined ? locationOverride : activeLocationId;
+        const targetLocation =
+          locationOverride !== undefined ? locationOverride : activeLocationIdRef.current;
         const nextWorkspace = await getOwnerPortalWorkspace(targetLocation);
         setWorkspace(nextWorkspace);
         // Sync active location from what the server resolved
         if (nextWorkspace.activeLocationId) {
+          activeLocationIdRef.current = nextWorkspace.activeLocationId;
           setActiveLocationId(nextWorkspace.activeLocationId);
         }
         return nextWorkspace;
@@ -103,11 +121,12 @@ export function useOwnerPortalWorkspace(preview = false) {
         setIsLoading(false);
       }
     },
-    [preview, activeLocationId],
+    [preview],
   );
 
   const switchLocation = React.useCallback(
     async (locationId: string) => {
+      activeLocationIdRef.current = locationId;
       setActiveLocationId(locationId);
       setActionPlan(null);
       hasRequestedActionPlanRef.current = false;

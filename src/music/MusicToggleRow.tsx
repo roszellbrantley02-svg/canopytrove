@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { HapticPressable, triggerHapticFeedback } from '../components/HapticPressable';
 import { IconPuck } from '../components/IconPuck';
 import { SectionCard } from '../components/SectionCard';
-import { colors, radii, spacing, textStyles } from '../theme/tokens';
+import { colors, spacing, textStyles } from '../theme/tokens';
 import { useMusicPlayer } from './MusicPlayerContext';
 
 /** Premium iOS-style toggle — matches the Settings screen's switch. */

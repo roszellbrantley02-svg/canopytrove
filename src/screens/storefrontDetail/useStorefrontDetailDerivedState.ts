@@ -246,7 +246,13 @@ export function useStorefrontDetailDerivedState({
           row,
         ): row is {
           id: string;
-          icon: 'restaurant-outline' | 'globe-outline' | 'call-outline' | 'time-outline' | 'phone-portrait-outline' | 'send-outline';
+          icon:
+            | 'restaurant-outline'
+            | 'globe-outline'
+            | 'call-outline'
+            | 'time-outline'
+            | 'phone-portrait-outline'
+            | 'send-outline';
           label: string;
           value: string;
           status: 'available' | 'checking' | 'unavailable';

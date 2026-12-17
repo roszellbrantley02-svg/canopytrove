@@ -11,18 +11,32 @@ type TabIconProps = {
   accentColor?: string;
 };
 
-type TabGlyphName = 'nearby' | 'browse' | 'hotDeals' | 'verify' | 'owner' | 'travelEvents' | 'profile';
+type TabGlyphName =
+  | 'nearby'
+  | 'browse'
+  | 'hotDeals'
+  | 'verify'
+  | 'owner'
+  | 'travelEvents'
+  | 'profile';
 
-export function AppTabIconV4c({ name, size = 28, focused = false }: TabIconProps & { name: TabGlyphName }) {
+export function AppTabIconV4c({ name, size = 28 }: TabIconProps & { name: TabGlyphName }) {
   const iconSize = size;
 
   switch (name) {
-    case 'nearby': return <V4cIcon asset="AppNav_NearbyV5" size={iconSize} />;
-    case 'browse': return <V4cIcon asset="AppNav_BrowseV5" size={iconSize} />;
-    case 'hotDeals': return <V4cIcon asset="AppNav_HotDealsV5" size={iconSize} />;
-    case 'verify': return <V4cIcon asset="AppNav_VerifyV5" size={iconSize} />;
-    case 'owner': return <V4cIcon asset="AppNav_Home" size={iconSize} />;
-    case 'travelEvents': return <V4cIcon asset="AppNav_CompassV5" size={iconSize} />;
-    case 'profile': return <V4cIcon asset="AppNav_ProfileV5" size={iconSize} />;
+    case 'nearby':
+      return <V4cIcon asset="AppNav_NearbyV5" size={iconSize} />;
+    case 'browse':
+      return <V4cIcon asset="AppNav_BrowseV5" size={iconSize} />;
+    case 'hotDeals':
+      return <V4cIcon asset="AppNav_HotDealsV5" size={iconSize} />;
+    case 'verify':
+      return <V4cIcon asset="AppNav_VerifyV5" size={iconSize} />;
+    case 'owner':
+      return <V4cIcon asset="AppNav_Home" size={iconSize} />;
+    case 'travelEvents':
+      return <V4cIcon asset="AppNav_CompassV5" size={iconSize} />;
+    case 'profile':
+      return <V4cIcon asset="AppNav_ProfileV5" size={iconSize} />;
   }
 }

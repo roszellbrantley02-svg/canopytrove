@@ -9,7 +9,6 @@ import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
-import { AppUiIcon } from '../icons/AppUiIcon';
 import { IconPuck } from '../components/IconPuck';
 import type { RootStackParamList } from '../navigation/RootNavigator';
 import {
@@ -239,12 +238,7 @@ function OwnerPortalPhoneVerificationScreenInner() {
                 <Text style={styles.sectionEyebrow}>Manual help</Text>
                 <Text style={styles.splitHeaderTitle}>{SUPPORT_EMAIL}</Text>
               </View>
-              <IconPuck
-                iconName="mail-open-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+              <IconPuck iconName="mail-open-outline" tone={colors.gold} size={36} iconSize={18} />
             </View>
             <HapticPressable
               onPress={handleEmailSupport}

@@ -170,7 +170,13 @@ export function DetailHero({ storefront, ratingDisplay }: DetailHeroProps) {
   );
 }
 
-export function DetailOperationalSection({ body, rows }: { body?: string | null; rows: OperationalRow[] }) {
+export function DetailOperationalSection({
+  body,
+  rows,
+}: {
+  body?: string | null;
+  rows: OperationalRow[];
+}) {
   return (
     <SectionCard title="Before you go" body={body ?? undefined}>
       <View style={styles.operationalList}>
@@ -415,10 +421,7 @@ export function DetailSecondaryActions({
           accessibilityLabel={`${writeReviewLabel} for ${storefront.displayName}`}
           accessibilityHint="Opens the review composer for this storefront."
           onPress={onWriteReview}
-          style={({ pressed }) => [
-            styles.pillActionButton,
-            pressed && styles.buttonPressedOpacity,
-          ]}
+          style={({ pressed }) => [styles.pillActionButton, pressed && styles.buttonPressedOpacity]}
         >
           <AppUiIcon name="create-outline" size={15} color={colors.text} />
           <Text style={styles.pillActionButtonText}>{writeReviewLabel}</Text>

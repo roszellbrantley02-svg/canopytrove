@@ -26,6 +26,7 @@ test('buildOwnerPrivateStorefrontSnapshot supports registry-style storefront rec
     zip: '10001',
     promotionText: 'Reviewer-only demo storefront',
     promotionBadges: ['Private demo'],
+    publicPageUrl: 'https://canopytrove.com/storefronts/demo-storefront/',
   });
 });
 
@@ -48,6 +49,7 @@ test('buildOwnerPrivateStorefrontSnapshot supports summary-style storefront reco
     zip: '10001',
     promotionText: null,
     promotionBadges: [],
+    publicPageUrl: 'https://canopytrove.com/storefronts/demo-storefront/',
   });
 });
 

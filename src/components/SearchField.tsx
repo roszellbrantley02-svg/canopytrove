@@ -86,7 +86,9 @@ function SearchFieldComponent({
                 pressed && styles.suggestionRowPressed,
               ]}
               accessibilityRole="button"
-              accessibilityLabel={suggestion.detail ? `${suggestion.label}, ${suggestion.detail}` : suggestion.label}
+              accessibilityLabel={
+                suggestion.detail ? `${suggestion.label}, ${suggestion.detail}` : suggestion.label
+              }
             >
               <AppUiIcon name="search-outline" size={14} color={colors.textSoft} />
               <Text style={styles.suggestionLabel} numberOfLines={1}>

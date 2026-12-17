@@ -2,7 +2,6 @@ import type { PropsWithChildren } from 'react';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { AppUiIconName } from '../icons/AppUiIcon';
-import { AppUiIcon } from '../icons/AppUiIcon';
 import { IconPuck } from './IconPuck';
 import { colors, radii, spacing, textStyles } from '../theme/tokens';
 
@@ -179,19 +178,6 @@ const styles = StyleSheet.create({
   headerCentered: {
     flexDirection: 'column',
     alignItems: 'center',
-  },
-  iconWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconWrapCentered: {
-    width: 52,
-    height: 52,
-    borderRadius: 18,
   },
   copy: {
     flex: 1,

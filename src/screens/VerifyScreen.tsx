@@ -254,14 +254,6 @@ const styles = StyleSheet.create({
     opacity: 0.88,
     transform: [{ scale: 0.995 }],
   },
-  iconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   cardBody: {
     flex: 1,
     gap: 4,

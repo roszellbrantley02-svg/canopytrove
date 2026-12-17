@@ -397,7 +397,13 @@ export function useStorefrontProfileModel({ cachedProfileId }: UseStorefrontProf
 
     setAppProfile(nextProfile);
     void saveAppProfile(nextProfile);
-  }, [appProfile, authSession, getPreferredDisplayName, repairProfileForCurrentSession]);
+  }, [
+    appProfile,
+    authSession,
+    areProfilesEquivalent,
+    getPreferredDisplayName,
+    repairProfileForCurrentSession,
+  ]);
 
   useEffect(() => {
     if (!appProfile || authSession.status !== 'authenticated') {

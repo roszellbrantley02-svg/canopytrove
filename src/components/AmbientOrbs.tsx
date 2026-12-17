@@ -218,7 +218,9 @@ function NativeDriftingOrb({ config }: { config: OrbConfig }) {
     opacity: breathe.value,
   }));
 
-  return <Animated.View pointerEvents="none" style={[styles.orb, orbBaseStyle(config), animatedStyle]} />;
+  return (
+    <Animated.View pointerEvents="none" style={[styles.orb, orbBaseStyle(config), animatedStyle]} />
+  );
 }
 
 function NativeTwinkleStar({ config }: { config: StarConfig }) {
@@ -355,7 +357,11 @@ export function AmbientOrbs() {
   return (
     <>
       {ORBS.map((config, i) =>
-        isWeb ? <WebDriftingOrb key={`orb-${i}`} config={config} index={i} /> : <NativeDriftingOrb key={`orb-${i}`} config={config} />,
+        isWeb ? (
+          <WebDriftingOrb key={`orb-${i}`} config={config} index={i} />
+        ) : (
+          <NativeDriftingOrb key={`orb-${i}`} config={config} />
+        ),
       )}
       {STARS.map((config, i) =>
         isWeb ? (

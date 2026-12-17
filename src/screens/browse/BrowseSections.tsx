@@ -77,7 +77,10 @@ export function BrowseSkeletonList({ count, delayBase }: { count: number; delayB
       {Array.from({ length: count }).map((_, index) => (
         // Stagger the first three only — beyond that each extra JS-driven
         // Animated.timing competes with scroll compositing on native.
-        <MotionInView key={`browse-skeleton-${index}`} delay={index < 3 ? delayBase + index * 50 : 0}>
+        <MotionInView
+          key={`browse-skeleton-${index}`}
+          delay={index < 3 ? delayBase + index * 50 : 0}
+        >
           <StorefrontRouteCardSkeleton variant="feature" />
         </MotionInView>
       ))}
@@ -146,7 +149,9 @@ export function BrowseEmptyState({
     <CustomerStateCard
       title={errorText ? 'Browse could not refresh right now.' : title}
       body={errorText ?? body}
-      tone={errorText ? 'danger' : showClearHotDeals ? 'warm' : deliveriesActive ? 'success' : 'info'}
+      tone={
+        errorText ? 'danger' : showClearHotDeals ? 'warm' : deliveriesActive ? 'success' : 'info'
+      }
       iconName={
         errorText
           ? 'alert-circle-outline'

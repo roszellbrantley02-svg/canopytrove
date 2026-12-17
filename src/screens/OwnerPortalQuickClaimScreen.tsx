@@ -625,12 +625,7 @@ function OwnerPortalQuickClaimScreenInner() {
                 <Text style={styles.sectionEyebrow}>Direct help</Text>
                 <Text style={styles.splitHeaderTitle}>{SUPPORT_EMAIL}</Text>
               </View>
-              <IconPuck
-                iconName="mail-open-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+              <IconPuck iconName="mail-open-outline" tone={colors.gold} size={36} iconSize={18} />
             </View>
             <HapticPressable
               onPress={handleEmailSupport}

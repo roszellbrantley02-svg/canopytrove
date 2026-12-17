@@ -69,11 +69,7 @@ export function LicensedBadge({
       end={{ x: 1, y: 1 }}
       style={styles.card}
     >
-      <View
-        accessibilityRole="summary"
-        accessibilityLabel={accessibilityLabel}
-        style={styles.row}
-      >
+      <View accessibilityRole="summary" accessibilityLabel={accessibilityLabel} style={styles.row}>
         <View style={styles.iconWell}>
           <AppUiIcon name="shield-checkmark-solid" size={21} color="#7CFFC4" />
         </View>

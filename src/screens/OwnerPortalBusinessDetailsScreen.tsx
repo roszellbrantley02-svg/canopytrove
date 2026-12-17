@@ -9,7 +9,6 @@ import { HapticPressable } from '../components/HapticPressable';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
-import { AppUiIcon } from '../icons/AppUiIcon';
 import { IconPuck } from '../components/IconPuck';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -147,12 +146,7 @@ function OwnerPortalBusinessDetailsScreenInner() {
                 <View style={styles.splitHeaderCopy}>
                   <Text style={styles.sectionEyebrow}>Save details</Text>
                 </View>
-                <IconPuck
-                iconName="briefcase-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="briefcase-outline" tone={colors.gold} size={36} iconSize={18} />
               </View>
               <HapticPressable
                 disabled={!canContinue}

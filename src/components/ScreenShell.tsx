@@ -336,10 +336,6 @@ const styles = StyleSheet.create({
   ambientWrap: {
     ...StyleSheet.absoluteFillObject,
   },
-  ambientOrb: {
-    position: 'absolute',
-    borderRadius: 999,
-  },
   ambientHalo: {
     position: 'absolute',
     borderRadius: 999,
@@ -360,30 +356,6 @@ const styles = StyleSheet.create({
     height: 212,
     backgroundColor: 'rgba(245, 200, 106, 0.06)',
     borderColor: 'rgba(245, 200, 106, 0.10)',
-  },
-  ambientOrbPrimary: {
-    top: -80,
-    right: -40,
-    width: 240,
-    height: 240,
-    backgroundColor: 'rgba(0, 245, 140, 0.08)',
-    shadowColor: colors.primary,
-    shadowOpacity: 0.24,
-    shadowRadius: 48,
-    shadowOffset: { width: 0, height: 16 },
-    elevation: 18,
-  },
-  ambientOrbWarm: {
-    top: 140,
-    left: -70,
-    width: 180,
-    height: 180,
-    backgroundColor: 'rgba(245, 200, 106, 0.08)',
-    shadowColor: colors.gold,
-    shadowOpacity: 0.22,
-    shadowRadius: 40,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 14,
   },
   ambientBeam: {
     position: 'absolute',

@@ -101,6 +101,13 @@ export function OwnerPortalToolSwitcher({ activeRoute }: OwnerPortalToolSwitcher
       {tools.map((tool) => {
         const isActive = tool.route === activeRoute;
         const tone = TOOL_TONES[tool.route];
+        const activeIndicatorGlow = {
+          backgroundColor: tone,
+          shadowColor: tone,
+          shadowOpacity: 0.6,
+          shadowRadius: 8,
+          shadowOffset: { width: 0, height: 2 },
+        };
 
         return (
           <HapticPressable
@@ -134,16 +141,7 @@ export function OwnerPortalToolSwitcher({ activeRoute }: OwnerPortalToolSwitcher
             {/* Active indicator bar */}
             <View
               pointerEvents="none"
-              style={[
-                styles.indicator,
-                isActive && {
-                  backgroundColor: tone,
-                  shadowColor: tone,
-                  shadowOpacity: 0.6,
-                  shadowRadius: 8,
-                  shadowOffset: { width: 0, height: 2 },
-                },
-              ]}
+              style={[styles.indicator, isActive && activeIndicatorGlow]}
             />
           </HapticPressable>
         );

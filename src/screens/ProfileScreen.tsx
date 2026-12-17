@@ -31,6 +31,7 @@ import type { RootStackParamList } from '../navigation/RootNavigator';
 import { colors, radii, motion, spacing, textStyles } from '../theme/tokens';
 import { getSafePublicDisplayName } from '../utils/publicIdentity';
 import {
+  ProfileEmailUpdatesSection,
   ProfileHeroCard,
   StorefrontCollectionSection,
   UsernameRequestSection,
@@ -127,7 +128,12 @@ function ProfileEntryWorkspace() {
           body="Use the member side for saved storefronts, reviews, badges, and personal settings."
         >
           <View style={internalStyles.entryCardHeader}>
-            <IconPuck iconName="person-circle-outline" tone={colors.primary} size={40} iconSize={20} />
+            <IconPuck
+              iconName="person-circle-outline"
+              tone={colors.primary}
+              size={40}
+              iconSize={20}
+            />
             <View style={internalStyles.entryCopy}>
               <Text style={internalStyles.entryTitle}>Customer account</Text>
               <Text style={internalStyles.entryBody}>
@@ -530,6 +536,52 @@ function OwnerWorkspaceActionCard({
   );
 }
 
+const AVATAR_MAX_DIMENSION = 384;
+const AVATAR_JPEG_QUALITY = 0.85;
+
+/**
+ * Encode a picked avatar File as a compact JPEG data URI.
+ *
+ * `URL.createObjectURL` produced a blob: URL that only lives as long as the
+ * page — the avatar broke on every web reload. Canvas downscaling (384px max)
+ * keeps the data URI roughly 30–80 KB so it stays comfortably inside the
+ * profile document. Falls back to the raw data URI when canvas resize is
+ * unavailable (very old browsers).
+ */
+async function fileToAvatarDataUri(file: File): Promise<string | null> {
+  try {
+    if (typeof createImageBitmap !== 'function') {
+      return readAvatarFileAsDataUri(file);
+    }
+
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, AVATAR_MAX_DIMENSION / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    bitmap.close?.();
+    if (!context) {
+      return readAvatarFileAsDataUri(file);
+    }
+    context.drawImage(bitmap, 0, 0, width, height);
+    return canvas.toDataURL('image/jpeg', AVATAR_JPEG_QUALITY);
+  } catch {
+    return readAvatarFileAsDataUri(file);
+  }
+}
+
+function readAvatarFileAsDataUri(file: File): Promise<string | null> {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+
 function MemberProfileWorkspace() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const model = useProfileScreenModel(navigation);
@@ -563,7 +615,13 @@ function MemberProfileWorkspace() {
               window.removeEventListener('focus', handleWindowFocus);
               input.onchange = null;
               input.remove();
-              resolve(file ? URL.createObjectURL(file) : null);
+              if (!file) {
+                resolve(null);
+                return;
+              }
+              // Blob: URLs die with the page — encode a downscaled JPEG data
+              // URI so the avatar survives reloads.
+              void fileToAvatarDataUri(file).then(resolve);
             };
 
             const handleWindowFocus = () => {
@@ -828,6 +886,21 @@ function MemberProfileWorkspace() {
               previewBadges={model.nextBadges.slice(0, 3)}
             />
           </View>
+        </MotionInView>
+
+        <MotionInView dense delay={revealDelay(5) + 30}>
+          <ProfileEmailUpdatesSection
+            authSessionStatus={model.authSession.status}
+            memberEmail={model.authSession.email ?? null}
+            subscribed={Boolean(model.emailSubscriptionStatus?.subscribed)}
+            welcomeEmailState={model.emailSubscriptionStatus?.welcomeEmailState ?? 'not_requested'}
+            welcomeEmailSentAt={model.emailSubscriptionStatus?.welcomeEmailSentAt ?? null}
+            isLoading={model.isLoadingEmailSubscription}
+            isSaving={model.isSavingEmailSubscription}
+            actionStatus={model.emailSubscriptionActionStatus}
+            onSubscribe={model.subscribeToEmailUpdates}
+            onUnsubscribe={model.unsubscribeFromEmailUpdates}
+          />
         </MotionInView>
 
         <MotionInView dense delay={revealDelay(6)}>
@@ -1123,41 +1196,7 @@ const internalStyles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  badgePlaceholder: {
-    width: 64,
-    height: 64,
-    borderRadius: 12,
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.borderSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgePreviewPlaceholder: {
-    width: 64,
-    height: 64,
-    borderRadius: 12,
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.borderSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    opacity: 0.72,
-  },
-  badgeLockPip: {
-    position: 'absolute',
-    bottom: -4,
-    right: -4,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: colors.goldSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.background,
-  },
+
   badgePreviewLabel: {
     ...textStyles.caption,
     color: colors.textMuted,

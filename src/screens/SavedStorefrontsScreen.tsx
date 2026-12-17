@@ -58,7 +58,11 @@ function SavedStorefrontsScreenInner() {
         <View style={styles.list}>
           {Array.from({ length: Math.max(1, Math.min(savedStorefrontIds.length || 4, 8)) }).map(
             (_, index) => (
-              <MotionInView key={`saved-skeleton-${index}`} dense delay={index < 3 ? index * 40 : 0}>
+              <MotionInView
+                key={`saved-skeleton-${index}`}
+                dense
+                delay={index < 3 ? index * 40 : 0}
+              >
                 <StorefrontRouteCardSkeleton variant="list" />
               </MotionInView>
             ),

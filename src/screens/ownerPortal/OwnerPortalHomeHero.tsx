@@ -9,13 +9,7 @@ import { ownerPortalStyles as styles } from './ownerPortalStyles';
  * line of context plus the account status chips so the triage screen opens
  * with "what needs me" rather than marketing copy.
  */
-export function OwnerPortalHomeHero({
-  preview,
-  chips,
-}: {
-  preview: boolean;
-  chips: string[];
-}) {
+export function OwnerPortalHomeHero({ preview, chips }: { preview: boolean; chips: string[] }) {
   const isAndroid = Platform.OS === 'android';
 
   return (

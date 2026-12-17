@@ -193,9 +193,9 @@ describe('HapticPressable', () => {
     expect(rendered.pressable.props.onPress).toBe(onPress);
     // Style is composed into a top-level function so RN core / RN-web resolve
     // it (an array *containing* a function silently drops static styles).
-    const resolved = (rendered.pressable.props.style as (s: { pressed: boolean }) => unknown)(
-      { pressed: false },
-    );
+    const resolved = (rendered.pressable.props.style as (s: { pressed: boolean }) => unknown)({
+      pressed: false,
+    });
     expect(resolved).toEqual(expect.arrayContaining([pressableStyle]));
   });
 

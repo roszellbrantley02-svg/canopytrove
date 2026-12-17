@@ -64,7 +64,11 @@ function PinShape() {
         d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.25 7.5 13.5 7.5 13.5s7.5-8.25 7.5-13.5c0-4.14-3.36-7.5-7.5-7.5Z"
         fill={PIN_FILL}
       />
-      <Path d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.25 7.5 13.5 7.5 13.5V1.5Z" fill={PIN_HIGHLIGHT} opacity={0.32} />
+      <Path
+        d="M12 1.5C7.86 1.5 4.5 4.86 4.5 9c0 5.25 7.5 13.5 7.5 13.5V1.5Z"
+        fill={PIN_HIGHLIGHT}
+        opacity={0.32}
+      />
       <Circle cx={12} cy={9} r={6.2} fill={DIAL_FILL} />
     </>
   );
@@ -77,7 +81,10 @@ function CompassShape() {
       {/* Star scaled ~0.6 around its head axis so it sits well inside the
           disc's white dial instead of overflowing onto the green ring. */}
       <G transform={`translate(12 9) scale(0.6) translate(-12 -9)`}>
-        <Path d="M12 2.5l.95 5.1h.02L18.2 9l-5.23.95v.02L12 15.5l-.96-5.43L5.8 9l5.25-.95Z" fill={STAR_FILL} />
+        <Path
+          d="M12 2.5l.95 5.1h.02L18.2 9l-5.23.95v.02L12 15.5l-.96-5.43L5.8 9l5.25-.95Z"
+          fill={STAR_FILL}
+        />
         <Path
           d="M15.8 4.9l-1.3 3.5 3.5-1.3-3.5 1.3 1.3 3.5-1.3-3.5-3.5 1.3 3.5-1.3ZM8.2 4.9l1.3 3.5-3.5-1.3 3.5 1.3-1.3 3.5 1.3-3.5 3.5 1.3-3.5-1.3Z"
           fill={STAR_FILL}
@@ -97,7 +104,9 @@ export function LoadingScreen({
 }: LoadingScreenProps) {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const resolvedSize = Math.min(
-    typeof size === 'number' && size > 0 ? size : Math.min(windowWidth, windowHeight) * DEFAULT_FILL_FRACTION,
+    typeof size === 'number' && size > 0
+      ? size
+      : Math.min(windowWidth, windowHeight) * DEFAULT_FILL_FRACTION,
     MAX_STAGE_PX,
   );
 
@@ -128,8 +137,18 @@ export function LoadingScreen({
     // Glow breathing behind the mark (JS driver — single opacity view).
     const glowLoop = Animated.loop(
       Animated.sequence([
-        Animated.timing(glowPulse, { toValue: 1, duration: durationMs / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
-        Animated.timing(glowPulse, { toValue: 0, duration: durationMs / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: false }),
+        Animated.timing(glowPulse, {
+          toValue: 1,
+          duration: durationMs / 2,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: false,
+        }),
+        Animated.timing(glowPulse, {
+          toValue: 0,
+          duration: durationMs / 2,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: false,
+        }),
       ]),
     );
     pinLoop.start();
@@ -145,10 +164,17 @@ export function LoadingScreen({
   // Tilted beacon: both layers lean back on X and rotate around Y with real
   // perspective — disc LEFT→RIGHT, star churning RIGHT→LEFT against it.
   const discRotate = pinSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  const compassRotate = compassSpin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-360deg'] });
+  const compassRotate = compassSpin.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '-360deg'],
+  });
 
   return (
-    <View style={variant === 'full' ? [styles.full, { backgroundColor }] : styles.inline} accessibilityRole="progressbar" accessibilityLabel="Loading">
+    <View
+      style={variant === 'full' ? [styles.full, { backgroundColor }] : styles.inline}
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading"
+    >
       {/* Breathing glow behind the mark */}
       <Animated.View
         pointerEvents="none"
@@ -181,7 +207,9 @@ export function LoadingScreen({
           ]}
         >
           <Svg width={resolvedSize} height={resolvedSize} viewBox="0 0 24 24" fill="none">
-            <G transform={`translate(0 ${COMPASS_DY}) scale(${GROUP_SCALE}) translate(${((1 - GROUP_SCALE) * 12) / GROUP_SCALE} ${((1 - GROUP_SCALE) * 12) / GROUP_SCALE})`}>
+            <G
+              transform={`translate(0 ${COMPASS_DY}) scale(${GROUP_SCALE}) translate(${((1 - GROUP_SCALE) * 12) / GROUP_SCALE} ${((1 - GROUP_SCALE) * 12) / GROUP_SCALE})`}
+            >
               <PinShape />
             </G>
           </Svg>

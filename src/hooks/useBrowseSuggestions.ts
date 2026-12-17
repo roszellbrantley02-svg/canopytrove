@@ -47,10 +47,7 @@ export function buildBrowseSuggestionPool(summaries: StorefrontSummary[]): Brows
  * network calls. Prefix matches rank above substring matches; store names and
  * cities both qualify.
  */
-export function useBrowseSuggestions(
-  searchQuery: string,
-  enabled = true,
-): BrowseSuggestion[] {
+export function useBrowseSuggestions(searchQuery: string, enabled = true): BrowseSuggestion[] {
   const [poolVersion, setPoolVersion] = useState(0);
 
   useEffect(() => {
@@ -86,7 +83,10 @@ export function useBrowseSuggestions(
       const label = normalize(suggestion.label);
       if (label.startsWith(query)) {
         prefix.push(suggestion);
-      } else if (label.includes(query) || (suggestion.detail && normalize(suggestion.detail).includes(query))) {
+      } else if (
+        label.includes(query) ||
+        (suggestion.detail && normalize(suggestion.detail).includes(query))
+      ) {
         substring.push(suggestion);
       }
 

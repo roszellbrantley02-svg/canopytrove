@@ -52,12 +52,12 @@ const IDLE_ANIMATIONS: Record<
   TabBarItemProps['iconName'],
   { type: 'float' | 'wiggle' | 'pulse'; amplitude: number; durationMs: number }
 > = {
-  nearby:   { type: 'float',  amplitude: 2.5, durationMs: 2400 },
-  browse:   { type: 'pulse',  amplitude: 1.06, durationMs: 3000 },
-  hotDeals: { type: 'wiggle', amplitude: 4,   durationMs: 2800 },
-  verify:   { type: 'float',  amplitude: 2,   durationMs: 2600 },
+  nearby: { type: 'float', amplitude: 2.5, durationMs: 2400 },
+  browse: { type: 'pulse', amplitude: 1.06, durationMs: 3000 },
+  hotDeals: { type: 'wiggle', amplitude: 4, durationMs: 2800 },
+  verify: { type: 'float', amplitude: 2, durationMs: 2600 },
   travelEvents: { type: 'pulse', amplitude: 1.04, durationMs: 3200 },
-  profile:  { type: 'float',  amplitude: 1.8, durationMs: 2800 },
+  profile: { type: 'float', amplitude: 1.8, durationMs: 2800 },
 };
 
 function TabBarItem({
@@ -187,9 +187,7 @@ function TabBarItem({
         style={[
           styles.itemChrome,
           focused && styles.itemChromeFocused,
-          focused && accentColor
-            ? { backgroundColor: `${accentColor}12` }
-            : undefined,
+          focused && accentColor ? { backgroundColor: `${accentColor}12` } : undefined,
           {
             transform: [
               {
@@ -231,17 +229,35 @@ function TabBarItem({
               transform: [
                 ...(focused && !reducedMotion
                   ? IDLE_ANIMATIONS[iconName].type === 'float'
-                    ? [{ translateY: idleAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, -IDLE_ANIMATIONS[iconName].amplitude, 0] }) }]
+                    ? [
+                        {
+                          translateY: idleAnim.interpolate({
+                            inputRange: [-1, 0, 1],
+                            outputRange: [0, -IDLE_ANIMATIONS[iconName].amplitude, 0],
+                          }),
+                        },
+                      ]
                     : []
                   : []),
                 ...(focused && !reducedMotion
                   ? IDLE_ANIMATIONS[iconName].type === 'wiggle'
-                    ? [{ rotate: `${idleAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [`${-IDLE_ANIMATIONS[iconName].amplitude}deg`, '0deg', `${IDLE_ANIMATIONS[iconName].amplitude}deg` ] })}` }]
+                    ? [
+                        {
+                          rotate: `${idleAnim.interpolate({ inputRange: [-1, 0, 1], outputRange: [`${-IDLE_ANIMATIONS[iconName].amplitude}deg`, '0deg', `${IDLE_ANIMATIONS[iconName].amplitude}deg`] })}`,
+                        },
+                      ]
                     : []
                   : []),
                 ...(focused && !reducedMotion
                   ? IDLE_ANIMATIONS[iconName].type === 'pulse'
-                    ? [{ scale: idleAnim.interpolate({ inputRange: [0, 1], outputRange: [1, IDLE_ANIMATIONS[iconName].amplitude] }) }]
+                    ? [
+                        {
+                          scale: idleAnim.interpolate({
+                            inputRange: [0, 1],
+                            outputRange: [1, IDLE_ANIMATIONS[iconName].amplitude],
+                          }),
+                        },
+                      ]
                     : []
                   : []),
                 {

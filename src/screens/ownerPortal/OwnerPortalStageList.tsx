@@ -22,7 +22,11 @@ function getToneIcon(tone: OwnerPortalStageTone) {
       return { name: 'alert-circle-outline' as const, color: colors.rose, label: 'Attention' };
     case 'pending':
     default:
-      return { name: 'radio-button-off-outline' as const, color: colors.textSoft, label: 'Pending' };
+      return {
+        name: 'radio-button-off-outline' as const,
+        color: colors.textSoft,
+        label: 'Pending',
+      };
   }
 }
 

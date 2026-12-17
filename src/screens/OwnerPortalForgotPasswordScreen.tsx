@@ -7,7 +7,6 @@ import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { sendOwnerPortalPasswordReset } from '../services/ownerPortalService';
-import { AppUiIcon } from '../icons/AppUiIcon';
 import { IconPuck } from '../components/IconPuck';
 import { OwnerPortalHeroPanel } from './ownerPortal/OwnerPortalHeroPanel';
 import { ownerPortalStyles as styles } from './ownerPortal/ownerPortalStyles';
@@ -96,12 +95,7 @@ function OwnerPortalForgotPasswordScreenInner() {
                   <Text style={styles.sectionEyebrow}>Recovery action</Text>
                   <Text style={styles.splitHeaderTitle}>Send secure reset link</Text>
                 </View>
-                <IconPuck
-                iconName="mail-open-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="mail-open-outline" tone={colors.gold} size={36} iconSize={18} />
               </View>
               <HapticPressable
                 disabled={!canSubmit}

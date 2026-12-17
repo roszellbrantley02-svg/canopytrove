@@ -9,7 +9,6 @@ import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
-import { AppUiIcon } from '../icons/AppUiIcon';
 import { IconPuck } from '../components/IconPuck';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -191,11 +190,11 @@ function OwnerPortalBusinessVerificationPreview() {
                     </Text>
                   </View>
                   <IconPuck
-                iconName="document-text-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                    iconName="document-text-outline"
+                    tone={colors.gold}
+                    size={36}
+                    iconSize={18}
+                  />
                 </View>
               </View>
 
@@ -209,11 +208,11 @@ function OwnerPortalBusinessVerificationPreview() {
                     </Text>
                   </View>
                   <IconPuck
-                iconName="document-attach-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                    iconName="document-attach-outline"
+                    tone={colors.gold}
+                    size={36}
+                    iconSize={18}
+                  />
                 </View>
               </View>
             </View>
@@ -407,11 +406,11 @@ function OwnerPortalBusinessVerificationLive() {
                         <Text style={styles.onboardingFileHint}>Upload business license.</Text>
                       </View>
                       <IconPuck
-                iconName="document-text-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                        iconName="document-text-outline"
+                        tone={colors.gold}
+                        size={36}
+                        iconSize={18}
+                      />
                     </View>
                     <HapticPressable
                       onPress={model.chooseLicenseFile}
@@ -432,11 +431,11 @@ function OwnerPortalBusinessVerificationLive() {
                         <Text style={styles.onboardingFileHint}>Upload registration proof.</Text>
                       </View>
                       <IconPuck
-                iconName="document-attach-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                        iconName="document-attach-outline"
+                        tone={colors.gold}
+                        size={36}
+                        iconSize={18}
+                      />
                     </View>
                     <HapticPressable
                       onPress={model.chooseBusinessDocFile}
@@ -458,11 +457,11 @@ function OwnerPortalBusinessVerificationLive() {
                   <Text style={styles.sectionEyebrow}>Submit business review</Text>
                 </View>
                 <IconPuck
-                iconName="shield-checkmark-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                  iconName="shield-checkmark-outline"
+                  tone={colors.gold}
+                  size={36}
+                  iconSize={18}
+                />
               </View>
               <HapticPressable
                 disabled={model.isSubmitDisabled}

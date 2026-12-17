@@ -87,7 +87,6 @@ app.post('/render', requireServiceToken, async (req, res) => {
     }
     return res.json(result);
   } catch (error) {
-    // eslint-disable-next-line no-console
     console.error(`[scraper] render threw for ${websiteUrl}:`, error);
     return res.status(500).json({
       ok: false,
@@ -98,6 +97,5 @@ app.post('/render', requireServiceToken, async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  // eslint-disable-next-line no-console
   console.log(`canopytrove-scraper listening on :${PORT}`);
 });

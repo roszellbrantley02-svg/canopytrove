@@ -63,27 +63,28 @@ export function BadgeMedallion({
   /** Locked medallion: steel ring, muted glyph, lock pip badge. */
   locked?: boolean;
 }) {
-  const palette = (locked ? LOCKED_METAL : TIER_METALS[(tier as BadgeMedallionTier) ?? 'bronze'] ?? TIER_METALS.bronze) as MetalPalette;
+  const palette = (
+    locked
+      ? LOCKED_METAL
+      : (TIER_METALS[(tier as BadgeMedallionTier) ?? 'bronze'] ?? TIER_METALS.bronze)
+  ) as MetalPalette;
   const gradientId = `ct-medal-grad-${locked ? 'locked' : ((tier as BadgeMedallionTier) ?? 'base')}`;
   const glyphSize = Math.round(size * 0.46);
+  const glowShadow = locked
+    ? null
+    : {
+        shadowColor: color ?? colors.goldSoft,
+        shadowOpacity: 0.42,
+        shadowRadius: Math.round(size * 0.2),
+        shadowOffset: { width: 0, height: Math.round(size * 0.06) },
+        elevation: 6,
+      };
 
   return (
     <View
       accessibilityRole="image"
       accessibilityLabel={locked ? 'Locked badge' : 'Badge'}
-      style={[
-        styles.wrap,
-        { width: size, height: size },
-        locked
-          ? null
-          : {
-              shadowColor: color ?? colors.goldSoft,
-              shadowOpacity: 0.42,
-              shadowRadius: Math.round(size * 0.2),
-              shadowOffset: { width: 0, height: Math.round(size * 0.06) },
-              elevation: 6,
-            },
-      ]}
+      style={[styles.wrap, { width: size, height: size }, glowShadow]}
     >
       <Svg width={size} height={size} viewBox="0 0 100 100">
         <Defs>
@@ -108,12 +109,33 @@ export function BadgeMedallion({
         <Circle cx="50" cy="50" r="43" fill="none" stroke={`url(#${gradientId})`} strokeWidth="9" />
 
         {/* Machined edge hairlines */}
-        <Circle cx="50" cy="50" r="47.6" fill="none" stroke="rgba(5, 9, 13, 0.85)" strokeWidth="1.2" />
-        <Circle cx="50" cy="50" r="38.6" fill="none" stroke="rgba(5, 9, 13, 0.7)" strokeWidth="1.2" />
+        <Circle
+          cx="50"
+          cy="50"
+          r="47.6"
+          fill="none"
+          stroke="rgba(5, 9, 13, 0.85)"
+          strokeWidth="1.2"
+        />
+        <Circle
+          cx="50"
+          cy="50"
+          r="38.6"
+          fill="none"
+          stroke="rgba(5, 9, 13, 0.7)"
+          strokeWidth="1.2"
+        />
 
         {/* Inset face */}
         <Circle cx="50" cy="50" r="38" fill={locked ? '#0C1116' : '#0A1218'} />
-        <Circle cx="50" cy="50" r="34.5" fill="none" stroke="rgba(255, 255, 255, 0.05)" strokeWidth="1" />
+        <Circle
+          cx="50"
+          cy="50"
+          r="34.5"
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.05)"
+          strokeWidth="1"
+        />
 
         {/* Engraved ticks */}
         {TICK_ANGLES_DEG.map((angle) => {
@@ -158,8 +180,18 @@ export function BadgeMedallion({
 
       {/* Lock pip */}
       {locked ? (
-        <View pointerEvents="none" style={[styles.lockPip, { width: Math.round(size * 0.34), height: Math.round(size * 0.34), borderRadius: size }]}>
-          <AppUiIcon name="lock-closed-outline" size={Math.max(10, Math.round(size * 0.17))} color={colors.backgroundDeep} />
+        <View
+          pointerEvents="none"
+          style={[
+            styles.lockPip,
+            { width: Math.round(size * 0.34), height: Math.round(size * 0.34), borderRadius: size },
+          ]}
+        >
+          <AppUiIcon
+            name="lock-closed-outline"
+            size={Math.max(10, Math.round(size * 0.17))}
+            color={colors.backgroundDeep}
+          />
         </View>
       ) : null}
     </View>

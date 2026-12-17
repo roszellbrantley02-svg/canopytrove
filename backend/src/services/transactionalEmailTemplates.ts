@@ -22,7 +22,8 @@ type EmailShellInput = {
   footer: string;
 };
 
-const CANOPY_TROVE_HOME_URL = 'https://canopytrove.com';
+const CANOPY_TROVE_APP_URL = 'https://app.canopytrove.com';
+const OWNER_PORTAL_URL = 'https://app.canopytrove.com/owner-portal';
 
 function escapeHtml(value: string) {
   return value
@@ -136,28 +137,26 @@ export function buildMemberWelcomeEmail(input: {
   const recipientName = input.displayName?.trim() || 'there';
   const emailInput: EmailShellInput = {
     preheader:
-      'Your account is ready. Save dispensaries, keep favorites close, and check what is live nearby.',
+      'Your account is ready. Save your favorite shops, catch live deals, and verify any dispensary in seconds.',
     eyebrow: 'Canopy Trove&trade;',
-    title: 'Your Canopy Trove account is ready.',
-    subtitle:
-      'This is your account confirmation. Canopy Trove is ready whenever you want to check licensed dispensaries in New York.',
+    title: 'Welcome to Canopy Trove.',
+    subtitle: "You're in. Here's how to get the most out of it from day one.",
     paragraphs: [
-      `Hi ${recipientName}, thanks for creating your Canopy Trove account.`,
-      'You can now save dispensaries, keep your favorite storefronts close, and check live offers from participating stores when you want a faster read on what is active nearby.',
-      'This email is your account confirmation and quick starting point. When you are ready, open Canopy Trove and start with the stores you already know or browse nearby.',
+      `Hi ${recipientName}, thanks for signing up. Canopy Trove is your go-to for finding licensed dispensaries across New York — with live deals, verified listings, and honest reviews.`,
+      'Start with the shops you already know, or browse what is open near you. Everything you save stays right here, one tap away.',
     ],
-    highlightsTitle: 'What you can do next',
+    highlightsTitle: 'First things first',
     highlights: [
-      'Save favorite storefronts so trusted dispensaries are always easy to find again.',
-      'Check live deals when you want a quick answer on what is active nearby.',
-      'Share honest reviews that help other members make better decisions.',
+      'Save your favorite storefronts so trusted shops are always one tap away.',
+      'Turn on deal digests in your profile to get a morning email when your saved shops post live offers.',
+      "Tap Verify to check any dispensary's OCM license against public records in seconds.",
     ],
     action: {
       label: 'Open Canopy Trove',
-      url: CANOPY_TROVE_HOME_URL,
+      url: CANOPY_TROVE_APP_URL,
     },
     signoff:
-      'If anything looks off with a storefront or you need help with your account, reply to this email and we will help.',
+      'Questions, or something looks off with a listing? Reply to this email — a real human reads every message.',
     // Transactional account-confirmation footer. The opt-in language was
     // moved out so this email can ship to every new signup (the previous
     // wording implied marketing opt-in, which gated the send behind a
@@ -183,29 +182,30 @@ export function buildOwnerWelcomeEmail(input: {
   const companyName = input.companyName?.trim() || 'your storefront';
   const emailInput: EmailShellInput = {
     preheader:
-      'Thanks for joining early. Finish verification, review your listing, and get your storefront ready for members.',
-    eyebrow: 'Canopy Trove&trade;',
-    title: 'Your owner account is ready.',
+      'Your owner account is set up. Verify, claim your storefront, and publish your first deal — members are waiting.',
+    eyebrow: 'Canopy Trove&trade; &middot; For Owners',
+    title: "Let's get your storefront live.",
     subtitle:
-      'Thanks for joining Canopy Trove early. This is your confirmation and the quickest path to getting your storefront ready for members.',
+      "Your owner account is ready. Three quick steps and you're visible to members across New York.",
     paragraphs: [
       `Hi ${displayName}, thanks for creating an owner account for ${companyName}.`,
-      'You are part of the first wave of storefront partners shaping how Canopy Trove feels for members across New York.',
-      'The next step is simple: complete verification, review your storefront details, and publish anything you want members to see right away.',
+      "You're one of the first storefront partners on Canopy Trove — the platform where licensed dispensaries show up with live deals, verified OCM status, and the details members actually trust.",
+      "Work through the checklist below whenever you're ready. Your listing goes live as soon as verification clears.",
     ],
-    highlightsTitle: 'Owner checklist',
+    highlightsTitle: 'Your launch checklist',
     highlights: [
-      'Complete verification and claim your storefront.',
-      'Review hours, listing details, and profile updates for accuracy.',
-      'Publish live deals and storefront photos when you are ready.',
+      'Verify your identity and business details.',
+      'Claim your storefront and review hours, address, and listing info.',
+      "Publish a deal or photo — even one is enough to show members you're active.",
     ],
     action: {
-      label: 'Open owner access',
-      url: CANOPY_TROVE_HOME_URL,
+      label: 'Open Owner Portal',
+      url: OWNER_PORTAL_URL,
     },
     signoff:
-      'If you want help with verification, deal setup, photos, or getting your storefront ready, reply directly and we will help.',
-    footer: 'This email was sent because you created or accessed a Canopy Trove owner account.',
+      "Need help with verification, deal setup, or photos? Reply directly to this email and we'll walk you through it.",
+    footer:
+      'You are receiving this because you created a Canopy Trove owner account. Questions? Reply to this email or visit canopytrove.com.',
   };
 
   return {

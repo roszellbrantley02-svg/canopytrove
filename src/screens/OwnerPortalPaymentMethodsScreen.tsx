@@ -240,12 +240,7 @@ function OwnerPortalPaymentMethodsScreenInner() {
         {!isGrowthOrAbove ? (
           <MotionInView delay={40}>
             <View style={localStyles.upgradeCard}>
-              <IconPuck
-                iconName="sparkles-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+              <IconPuck iconName="sparkles-outline" tone={colors.gold} size={36} iconSize={18} />
               <View style={localStyles.upgradeCopy}>
                 <Text style={localStyles.upgradeTitle}>Growth plan unlocks this</Text>
                 <Text style={localStyles.upgradeBody}>

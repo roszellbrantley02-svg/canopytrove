@@ -94,6 +94,10 @@ export function buildDealDigestEmail(input: DealDigestEmailInput): DealDigestEma
     shopCount === 1
       ? `New deal at ${input.shops[0].displayName} on Canopy Trove`
       : `Today's deals from ${shopCount} of your saved ${shopWord} on Canopy Trove`;
+  const introLine =
+    shopCount === 1
+      ? 'A shop you saved just posted a live deal. Here it is.'
+      : "Your saved shops just posted live deals. Here's what's active today.";
 
   const shopBlocksHtml = input.shops.map(buildShopBlockHtml).join('\n');
   const shopBlocksText = input.shops.map(buildShopBlockText).join('\n\n');
@@ -122,7 +126,7 @@ export function buildDealDigestEmail(input: DealDigestEmailInput): DealDigestEma
             <td style="padding: 0 0 24px 0;">
               <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: ${COLOR_ACCENT_GOLD}; font-weight: 600;">Canopy Trove · ${escapeHtml(input.todayLabel)}</p>
               <h1 style="margin: 8px 0 0 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 26px; line-height: 1.25; color: ${COLOR_TEXT_PRIMARY}; font-weight: 700;">${greeting}</h1>
-              <p style="margin: 12px 0 0 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 16px; line-height: 1.5; color: ${COLOR_TEXT_SECONDARY};">Here ${shopCount === 1 ? 'is the latest deal' : `are today's deals`} at the ${shopCount === 1 ? 'shop' : `${shopCount} shops`} you saved on Canopy Trove.</p>
+              <p style="margin: 12px 0 0 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 16px; line-height: 1.5; color: ${COLOR_TEXT_SECONDARY};">${escapeHtml(introLine)}</p>
             </td>
           </tr>
           ${shopBlocksHtml}
@@ -145,7 +149,7 @@ export function buildDealDigestEmail(input: DealDigestEmailInput): DealDigestEma
     '',
     greetingText,
     '',
-    `Here ${shopCount === 1 ? 'is the latest deal' : `are today's deals`} at the ${shopCount === 1 ? 'shop' : `${shopCount} shops`} you saved on Canopy Trove.`,
+    introLine,
     '',
     shopBlocksText,
     '',

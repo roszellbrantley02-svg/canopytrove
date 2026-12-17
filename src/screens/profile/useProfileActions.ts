@@ -178,9 +178,7 @@ export function useProfileActions({
         setAvatarStatusMessage(didSave ? 'Photo updated.' : 'Could not save photo.');
         return didSave;
       } catch (error) {
-        setAvatarStatusMessage(
-          error instanceof Error ? error.message : 'Could not update avatar.',
-        );
+        setAvatarStatusMessage(error instanceof Error ? error.message : 'Could not update avatar.');
         return false;
       } finally {
         setIsSavingAvatar(false);

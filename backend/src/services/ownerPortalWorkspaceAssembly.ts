@@ -145,5 +145,6 @@ export function buildOwnerWorkspaceSummarySnapshot(
     zip: storefrontSummary.zip,
     promotionText: storefrontSummary.promotionText ?? null,
     promotionBadges: storefrontSummary.promotionBadges ?? [],
+    publicPageUrl: `https://canopytrove.com/storefronts/${storefrontSummary.id}/`,
   };
 }

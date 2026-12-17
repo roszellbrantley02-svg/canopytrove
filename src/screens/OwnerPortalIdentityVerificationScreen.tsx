@@ -9,7 +9,6 @@ import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
-import { AppUiIcon } from '../icons/AppUiIcon';
 import { IconPuck } from '../components/IconPuck';
 
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -239,11 +238,11 @@ function OwnerPortalIdentityVerificationLive() {
                           </Text>
                         </View>
                         <IconPuck
-                iconName="document-text-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                          iconName="document-text-outline"
+                          tone={colors.gold}
+                          size={36}
+                          iconSize={18}
+                        />
                       </View>
                     </View>
 
@@ -257,11 +256,11 @@ function OwnerPortalIdentityVerificationLive() {
                           </Text>
                         </View>
                         <IconPuck
-                iconName="camera-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                          iconName="camera-outline"
+                          tone={colors.gold}
+                          size={36}
+                          iconSize={18}
+                        />
                       </View>
                     </View>
 
@@ -275,11 +274,11 @@ function OwnerPortalIdentityVerificationLive() {
                           </Text>
                         </View>
                         <IconPuck
-                iconName="checkmark-circle-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                          iconName="checkmark-circle-outline"
+                          tone={colors.gold}
+                          size={36}
+                          iconSize={18}
+                        />
                       </View>
                     </View>
                   </View>
@@ -299,11 +298,11 @@ function OwnerPortalIdentityVerificationLive() {
                   </Text>
                 </View>
                 <IconPuck
-                iconName="person-circle-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                  iconName="person-circle-outline"
+                  tone={colors.gold}
+                  size={36}
+                  iconSize={18}
+                />
               </View>
               {verificationStarted || isProcessing ? (
                 <HapticPressable

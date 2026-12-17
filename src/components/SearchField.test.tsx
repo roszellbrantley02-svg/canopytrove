@@ -207,7 +207,10 @@ describe('SearchField', () => {
 
       act(() => {
         // Pressables receive style/function or object; invoke the handler.
-        const onPress = typeof suggestionRow.props.onPress === 'function' ? suggestionRow.props.onPress : undefined;
+        const onPress =
+          typeof suggestionRow.props.onPress === 'function'
+            ? suggestionRow.props.onPress
+            : undefined;
         onPress?.();
       });
 

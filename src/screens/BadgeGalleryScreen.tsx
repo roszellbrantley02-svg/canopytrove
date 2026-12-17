@@ -80,7 +80,12 @@ function BadgeGalleryScreenInner() {
                           { borderColor: `${item.color}55`, backgroundColor: `${item.color}12` },
                         ]}
                       >
-                        <BadgeMedallion icon={item.icon} tier={item.tier} color={item.color} size={84} />
+                        <BadgeMedallion
+                          icon={item.icon}
+                          tier={item.tier}
+                          color={item.color}
+                          size={84}
+                        />
                         <Text style={styles.badgeName} numberOfLines={2}>
                           {item.name}
                         </Text>
@@ -109,7 +114,12 @@ function BadgeGalleryScreenInner() {
                   <MotionInView key={item.badge.id} dense delay={index < 6 ? index * 40 : 240}>
                     <View style={styles.progressCard}>
                       <View style={styles.progressHeader}>
-                        <BadgeMedallion icon={item.badge.icon} tier={item.badge.tier} color={item.badge.color} size={52} />
+                        <BadgeMedallion
+                          icon={item.badge.icon}
+                          tier={item.badge.tier}
+                          color={item.badge.color}
+                          size={52}
+                        />
                         <View style={styles.progressText}>
                           <Text style={styles.progressTitle}>{item.badge.name}</Text>
                           <Text style={styles.progressDescription} numberOfLines={2}>
@@ -147,7 +157,13 @@ function BadgeGalleryScreenInner() {
                   <View key={item.id} style={styles.gridColumn}>
                     <MotionInView dense delay={index < 6 ? index * 40 : 240}>
                       <View style={[styles.badgeCard, styles.badgeCardLocked]}>
-                        <BadgeMedallion icon={item.icon} tier={item.tier} color={colors.textMuted} size={76} locked />
+                        <BadgeMedallion
+                          icon={item.icon}
+                          tier={item.tier}
+                          color={colors.textMuted}
+                          size={76}
+                          locked
+                        />
                         <Text style={[styles.badgeName, styles.badgeNameLocked]} numberOfLines={2}>
                           {item.name}
                         </Text>

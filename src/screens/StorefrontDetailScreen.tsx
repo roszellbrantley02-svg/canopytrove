@@ -19,7 +19,10 @@ import { useStorefrontQueryController } from '../context/StorefrontController';
 import { colors } from '../theme/tokens';
 import { trackAnalyticsEvent } from '../services/analyticsService';
 import type { StorefrontSummary } from '../types/storefront';
-import { calculateDistanceMiles, estimateTravelMinutes } from '../repositories/storefrontRepositorySummaryUtils';
+import {
+  calculateDistanceMiles,
+  estimateTravelMinutes,
+} from '../repositories/storefrontRepositorySummaryUtils';
 import { styles } from './storefrontDetail/storefrontDetailStyles';
 import {
   DetailComplianceWarningSection,

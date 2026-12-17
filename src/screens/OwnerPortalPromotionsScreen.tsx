@@ -367,12 +367,7 @@ function OwnerPortalPromotionsScreenInner() {
                     {isAndroid ? 'update' : 'deal'} or an owner highlight.
                   </Text>
                 </View>
-                <IconPuck
-                iconName="megaphone-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="megaphone-outline" tone={colors.gold} size={36} iconSize={18} />
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>
@@ -440,12 +435,7 @@ function OwnerPortalPromotionsScreenInner() {
                       : 'Choose whether this should appear as a regular offer or as a featured story.'}
                   </Text>
                 </View>
-                <IconPuck
-                iconName="options-outline"
-                tone={colors.cyan}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="options-outline" tone={colors.cyan} size={36} iconSize={18} />
               </View>
 
               <View style={styles.fieldGroup}>
@@ -837,11 +827,11 @@ function OwnerPortalPromotionsScreenInner() {
                       <Text style={styles.actionTileBody}>{promotion.description}</Text>
                     </View>
                     <IconPuck
-                iconName="pricetag-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                      iconName="pricetag-outline"
+                      tone={colors.gold}
+                      size={36}
+                      iconSize={18}
+                    />
                   </View>
 
                   <View style={styles.tagRow}>

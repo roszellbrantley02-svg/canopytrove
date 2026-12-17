@@ -2,7 +2,7 @@ import React from 'react';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
 import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
@@ -30,9 +30,8 @@ import { useOwnerPortalHomeScreenModel } from './ownerPortal/useOwnerPortalHomeS
 import { useOwnerPortalWorkspace } from './ownerPortal/useOwnerPortalWorkspace';
 import { OwnerLocationSwitcher } from '../components/OwnerLocationSwitcher';
 import { HapticPressable } from '../components/HapticPressable';
-import type { OwnerPortalWorkspaceDocument } from '../types/ownerPortal';
 import type { AppUiIconName } from '../icons/AppUiIcon';
-import { colors, radii, spacing, textStyles, typography } from '../theme/tokens';
+import { colors, radii, spacing, textStyles } from '../theme/tokens';
 
 type OwnerPortalHomeRoute = RouteProp<RootStackParamList, 'OwnerPortalHome'>;
 
@@ -129,7 +128,9 @@ function OwnerPortalHomeScreenInner() {
       });
     }
 
-    const unrepliedCount = workspace.recentReviews.filter((review) => !review.ownerReply).length;
+    const unrepliedCount = workspace.recentReviews.filter(
+      (review) => !review.ownerReply?.text,
+    ).length;
     if (unrepliedCount > 0) {
       rows.push({
         key: 'reviews',
@@ -182,7 +183,7 @@ function OwnerPortalHomeScreenInner() {
       onPress: () => {
         navigation.navigate('OwnerPortalReviewInbox', undefined);
       },
-      badge: workspace?.recentReviews?.filter((r) => !r.ownerReply).length ?? 0,
+      badge: workspace?.recentReviews?.filter((r) => !r.ownerReply?.text).length ?? 0,
     },
     {
       key: 'create-deal',
@@ -317,11 +318,11 @@ function OwnerPortalHomeScreenInner() {
             <View style={localStyles.tierUpgradeBanner}>
               <View style={localStyles.tierUpgradeContent}>
                 <IconPuck
-                iconName="lock-closed-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                  iconName="lock-closed-outline"
+                  tone={colors.gold}
+                  size={36}
+                  iconSize={18}
+                />
                 <Text style={localStyles.tierUpgradeText}>{tierUpgradePrompt.message}</Text>
               </View>
               <View style={localStyles.tierUpgradeActions}>
@@ -360,12 +361,7 @@ function OwnerPortalHomeScreenInner() {
             hapticType="selection"
           >
             <View style={localStyles.bootstrapBannerIconWrap}>
-              <IconPuck
-                iconName="sparkles"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+              <IconPuck iconName="sparkles" tone={colors.gold} size={36} iconSize={18} />
             </View>
             <View style={localStyles.bootstrapBannerCopy}>
               <Text style={localStyles.bootstrapBannerTitle}>Set up your shop in 60 seconds</Text>
@@ -424,11 +420,11 @@ function OwnerPortalHomeScreenInner() {
               <View style={localStyles.aiCard}>
                 <View style={localStyles.aiCardHeader}>
                   <IconPuck
-                iconName="sparkles-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                    iconName="sparkles-outline"
+                    tone={colors.gold}
+                    size={36}
+                    iconSize={18}
+                  />
                   <Text style={localStyles.aiCardTitle}>{actionPlan.headline}</Text>
                 </View>
                 {actionPlan.priorities?.[0] ? (
@@ -437,9 +433,7 @@ function OwnerPortalHomeScreenInner() {
                     <Text style={localStyles.aiPriorityTitle}>
                       {actionPlan.priorities[0].title}
                     </Text>
-                    <Text style={localStyles.aiPriorityBody}>
-                      {actionPlan.priorities[0].body}
-                    </Text>
+                    <Text style={localStyles.aiPriorityBody}>{actionPlan.priorities[0].body}</Text>
                   </View>
                 ) : null}
                 <HapticPressable
@@ -486,6 +480,54 @@ function OwnerPortalHomeScreenInner() {
                 isSaving={isSaving}
                 onSave={saveLicenseCompliance}
               />
+            </SectionCard>
+          </MotionInView>
+        ) : null}
+
+        {/* 8. Public page linkback — the owner's SEO page on canopytrove.com.
+            Drives the flywheel: owners see their public page, share it, and
+            the backlink feeds search engines. */}
+        {workspace?.storefrontSummary?.publicPageUrl ? (
+          <MotionInView delay={310}>
+            <SectionCard
+              title="Your public page"
+              body="Your storefront listing on Canopy Trove — the page customers and search engines see."
+            >
+              <View style={localStyles.publicPageCard}>
+                <View style={localStyles.publicPageIconRow}>
+                  <IconPuck
+                    iconName="globe-outline"
+                    tone={colors.primary}
+                    size={36}
+                    iconSize={18}
+                  />
+                  <View style={localStyles.publicPageCopy}>
+                    <Text style={localStyles.publicPageTitle}>
+                      {workspace.storefrontSummary.displayName}
+                    </Text>
+                    <Text style={localStyles.publicPageUrl} numberOfLines={1}>
+                      {workspace.storefrontSummary.publicPageUrl}
+                    </Text>
+                  </View>
+                </View>
+                <Text style={localStyles.publicPageBody}>
+                  This is your live public page — share it on Google Business Profile, your website,
+                  and social media to drive discovery.
+                </Text>
+                <View style={localStyles.publicPageActions}>
+                  <HapticPressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Open your public page"
+                    onPress={() => {
+                      void Linking.openURL(workspace.storefrontSummary!.publicPageUrl!);
+                    }}
+                    style={localStyles.publicPageButton}
+                    hapticType="selection"
+                  >
+                    <Text style={localStyles.publicPageButtonText}>Open Public Page</Text>
+                  </HapticPressable>
+                </View>
+              </View>
             </SectionCard>
           </MotionInView>
         ) : null}
@@ -643,5 +685,50 @@ const localStyles = StyleSheet.create({
     ...textStyles.caption,
     color: colors.textMuted,
     lineHeight: 16,
+  },
+
+  // Public page linkback card
+  publicPageCard: {
+    gap: spacing.md,
+  },
+  publicPageIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  publicPageCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  publicPageTitle: {
+    ...textStyles.bodyStrong,
+    color: colors.text,
+    fontSize: 15,
+  },
+  publicPageUrl: {
+    ...textStyles.caption,
+    color: colors.primary,
+    fontSize: 12,
+  },
+  publicPageBody: {
+    ...textStyles.caption,
+    color: colors.textMuted,
+    lineHeight: 18,
+  },
+  publicPageActions: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  publicPageButton: {
+    paddingVertical: 10,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.sm - 4,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+  },
+  publicPageButtonText: {
+    ...textStyles.button,
+    color: colors.backgroundDeep,
+    fontSize: 13,
   },
 });

@@ -140,6 +140,7 @@ export function buildOwnerPrivateStorefrontSnapshot(
     zip: normalizeOptionalString(record.zip) ?? '',
     promotionText: promotionText ?? null,
     promotionBadges: promotionBadges ?? [],
+    publicPageUrl: `https://canopytrove.com/storefronts/${storefrontId}/`,
   };
 }
 

@@ -23,6 +23,7 @@ import {
 import { ownerPortalStyles as styles } from './ownerPortal/ownerPortalStyles';
 import { useOwnerPortalWorkspace } from './ownerPortal/useOwnerPortalWorkspace';
 import { getSafePublicDisplayName } from '../utils/publicIdentity';
+import { crossPlatformAlert } from '../utils/crossPlatformAlert';
 
 type OwnerPortalReviewInboxRoute = RouteProp<RootStackParamList, 'OwnerPortalReviewInbox'>;
 
@@ -275,9 +276,7 @@ function OwnerPortalReviewInboxScreenInner() {
                 onPress={() => {
                   void enableAlerts().catch((err: unknown) => {
                     const message = err instanceof Error ? err.message : 'Failed to enable alerts.';
-                    if (typeof alert === 'function') {
-                      alert(message);
-                    }
+                    crossPlatformAlert('Fast alerts', message);
                   });
                 }}
                 hapticType="selection"
@@ -415,9 +414,7 @@ function OwnerPortalReviewInboxScreenInner() {
                                 .catch((err: unknown) => {
                                   const message =
                                     err instanceof Error ? err.message : 'Failed to draft reply.';
-                                  if (typeof alert === 'function') {
-                                    alert(message);
-                                  }
+                                  crossPlatformAlert('AI reply draft', message);
                                 });
                             }}
                             hapticType="selection"
@@ -454,9 +451,7 @@ function OwnerPortalReviewInboxScreenInner() {
                               .catch((err: unknown) => {
                                 const message =
                                   err instanceof Error ? err.message : 'Failed to send reply.';
-                                if (typeof alert === 'function') {
-                                  alert(message);
-                                }
+                                crossPlatformAlert('Send reply', message);
                               });
                           }}
                           hapticType="selection"

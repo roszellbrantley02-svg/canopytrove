@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { AppUiIcon } from '../icons/AppUiIcon';
 import { fontFamilies, radii, spacing } from '../theme/tokens';
 
-const PURPLE = '#A96AFF';
 const PURPLE_TEXT = '#D3B8FF';
 
 type DeliveryBadgeProps = {

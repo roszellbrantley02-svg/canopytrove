@@ -9,6 +9,10 @@ const { getBuildHash } = require('./build-web-hash');
 
 const DIST = 'dist';
 const APP_ORIGIN = 'https://app.canopytrove.com';
+// Marketing/SEO host. Storefront pages exported to the app subdomain carry a
+// canonical pointing here so link equity consolidates on canopytrove.com
+// instead of splitting across the two hosts.
+const SITE_ORIGIN = 'https://canopytrove.com';
 const INDEXABLE_WEB_ROUTES = [
   {
     routePath: '/nearby',
@@ -207,7 +211,11 @@ function loadGeneratedStorefrontRecords() {
 }
 
 function buildStorefrontStructuredData(record) {
-  const canonicalUrl = buildCanonicalUrl(`/storefronts/${record.id}`);
+  // Cross-domain dedup: the marketing site (canopytrove.com) is the canonical
+  // home for storefront detail pages. The app subdomain ships the same pages
+  // for deep-link + noscript coverage, but each must canonical to the marketing
+  // URL so Google consolidates link equity on ONE host instead of splitting it.
+  const canonicalUrl = `${SITE_ORIGIN}/storefronts/${record.id}/`;
   const address = `${record.addressLine1}, ${record.city}, ${record.state} ${record.zip}`;
   const data = {
     '@context': 'https://schema.org',
@@ -513,16 +521,17 @@ if (fs.existsSync(distIndex)) {
 
   const storefrontRecords = loadGeneratedStorefrontRecords();
   for (const record of storefrontRecords) {
-    const routePath = `/storefronts/${record.id}`;
     const title = `${record.displayName} in ${record.city}, ${record.state} | Canopy Trove`;
     const description =
       record.editorialSummary ||
       `View verified storefront details, hours, directions, and reviews for ${record.displayName} in ${record.city}, ${record.state}.`;
+    // Canonical to the marketing site (not the app subdomain) so the two hosts
+    // don't split equity for identical storefront content.
     let storefrontHtml = applyHtmlMetadata(baseHtml, {
       title,
       description,
       robots: 'index, follow',
-      canonicalUrl: buildCanonicalUrl(routePath),
+      canonicalUrl: `${SITE_ORIGIN}/storefronts/${record.id}/`,
     });
     storefrontHtml = appendStructuredData(storefrontHtml, buildStorefrontStructuredData(record));
     storefrontHtml = replaceNoScript(storefrontHtml, buildStorefrontNoScript(record));

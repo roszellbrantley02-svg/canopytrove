@@ -29,7 +29,6 @@ import { MotionInView } from '../components/MotionInView';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionCard } from '../components/SectionCard';
 import { withScreenErrorBoundary } from '../components/withScreenErrorBoundary';
-import { AppUiIcon } from '../icons/AppUiIcon';
 import { IconPuck } from '../components/IconPuck';
 import { useStorefrontProfileController } from '../context/StorefrontController';
 import type { RootStackParamList } from '../navigation/RootNavigator';
@@ -351,11 +350,11 @@ function OwnerPortalTaxVerificationScreenInner() {
                   </Text>
                 </View>
                 <IconPuck
-                iconName="checkmark-circle"
-                tone={colors.primary}
-                size={36}
-                iconSize={18}
-              />
+                  iconName="checkmark-circle"
+                  tone={colors.primary}
+                  size={36}
+                  iconSize={18}
+                />
               </View>
             </View>
           </View>

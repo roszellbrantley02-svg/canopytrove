@@ -427,6 +427,8 @@ export type OwnerPortalWorkspaceDocument = {
     zip: string;
     promotionText?: string | null;
     promotionBadges?: string[];
+    /** Public-facing SEO page on canopytrove.com — linkback for the owner dashboard. */
+    publicPageUrl?: string;
   } | null;
   metrics: OwnerWorkspaceMetrics;
   patternFlags: OwnerWorkspacePatternFlag[];

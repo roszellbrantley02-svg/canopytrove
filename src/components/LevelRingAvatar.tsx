@@ -39,7 +39,10 @@ export function LevelRingAvatar({
   return (
     <View style={styles.wrap} accessibilityRole="image" accessibilityLabel={`Level ${level}`}>
       {/* Warm halo behind the ring */}
-      <View pointerEvents="none" style={[styles.halo, { width: size * 1.24, height: size * 1.24, borderRadius: size }]} />
+      <View
+        pointerEvents="none"
+        style={[styles.halo, { width: size * 1.24, height: size * 1.24, borderRadius: size }]}
+      />
 
       <Svg width={size} height={size} viewBox="0 0 100 100">
         <Defs>
@@ -50,7 +53,14 @@ export function LevelRingAvatar({
         </Defs>
 
         {/* Track */}
-        <Circle cx="50" cy="50" r={RADIUS} fill="none" stroke="rgba(255, 255, 255, 0.09)" strokeWidth="5.5" />
+        <Circle
+          cx="50"
+          cy="50"
+          r={RADIUS}
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.09)"
+          strokeWidth="5.5"
+        />
 
         {/* Progress arc — rotated so it starts at the top */}
         <Circle
@@ -68,13 +78,23 @@ export function LevelRingAvatar({
 
         {/* Initials disc */}
         <Circle cx="50" cy="50" r="37.5" fill="rgba(8, 14, 19, 0.92)" />
-        <Circle cx="50" cy="50" r="37.5" fill="none" stroke="rgba(245, 200, 106, 0.22)" strokeWidth="1.1" />
+        <Circle
+          cx="50"
+          cy="50"
+          r="37.5"
+          fill="none"
+          stroke="rgba(245, 200, 106, 0.22)"
+          strokeWidth="1.1"
+        />
       </Svg>
 
       {/* Initials — hidden when an avatar photo is set */}
       {imageUri ? null : (
         <View pointerEvents="none" style={styles.centerLayer}>
-          <Text style={[styles.initials, { fontSize: Math.round(size * 0.27) }]} maxFontSizeMultiplier={1.15}>
+          <Text
+            style={[styles.initials, { fontSize: Math.round(size * 0.27) }]}
+            maxFontSizeMultiplier={1.15}
+          >
             {initials}
           </Text>
         </View>

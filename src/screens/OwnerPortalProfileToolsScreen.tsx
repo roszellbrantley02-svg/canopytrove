@@ -365,12 +365,12 @@ function OwnerPortalProfileToolsScreenInner() {
       : appStoreUrl.trim() && !normalizedInput.appStoreUrl
         ? 'App Store link must be a valid http or https URL.'
         : cardPhotoUrl.trim() && !normalizedInput.cardPhotoUrl && !normalizedInput.cardPhotoPath
-        ? 'Hero photo link must be a valid http or https URL.'
-        : featuredPhotoUrlsInput.trim() &&
-            normalizedInput.featuredPhotoUrls.length === 0 &&
-            normalizedInput.featuredPhotoPaths.length === 0
-          ? 'Gallery photo links must contain valid http or https URLs.'
-          : null;
+          ? 'Hero photo link must be a valid http or https URL.'
+          : featuredPhotoUrlsInput.trim() &&
+              normalizedInput.featuredPhotoUrls.length === 0 &&
+              normalizedInput.featuredPhotoPaths.length === 0
+            ? 'Gallery photo links must contain valid http or https URLs.'
+            : null;
   const profileToolsWritesEnabled = runtimeStatus?.policy.profileToolsWritesEnabled !== false;
   const storefrontId = workspace?.activeLocationId ?? workspace?.storefrontSummary?.id ?? null;
   const runtimeMessage = getProfileToolsRuntimeMessage(
@@ -610,12 +610,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     These are the first details people see on the storefront card.
                   </Text>
                 </View>
-                <IconPuck
-                iconName="compass-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="compass-outline" tone={colors.gold} size={36} iconSize={18} />
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>
@@ -850,12 +845,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     Keep these short and clean so the storefront feels credible at a glance.
                   </Text>
                 </View>
-                <IconPuck
-                iconName="ribbon-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="ribbon-outline" tone={colors.gold} size={36} iconSize={18} />
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>Verified badge label</Text>
@@ -894,12 +884,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     Add interior shots, product close-ups, or any image that sells the storefront.
                   </Text>
                 </View>
-                <IconPuck
-                iconName="images-outline"
-                tone={colors.cyan}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="images-outline" tone={colors.cyan} size={36} iconSize={18} />
               </View>
               <View style={styles.fieldGroup}>
                 <Text style={styles.fieldLabel}>Gallery photos</Text>
@@ -1050,12 +1035,7 @@ function OwnerPortalProfileToolsScreenInner() {
                       : 'Save the current photos, intro copy, menu link, and trust details to the live listing.'}
                   </Text>
                 </View>
-                <IconPuck
-                iconName="save-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="save-outline" tone={colors.gold} size={36} iconSize={18} />
               </View>
               <HapticPressable
                 accessibilityRole="button"
@@ -1169,12 +1149,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     The first text customers see before they open the storefront.
                   </Text>
                 </View>
-                <IconPuck
-                iconName="compass-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="compass-outline" tone={colors.gold} size={36} iconSize={18} />
               </View>
               <Text style={styles.resultMeta}>{isAndroid ? 'Website Link' : 'Menu Link'}</Text>
               <Text numberOfLines={1} style={styles.helperText}>
@@ -1207,12 +1182,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     Verified language and featured tags that support the storefront at a glance.
                   </Text>
                 </View>
-                <IconPuck
-                iconName="ribbon-outline"
-                tone={colors.gold}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="ribbon-outline" tone={colors.gold} size={36} iconSize={18} />
               </View>
               <View style={styles.tagRow}>
                 {(workspace?.profileTools?.featuredBadges.length
@@ -1240,12 +1210,7 @@ function OwnerPortalProfileToolsScreenInner() {
                     The hero image and gallery photos customers can browse today.
                   </Text>
                 </View>
-                <IconPuck
-                iconName="images-outline"
-                tone={colors.cyan}
-                size={36}
-                iconSize={18}
-              />
+                <IconPuck iconName="images-outline" tone={colors.cyan} size={36} iconSize={18} />
               </View>
               <Text style={styles.helperText}>
                 {workspace?.profileTools?.featuredPhotoUrls.length ?? 0} gallery photos ready
