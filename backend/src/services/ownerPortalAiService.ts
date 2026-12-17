@@ -37,6 +37,11 @@ const OWNER_AI_LOCAL_TIMEOUT_MS = 45_000;
 // some paths, and the thinking leak eats the budget — give local generations a
 // floor so strict-schema JSON still fits after leaked reasoning tokens.
 const OWNER_AI_LOCAL_MIN_MAX_TOKENS = 800;
+// Temp 0.7 on the local model occasionally spirals into long expository
+// reasoning that overshoots every field cap (measured: promotion-draft and
+// review-reply fallbacks clustered at temp 0.7). 0.4 keeps drafts varied but
+// disciplined — copy quality is unaffected at these output sizes.
+const OWNER_AI_LOCAL_TEMPERATURE = 0.4;
 
 // Qwen4-35B-A3B-Uncensored served via LM Studio emits its reasoning as literal
 // ``...`` blocks inside `content` (no separate `reasoning` field). The GGUF's
@@ -545,7 +550,7 @@ async function generateJsonWithFallback<T extends GeneratedOwnerAiPayload>(optio
           },
           body: JSON.stringify({
             model: serverConfig.openAiModel,
-            temperature: 0.7,
+            temperature: isLocalEndpoint ? OWNER_AI_LOCAL_TEMPERATURE : 0.7,
             max_tokens:
               options.maxTokens ??
               (isLocalEndpoint
