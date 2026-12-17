@@ -52,7 +52,7 @@ export function useStorefrontQueryModel({
   const [locationError, setLocationError] = useState<string | null>(null);
   const [isResolvingLocation, setIsResolvingLocation] = useState(false);
   const [browseSortKey, setBrowseSortKeyState] = useState<BrowseSortKey>(
-    cachedPreferences?.browseSortKey ?? 'distance',
+    cachedPreferences?.browseSortKey ?? 'rating',
   );
   const [browseHotDealsOnly, setBrowseHotDealsOnlyState] = useState(
     cachedPreferences?.browseHotDealsOnly ?? false,

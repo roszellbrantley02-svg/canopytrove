@@ -37,7 +37,7 @@ export function buildStoredPreferencesPayload({
     selectedAreaId: storedPreferences.selectedAreaId ?? selectedAreaId,
     searchQuery: storedPreferences.searchQuery ?? '',
     locationQuery: storedPreferences.locationQuery ?? defaultAreaLabel,
-    browseSortKey: storedPreferences.browseSortKey ?? 'distance',
+    browseSortKey: storedPreferences.browseSortKey ?? 'rating',
     browseHotDealsOnly: storedPreferences.browseHotDealsOnly ?? false,
     savedStorefrontIds: storedPreferences.savedStorefrontIds ?? [],
     deviceLocationLabel: storedPreferences.deviceLocationLabel ?? null,
