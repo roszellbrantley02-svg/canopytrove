@@ -33,6 +33,7 @@ Canopy Trove helps users find licensed dispensaries nearby, navigate to them, re
 
 ### Key Backend Services
 
+- **ownerPortalAiService.ts** — Owner-portal AI generators (action plan, promotion draft, review reply, profile suggestion) with strict json_schema + validators + template fallback; served by local LM Studio via cloudflared tunnel (`reasoning_effort:'none'` kill switch for the thinking leak) → memory/context/local-owner-ai.md
 - **storefrontDiscoveryOrchestrationService.ts** — Discovery sweep scheduler + zombie run recovery
 - **googlePlacesClient.ts** — HTTP client with timeout, error classification, degraded state
 - **googlePlacesShared.ts** — Caching, in-flight deduplication, auth backoff (60s on 401/403)
