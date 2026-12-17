@@ -31,10 +31,19 @@ const PALETTE = [
   colors.primary,
 ];
 
-const TILE_WIDTH = 108;
+// Fallback geometry for the very first render, before onLayout reports the
+// container width. After layout, tile width is derived from the measured
+// container so a standard phone shows two full tiles plus a peek of the next
+// one — no more tiles clipped mid-icon at the row edge.
+const TILE_WIDTH_FALLBACK = 108;
 const TILE_HEIGHT = 132;
 const TILE_GAP = 12;
-const TILE_STRIDE = TILE_WIDTH + TILE_GAP;
+const TILE_STRIDE_FALLBACK = TILE_WIDTH_FALLBACK + TILE_GAP;
+const TILE_WIDTH_MIN = 88;
+const TILE_WIDTH_MAX = 132;
+// Two full tiles + a deliberate sliver of the next (the peek that signals
+// "there is more" without letting a tile amputate itself at the boundary).
+const TILES_VISIBLE_TARGET = 2.4;
 const LOOP_COPIES = 5;
 const CENTER_COPY = Math.floor(LOOP_COPIES / 2);
 
@@ -61,7 +70,30 @@ export function QuickActionsRow({ actions }: QuickActionsRowProps) {
     return result;
   }, [actions, copies]);
 
-  const singleCopyWidth = actions.length * TILE_STRIDE;
+  // Responsive geometry: derive tile width from the measured container so
+  // every phone width shows ~2 full tiles + a peek, and snap/sizing/loop
+  // boundaries all share one stride value.
+  const { tileWidth, tileStride, singleCopyWidth } = React.useMemo(() => {
+    const rowPadding = spacing.sm * 2;
+    const available = containerWidth > 0 ? containerWidth - rowPadding : 0;
+    if (available <= 0) {
+      return {
+        tileWidth: TILE_WIDTH_FALLBACK,
+        tileStride: TILE_STRIDE_FALLBACK,
+        singleCopyWidth: actions.length * TILE_STRIDE_FALLBACK,
+      };
+    }
+    const stride = Math.min(
+      (available + TILE_GAP) / TILES_VISIBLE_TARGET,
+      TILE_WIDTH_MAX + TILE_GAP,
+    );
+    const width = Math.max(TILE_WIDTH_MIN, Math.round(stride - TILE_GAP));
+    return {
+      tileWidth: width,
+      tileStride: width + TILE_GAP,
+      singleCopyWidth: actions.length * (width + TILE_GAP),
+    };
+  }, [actions.length, containerWidth]);
 
   const onLayout = React.useCallback((event: LayoutChangeEvent) => {
     setContainerWidth(event.nativeEvent.layout.width);
@@ -100,7 +132,7 @@ export function QuickActionsRow({ actions }: QuickActionsRowProps) {
       onLayout={onLayout}
       onMomentumScrollEnd={onMomentumScrollEnd}
       decelerationRate="fast"
-      snapToInterval={TILE_STRIDE}
+      snapToInterval={tileStride}
       snapToAlignment="start"
     >
       {loopedActions.map(({ copyIndex, action, originalIndex }) => {
@@ -118,7 +150,7 @@ export function QuickActionsRow({ actions }: QuickActionsRowProps) {
             hapticType="impact"
             style={({ pressed }) => [
               styles.tile,
-              { backgroundColor: tileBg, borderColor: tileBorder },
+              { width: tileWidth, backgroundColor: tileBg, borderColor: tileBorder },
               isLocked && styles.tileLocked,
               pressed && !isLocked && styles.tilePressed,
             ]}
@@ -175,7 +207,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tile: {
-    width: TILE_WIDTH,
+    // Width is applied inline from responsive geometry (tileWidth above).
     height: TILE_HEIGHT,
     borderRadius: radii.pill,
     paddingHorizontal: spacing.sm,
