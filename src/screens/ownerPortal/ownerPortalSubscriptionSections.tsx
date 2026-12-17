@@ -1,7 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MotionInView } from '../../components/MotionInView';
 import { SectionCard } from '../../components/SectionCard';
 import { ScreenShell } from '../../components/ScreenShell';
@@ -373,17 +373,13 @@ function TierLockedFeature({ label }: { label: string }) {
 }
 
 export function OwnerPortalTierCards({
-  // billingCycle and onToggleBillingCycle are kept on the public type
-  // but are unused while annual billing is disabled platform-wide. The
-  // call site (OwnerPortalSubscriptionScreen) still passes them so that
-  // restoring annual is a one-flag flip — see ANNUAL_BILLING_DISABLED.
-  billingCycle: _billingCycle,
+  billingCycle,
   currentTier,
   disableButtons,
   isSubmitting,
   billingTemporarilyPaused,
   onSelectTier,
-  onToggleBillingCycle: _onToggleBillingCycle,
+  onToggleBillingCycle,
   showBillingCycleToggle = true,
 }: {
   billingCycle: OwnerTierBillingCycle;
@@ -398,17 +394,48 @@ export function OwnerPortalTierCards({
   return (
     <View style={styles.sectionStack}>
       {showBillingCycleToggle ? (
-        // Annual toggle was removed in the "kill annual" sweep — the
-        // misconfigured Stripe annual prices made the toggle dangerous
-        // (would charge customers ~$2,490/mo for Pro instead of /yr).
-        // Keeping a single Monthly indicator chip for visual continuity
-        // while the toggle stays disabled. When annual is reinstated
-        // (see OwnerPortalSubscriptionScreen ANNUAL_BILLING_DISABLED
-        // comment), restore the Annual tab next to this one.
+        // Annual billing reinstated 2026-12-17: the misconfigured annual
+        // prices were archived in Stripe and replaced with true yearly
+        // prices (Verified $490/yr, Growth $1,490/yr, Pro $4,999/yr).
         <View style={styles.billingCycleRow}>
-          <View style={[styles.billingCycleTab, styles.billingCycleTabActive]}>
-            <Text style={styles.billingCycleTabTextActive}>Monthly</Text>
-          </View>
+          <Pressable
+            onPress={onToggleBillingCycle}
+            style={[
+              styles.billingCycleTab,
+              billingCycle === 'monthly'
+                ? styles.billingCycleTabActive
+                : styles.billingCycleTabInactive,
+            ]}
+          >
+            <Text
+              style={
+                billingCycle === 'monthly'
+                  ? styles.billingCycleTabTextActive
+                  : styles.billingCycleTabTextInactive
+              }
+            >
+              Monthly
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={onToggleBillingCycle}
+            style={[
+              styles.billingCycleTab,
+              billingCycle === 'annual'
+                ? styles.billingCycleTabActive
+                : styles.billingCycleTabInactive,
+            ]}
+          >
+            <Text
+              style={
+                billingCycle === 'annual'
+                  ? styles.billingCycleTabTextActive
+                  : styles.billingCycleTabTextInactive
+              }
+            >
+              Annual (save ~17%)
+            </Text>
+          </Pressable>
         </View>
       ) : null}
 
@@ -418,17 +445,23 @@ export function OwnerPortalTierCards({
           const isCurrentTier = currentTier === tierKey;
           const isFree = tierKey === 'free';
           const isFeatured = tierKey === 'pro';
-          // billingCycle is forced to 'monthly' platform-wide while
-          // annual billing is disabled. Reading tierDef.monthlyPrice
-          // directly here — no annual branch — so the dead annual
-          // code path can't accidentally render.
-          const price = isFree ? 'Free' : `$${tierDef.monthlyPrice}/mo`;
-          // When a tier is on launch promo (Pro right now), show the
-          // regular "list" price as a strikethrough above the current
-          // discounted price so the deal feels real.
+          const price = isFree
+            ? 'Free'
+            : billingCycle === 'annual'
+              ? `$${Math.round(tierDef.annualPrice / 12)}/mo`
+              : `$${tierDef.monthlyPrice}/mo`;
+          // When a tier is on launch promo, show the regular "list" price
+          // as a strikethrough above the current discounted price so the
+          // deal feels real.
           const regularPrice =
-            !isFree && tierDef.isPromoPricing && tierDef.regularMonthlyPrice
-              ? `$${tierDef.regularMonthlyPrice}/mo`
+            !isFree && tierDef.isPromoPricing
+              ? billingCycle === 'annual'
+                ? tierDef.regularAnnualPrice
+                  ? `$${Math.round(tierDef.regularAnnualPrice / 12)}/mo`
+                  : null
+                : tierDef.regularMonthlyPrice
+                  ? `$${tierDef.regularMonthlyPrice}/mo`
+                  : null
               : null;
           const promoLockMonths = tierDef.promoLockMonths;
           const promoEndsAt = tierDef.promoEndsAt;
@@ -436,7 +469,11 @@ export function OwnerPortalTierCards({
             !isFree && tierDef.isPromoPricing && promoLockMonths
               ? `Lock in this rate for ${promoLockMonths} months — promo ends ${formatPromoEndDate(promoEndsAt)}`
               : null;
-          const billedNote = isFree ? 'No credit card required' : 'Billed monthly';
+          const billedNote = isFree
+            ? 'No credit card required'
+            : billingCycle === 'annual'
+              ? `Billed $${tierDef.annualPrice}/yr`
+              : 'Billed monthly';
 
           const buttonLabel = isFree
             ? isCurrentTier

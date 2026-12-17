@@ -378,24 +378,25 @@ function createNow() {
 }
 
 /**
- * Annual billing is disabled platform-wide until the misconfigured
- * Stripe annual prices are rebuilt. The current "annual" prices in
- * Stripe Dashboard are set to interval=month at the annual dollar
- * amount (e.g. $2,490/mo for Pro instead of $2,490/yr). Routing any
- * customer to those prices would catastrophically overcharge.
+ * Annual billing was disabled platform-wide while the misconfigured
+ * Stripe annual prices (interval=month at the annual dollar amount)
+ * awaited rebuild. Reinstated 2026-12-17:
+ *   1. Broken annual prices archived in Stripe (interval=month fakes)
+ *   2. True yearly prices created — Verified $490/yr, Growth $1,490/yr,
+ *      Pro $4,999/yr (plus Pro regular monthly $499.99)
+ *   3. Cloud Run STRIPE_*_ANNUAL_PRICE_ID + STRIPE_PRO_MONTHLY_PRICE_ID
+ *      env vars repointed to the new price IDs
+ *   4. ANNUAL_BILLING_DISABLED flipped to false (this file + the same
+ *      constant in OwnerPortalSubscriptionScreen.tsx)
  *
- * Defense-in-depth: even if a stale client (an OTA-cached older
- * frontend, a curl test, etc.) sends `billingCycle: 'annual'`, we
- * silently downgrade to monthly here so the broken prices never get
- * picked. Re-enable by:
- *   1. Archiving the broken annual prices in Stripe Dashboard
- *   2. Creating new annual prices with interval=year
- *   3. Updating Cloud Run STRIPE_*_ANNUAL_PRICE_ID env vars
- *   4. Setting ANNUAL_BILLING_DISABLED below to false
+ * Defense-in-depth retained: a stale client (OTA-cached older frontend,
+ * curl test, etc.) sending `billingCycle: 'annual'` still routes to the
+ * yearly prices via getStripeTierPriceId — and flipping this back to true
+ * again coerces annual → monthly if the toggle ever needs killing.
  *
  * See docs/STRIPE_DASHBOARD_SETUP.md Section 1.
  */
-const ANNUAL_BILLING_DISABLED = true;
+const ANNUAL_BILLING_DISABLED = false;
 
 function parseOwnerBillingCycle(value: unknown): OwnerBillingCycle {
   if (value === 'annual') {

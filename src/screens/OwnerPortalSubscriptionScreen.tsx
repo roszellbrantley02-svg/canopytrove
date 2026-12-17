@@ -91,16 +91,15 @@ function OwnerPortalSubscriptionScreenInner() {
     null,
   );
   const [statusText, setStatusText] = React.useState<string | null>(null);
-  // Annual billing is disabled platform-wide until the misconfigured
-  // Stripe annual prices are rebuilt (they're set to interval=month at
-  // the annual dollar amount, which would charge customers ~$2,490/mo
-  // for Pro instead of $2,490/yr). See docs/STRIPE_DASHBOARD_SETUP.md
-  // Section 1. Re-enable by:
-  //   1. Archiving the broken annual prices in Stripe Dashboard
-  //   2. Creating new annual prices with interval=year
-  //   3. Updating Cloud Run STRIPE_*_ANNUAL_PRICE_ID env vars
-  //   4. Reverting this constant to false
-  const ANNUAL_BILLING_DISABLED = true;
+  // Annual billing was disabled platform-wide while the misconfigured
+  // Stripe annual prices (interval=month at the annual dollar amount)
+  // were awaiting rebuild. Reinstated 2026-12-17: broken prices archived,
+  // true yearly prices created (Verified $490/yr, Growth $1,490/yr,
+  // Pro $4,999/yr), Cloud Run STRIPE_*_ANNUAL_PRICE_ID env vars
+  // repointed, and the Monthly/Annual toggle restored in
+  // ownerPortalSubscriptionSections.tsx. Set back to true to kill it
+  // again platform-wide. See docs/STRIPE_DASHBOARD_SETUP.md Section 1.
+  const ANNUAL_BILLING_DISABLED = false;
   const [billingCycle, setBillingCycle] = React.useState<OwnerTierBillingCycle>('monthly');
   const [appleStoreReady, setAppleStoreReady] = React.useState(false);
   const [appleProductsByTier, setAppleProductsByTier] = React.useState<

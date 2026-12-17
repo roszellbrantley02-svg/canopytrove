@@ -160,11 +160,16 @@ export const OWNER_TIERS: Record<OwnerSubscriptionTier, OwnerTierDefinition> = {
     tier: 'pro',
     label: 'Pro',
     tagline: 'AI-powered tools. Multiple locations. Full control.',
-    monthlyPrice: 249.99,
-    annualPrice: 2499,
+    // Launch promo ($249.99/mo, ends 2026-11-02) has expired — Pro now
+    // bills at regular pricing, matching the marketing site and the
+    // Stripe prices repointed 2026-12-17 (ct_pro_monthly_reg_v1 /
+    // ct_pro_annual_reg_v1). Promo fields kept for the record; they only
+    // render while isPromoPricing is true.
+    monthlyPrice: 499.99,
+    annualPrice: 4999,
     regularMonthlyPrice: 499.99,
     regularAnnualPrice: 4999,
-    isPromoPricing: true,
+    isPromoPricing: false,
     promoEndsAt: PRO_LAUNCH_PROMO_ENDS_AT,
     promoLockMonths: PRO_LAUNCH_PROMO_LOCK_MONTHS,
     features: [
