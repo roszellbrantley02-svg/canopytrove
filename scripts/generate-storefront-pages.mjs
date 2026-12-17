@@ -226,7 +226,7 @@ function buildFaqEntries(storefront) {
 // JSON-LD: Store/LocalBusiness + BreadcrumbList + FAQPage in one @graph
 // ---------------------------------------------------------------------------
 
-function buildSchemaJsonLd(storefront, canonicalUrl, knownCitySlugs) {
+function buildSchemaJsonLd(storefront, canonicalUrl, knownCitySlugs, aiCopy = null) {
   const openingSpec = buildOpeningHoursSpec(storefront.hours);
   const citySlug = citySlugFor(storefront);
   const hasCityPage = knownCitySlugs.has(citySlug);
@@ -297,7 +297,8 @@ function buildSchemaJsonLd(storefront, canonicalUrl, knownCitySlugs) {
       },
     ],
     description:
-      storefront.editorialSummary ??
+      aiCopy?.metaDescription?.trim() ||
+      storefront.editorialSummary ||
       `${storefront.displayName} is a New York OCM-verified licensed cannabis dispensary in ${storefront.city}, ${storefront.state}.`,
   };
 
@@ -351,15 +352,12 @@ function haversineMiles(a, b) {
   const dLon = toRad(b.coordinates.longitude - a.coordinates.longitude);
   const lat1 = toRad(a.coordinates.latitude);
   const lat2 = toRad(b.coordinates.latitude);
-  const h =
-    Math.sin(dLat / 2) ** 2 + Math.sin(dLon / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
+  const h = Math.sin(dLat / 2) ** 2 + Math.sin(dLon / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
 function nearbyStores(storefront, all, limit = 6) {
-  const sameCity = all.filter(
-    (r) => r.id !== storefront.id && r.city === storefront.city,
-  );
+  const sameCity = all.filter((r) => r.id !== storefront.id && r.city === storefront.city);
   const rest = all
     .filter((r) => r.id !== storefront.id && r.city !== storefront.city && r.coordinates?.latitude)
     .sort((a, b) => haversineMiles(storefront, a) - haversineMiles(storefront, b));
@@ -450,13 +448,33 @@ function renderAmenities(storefront) {
 // Page
 // ---------------------------------------------------------------------------
 
-function renderStorefrontPage(storefront, allRecords, knownCitySlugs) {
+/**
+ * Loads per-storefront AI copy written by scripts/ai-enrich-pages.mjs.
+ * Absent file (or entry) simply falls back to template/seed copy everywhere.
+ */
+function loadAiCopyMap() {
+  try {
+    const copyPath = path.join(__dirname, '.ai-enrich', 'storefront-copy.json');
+    const payload = JSON.parse(readFileSync(copyPath, 'utf8'));
+    const entries = payload && typeof payload.entries === 'object' ? payload.entries : {};
+    return new Map(Object.entries(entries));
+  } catch {
+    return new Map();
+  }
+}
+
+function renderStorefrontPage(storefront, allRecords, knownCitySlugs, aiCopyMap = new Map()) {
   const slug = slugFor(storefront);
   const canonical = `${SITE_ORIGIN}/storefronts/${slug}/`;
   const fullAddress = buildAddressLine(storefront);
   const cityLabel = `${storefront.city}, ${storefront.state}`;
   const title = `${storefront.displayName} — ${cityLabel} | Canopy Trove`;
-  const description = `${storefront.displayName} is a New York OCM-verified licensed cannabis dispensary in ${cityLabel}. License: ${storefront.licenseId}. View hours, location, license verification, and reviews on Canopy Trove.`;
+  const aiCopy = aiCopyMap.get(storefront.id) ?? null;
+  const aiMeta = aiCopy?.metaDescription?.trim() ?? '';
+  const aiBody = aiCopy?.body?.trim() ?? '';
+  const description =
+    aiMeta ||
+    `${storefront.displayName} is a New York OCM-verified licensed cannabis dispensary in ${cityLabel}. License: ${storefront.licenseId}. View hours, location, license verification, and reviews on Canopy Trove.`;
 
   const citySlug = citySlugFor(storefront);
   const hasCityPage = knownCitySlugs.has(citySlug);
@@ -525,7 +543,8 @@ function renderStorefrontPage(storefront, allRecords, knownCitySlugs) {
                 <h1>${escapeHtml(storefront.displayName)}</h1>
                 <p>
                   ${escapeHtml(
-                    storefront.editorialSummary ??
+                    aiBody ||
+                      storefront.editorialSummary ||
                       `${storefront.displayName} is a New York OCM-verified licensed cannabis dispensary in ${cityLabel}.`,
                   )}
                 </p>
@@ -617,17 +636,17 @@ ${renderFaqSection(storefront)}`;
     canonical,
     body,
     ogImage: storefront.thumbnailUrl ?? OG_IMAGE,
-    jsonLd: buildSchemaJsonLd(storefront, canonical, knownCitySlugs),
+    jsonLd: buildSchemaJsonLd(storefront, canonical, knownCitySlugs, aiCopy),
   });
 }
 
-function writeStorefrontPage(storefront, allRecords, knownCitySlugs) {
+function writeStorefrontPage(storefront, allRecords, knownCitySlugs, aiCopyMap = new Map()) {
   const slug = slugFor(storefront);
   const dir = path.join(storefrontPagesRoot, slug);
   mkdirSync(dir, { recursive: true });
   writeFileSync(
     path.join(dir, 'index.html'),
-    renderStorefrontPage(storefront, allRecords, knownCitySlugs),
+    renderStorefrontPage(storefront, allRecords, knownCitySlugs, aiCopyMap),
     'utf8',
   );
 }
@@ -653,6 +672,12 @@ async function main() {
   const { map } = await fetchEnrichmentMap();
   const storefronts = enrichRecords(seedRecords, map);
 
+  // Per-storefront AI copy (written by scripts/ai-enrich-pages.mjs).
+  const aiCopyMap = loadAiCopyMap();
+  if (aiCopyMap.size > 0) {
+    console.log(`Loaded AI copy for ${aiCopyMap.size} storefronts from scripts/.ai-enrich/.`);
+  }
+
   const knownCitySlugs = loadKnownCitySlugs();
 
   const limitArg = process.argv.find((arg) => arg.startsWith('--limit='));
@@ -673,7 +698,7 @@ async function main() {
   }
 
   for (const storefront of target) {
-    writeStorefrontPage(storefront, storefronts, knownCitySlugs);
+    writeStorefrontPage(storefront, storefronts, knownCitySlugs, aiCopyMap);
   }
   writeStorefrontSitemap(target);
 
