@@ -29,9 +29,100 @@ const OPENAI_TIMEOUT_MS = 15_000;
 // Local OpenAI-compatible endpoints (e.g. LM Studio on a GPU box) batch
 // concurrent requests, so under load individual completions take longer than
 // the hosted-API budget. Measured: 8 simultaneous review-reply drafts all
-// returned valid JSON within ~14s. Give that headroom instead of falling back
-// to templates mid-burst.
-const OWNER_AI_LOCAL_TIMEOUT_MS = 25_000;
+// returned valid JSON within ~14s. The uncensored Qwen4-35B-A3B runs ~21 tok/s
+// and leaks thinking into content (see stripThinkBlocks), so an action plan
+// can consume ~650+ output tokens; at 21 tok/s that needs >30s wall time.
+const OWNER_AI_LOCAL_TIMEOUT_MS = 45_000;
+// LM Studio ignores request-body max_tokens below its loaded-model ceiling in
+// some paths, and the thinking leak eats the budget — give local generations a
+// floor so strict-schema JSON still fits after leaked reasoning tokens.
+const OWNER_AI_LOCAL_MIN_MAX_TOKENS = 800;
+
+// Qwen4-35B-A3B-Uncensored served via LM Studio emits its reasoning as literal
+// ``...`` blocks inside `content` (no separate `reasoning` field). The GGUF's
+// Jinja template honors enable_thinking/reasoning_effort, but LM Studio never
+// forwards request-body chat_template_kwargs — it builds them only from its own
+// prediction config — so the kill switch is unreachable via the API. Strip the
+// blocks service-side instead. Pattern covers `` and `</think>` (with or without pipes).
+const THINK_BLOCK_PATTERN =
+  /<\|?\s*\/?\s*(?:think|thinking)\s*\|?>[\s\S]*?(?:<\|?\s*\/\s*(?:think|thinking)\s*\|?>|$)/gi;
+
+function stripThinkBlocks(content: string) {
+  // Complete blocks collapse to a space; an unclosed trailing block (truncated
+  // by max_tokens mid-thought) is consumed to end-of-string.
+  return content.replace(THINK_BLOCK_PATTERN, ' ');
+}
+
+// String-aware scan for the first balanced {...} object in text. Thinking
+// leaks can contain braces of their own, so scanning must skip string literals
+// and respect escapes rather than grabbing first-{ to last-}.
+function extractJsonObject(text: string) {
+  const start = text.indexOf('{');
+  if (start === -1) {
+    return null;
+  }
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = start; index < text.length; index += 1) {
+    const char = text[index];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (inString && char === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (char === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (inString) {
+      continue;
+    }
+    if (char === '{') {
+      depth += 1;
+    } else if (char === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        return text.slice(start, index + 1);
+      }
+    }
+  }
+  return null;
+}
+
+// Parse order: clean JSON fast path → think-stripped content → balanced-object
+// scan of the stripped text (then raw, in case tags are mangled). Any parse
+// failure throws so generateJsonWithFallback records an incident and falls back.
+function parseOwnerAiJson(content: string): unknown {
+  const trimmed = content.trim();
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    // Leaky or wrapped output — keep going.
+  }
+
+  const stripped = stripThinkBlocks(content).trim();
+  if (stripped) {
+    try {
+      return JSON.parse(stripped);
+    } catch {
+      const candidate = extractJsonObject(stripped);
+      if (candidate) {
+        return JSON.parse(candidate);
+      }
+    }
+  }
+
+  const fromRaw = extractJsonObject(trimmed);
+  if (fromRaw) {
+    return JSON.parse(fromRaw);
+  }
+
+  throw new Error('Owner AI response did not include parsable JSON.');
+}
 
 function getOwnerAiEndpoint() {
   const baseUrl = serverConfig.ownerAiBaseUrl.replace(/\/+$/, '');
@@ -429,7 +520,11 @@ async function generateJsonWithFallback<T extends GeneratedOwnerAiPayload>(optio
           body: JSON.stringify({
             model: serverConfig.openAiModel,
             temperature: 0.7,
-            max_tokens: options.maxTokens ?? serverConfig.ownerAiMaxCompletionTokens,
+            max_tokens:
+              options.maxTokens ??
+              (isLocalEndpoint
+                ? Math.max(serverConfig.ownerAiMaxCompletionTokens, OWNER_AI_LOCAL_MIN_MAX_TOKENS)
+                : serverConfig.ownerAiMaxCompletionTokens),
             user: buildOwnerAiUserIdentifier(options.ownerUid),
             // OpenAI-compatible local servers reject `json_object`, so when a
             // jsonSchema is supplied and the endpoint doesn't support
@@ -474,7 +569,7 @@ async function generateJsonWithFallback<T extends GeneratedOwnerAiPayload>(optio
       throw new Error('OpenAI response did not include content.');
     }
 
-    const validatedPayload = options.validate(JSON.parse(content));
+    const validatedPayload = options.validate(parseOwnerAiJson(content));
     if (!validatedPayload) {
       throw new Error('OpenAI response did not match the expected JSON shape.');
     }

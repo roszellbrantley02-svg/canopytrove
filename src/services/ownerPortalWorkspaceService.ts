@@ -13,7 +13,10 @@ import type {
 } from '../types/ownerPortal';
 import { requestJson } from './storefrontBackendHttp';
 
-const AI_REQUEST_TIMEOUT_MS = 25_000;
+// Must cover the backend's local-model budget (OWNER_AI_LOCAL_TIMEOUT_MS on
+// Cloud Run): uncensored Qwen4-35B-A3B at ~21 tok/s can spend 30s+ on an
+// action plan once leaked thinking tokens are included.
+const AI_REQUEST_TIMEOUT_MS = 45_000;
 
 function requestOwnerPortalJson<T>(
   pathname: string,

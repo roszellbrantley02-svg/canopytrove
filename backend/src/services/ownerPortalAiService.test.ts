@@ -111,3 +111,66 @@ test('falls back when the overshoot has no sentence or word boundary to cut at',
   // qualifying boundary the summary fails and we fall back.
   assert.equal(plan.usedFallback, true);
 });
+
+test('parses JSON that follows a leaked think block', async () => {
+  // Measured failure mode on qwen4-35b-a3b-uncensored via LM Studio: reasoning
+  // leaks into content as literal ``...`` blocks (LM Studio never forwards
+  // chat_template_kwargs, so the template kill switch is unreachable). The JSON
+  // itself follows after the close marker and is structurally valid.
+  const planJson = {
+    headline: 'Answer reviews before adding reach',
+    summary:
+      'Two low ratings landed this week and no promotion is live. Reply first, then refresh the offer.',
+    priorities: [
+      {
+        title: 'Reply to the 2-star reviews',
+        body: 'Both mention slow service at the counter. A calm reply with a concrete fix wins back trust.',
+        tone: 'warning',
+      },
+    ],
+  };
+  mockLmStudioResponse(
+    `${'<|' + 'think|>'}${'The owner asked for an action plan. Reviews show two low ratings... let me check the promotion status.'.repeat(3)}${'<|' + '/think|>'}\n\n${JSON.stringify(planJson)}`,
+  );
+
+  const plan = await getOwnerAiActionPlan('owner-think-strip-test');
+
+  assert.equal(plan.usedFallback, false);
+  assert.equal(plan.headline, planJson.headline);
+});
+
+test('brace scan ignores braces inside a leaked think block', async () => {
+  // The leak can contain JSON examples of its own; stripping the tagged block
+  // must remove them entirely so the real payload is found. (Measured shape:
+  // reasoning starts right after an open marker, close marker before JSON.)
+  const planJson = {
+    headline: 'Quiet week — hold course',
+    summary: 'Stable reviews and a live offer mean this week is for polish, not spend.',
+    priorities: [
+      {
+        title: 'Polish the profile tools',
+        body: 'Card summary is missing. Fill it in so scanned shoppers land on a complete page.',
+        tone: 'info',
+      },
+    ],
+  };
+  mockLmStudioResponse(
+    `${'<|' + 'think|>'}Reasoning about the workspace.\n{"note": "an example object inside my reasoning"} and more thinking with {"nested": {"deep": true}} tail${'<|' + '/think|>'}\n${JSON.stringify(planJson)}`,
+  );
+
+  const plan = await getOwnerAiActionPlan('owner-think-brace-test');
+
+  assert.equal(plan.usedFallback, false);
+  assert.equal(plan.headline, 'Quiet week — hold course');
+});
+
+test('falls back when the response is only a think block', async () => {
+  // Truncated mid-thought by max_tokens: open marker, no close marker, no JSON.
+  mockLmStudioResponse(
+    `${'<|' + 'think|>'}${'Analyzing the workspace and reviewing each metric carefully...'.repeat(6)}`,
+  );
+
+  const plan = await getOwnerAiActionPlan('owner-think-only-test');
+
+  assert.equal(plan.usedFallback, true);
+});
