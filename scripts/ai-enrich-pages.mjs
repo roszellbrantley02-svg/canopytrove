@@ -74,8 +74,17 @@ function pricingFor(model) {
 
 function readArg(name, fallback) {
   const prefix = `--${name}=`;
-  const arg = process.argv.find((a) => a.startsWith(prefix));
-  return arg ? arg.slice(prefix.length) : fallback;
+  const eqArg = process.argv.find((a) => a.startsWith(prefix));
+  if (eqArg) return eqArg.slice(prefix.length);
+  const spaceIdx = process.argv.indexOf(`--${name}`);
+  if (
+    spaceIdx !== -1 &&
+    process.argv[spaceIdx + 1] &&
+    !process.argv[spaceIdx + 1].startsWith('--')
+  ) {
+    return process.argv[spaceIdx + 1];
+  }
+  return fallback;
 }
 
 const model = readArg('model', DEFAULT_MODEL);
@@ -211,7 +220,7 @@ function writeOutput(entries, modelName) {
 async function callAnthropic({ apiKey, system, user }) {
   const body = JSON.stringify({
     model,
-    max_tokens: 512,
+    max_tokens: 2048,
     system,
     messages: [{ role: 'user', content: user }],
   });
@@ -315,14 +324,8 @@ async function main() {
     return;
   }
 
-  const apiKey =
-    process.env.ANTHROPIC_API_KEY ??
-    (process.argv.find((a) => a.startsWith('--key-file='))
-      ? readFileSync(
-          process.argv.find((a) => a.startsWith('--key-file=')).slice('--key-file='.length),
-          'utf8',
-        ).trim()
-      : null);
+  const keyFilePath = readArg('key-file', null);
+  const apiKey = process.env.ANTHROPIC_API_KEY ?? (keyFilePath ? readFileSync(keyFilePath, 'utf8').trim() : null);
   if (!apiKey) {
     console.error('[ai-enrich] No API key. Set ANTHROPIC_API_KEY or pass --key-file=<path>.');
     process.exit(1);
@@ -336,6 +339,7 @@ async function main() {
   let failed = 0;
   let stopped = false;
   const results = {};
+  const failureReasons = new Map();
 
   // Seed results from existing cache so the output file always stays complete.
   for (const { record, hash } of work) {
@@ -358,7 +362,12 @@ async function main() {
       const { record, user, hash } = current;
       try {
         const response = await callAnthropic({ apiKey, system: SYSTEM_PROMPT, user });
-        const copy = parseCopyText(response.content?.[0]?.text ?? '');
+        // Concatenate every text block — thinking models emit [thinking, text].
+        const responseText = (response.content ?? [])
+          .filter((block) => block.type === 'text' || typeof block.text === 'string')
+          .map((block) => block.text ?? '')
+          .join('\n');
+        const copy = parseCopyText(responseText);
         const usage = response.usage ?? {};
         const inTok = usage.input_tokens ?? 0;
         const outTok = usage.output_tokens ?? 0;
@@ -382,7 +391,9 @@ async function main() {
         }
       } catch (error) {
         failed += 1;
-        console.error(`  ✗ ${record.id}: ${error.message}`);
+        const reason = String(error.message ?? error).slice(0, 120);
+        failureReasons.set(reason, (failureReasons.get(reason) ?? 0) + 1);
+        console.error(`  ✗ ${record.id}: ${reason}`);
       }
     }
   }
@@ -405,6 +416,12 @@ async function main() {
   console.log(
     `[ai-enrich] run spend: $${runSpend.toFixed(4)} (ledger total: $${nextLedger.spendUsd.toFixed(4)})`,
   );
+  if (failureReasons.size > 0) {
+    console.log('[ai-enrich] failure breakdown:');
+    for (const [reason, count] of [...failureReasons.entries()].sort((a, b) => b[1] - a[1])) {
+      console.log(`  ${count}× ${reason}`);
+    }
+  }
   if (stopped)
     console.log(`[ai-enrich] ⚠ stopped early — spend cap $${maxCost.toFixed(2)} reached.`);
   console.log(`[ai-enrich] output: ${path.relative(repoRoot, outputPath)}`);
