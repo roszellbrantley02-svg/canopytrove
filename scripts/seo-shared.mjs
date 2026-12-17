@@ -265,6 +265,7 @@ export function renderSharedFooter() {
               <span class="footer-nav-label">Contact</span>
               <a href="/support/">Support</a>
               <a href="mailto:askmehere@canopytrove.com">askmehere@canopytrove.com</a>
+              <a class="button-primary footer-cta" href="https://apps.apple.com/us/app/canopy-trove/id6762499234">Get the iOS App</a>
               <a class="button-primary footer-cta" href="https://app.canopytrove.com">Open Web App</a>
             </div>
           </div>
