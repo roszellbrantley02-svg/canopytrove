@@ -11,7 +11,7 @@
  *
  * Usage: node scripts/inject-app-cta.mjs [--dry-run]
  */
-import { readFile, writeFile, readdir, stat } from 'node:fs/promises';
+import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { join, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
