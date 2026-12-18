@@ -87,3 +87,12 @@ meta/hero; "Order delivery" CTA -> menuUrl. Same supportsDelivery+menuUrl data.
 - Backend deployed: canopytrove-api-00265-wtr (deploy from REPO ROOT `--source .`, not ./backend —
   root Dockerfile copies backend/ + shared src/types)
 - Rozell: submit build 23 / v1.0.4 to App Store (fixes 90186 closed-train + 90062 version errors)
+
+## Hosting gotcha (2026-12-18)
+
+`firebase deploy --only hosting` deploys EVERY target (legal + webapp). The webapp target's
+public dir is `dist/` — if it's a stale/incomplete export, deploying hosting nukes
+app.canopytrove.com (404). Before any `--only hosting`: run `npm run web:build`
+(expo export + post-export.js which generates app-shell.html + static route shells).
+Target names: `legal` (canopytrove.com, public-release-pages) and `webapp` (app.canopytrove.com, dist).
+Deploy one: `firebase deploy --only hosting:webapp` or `hosting:legal`.
