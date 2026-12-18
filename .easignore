@@ -1,6 +1,5 @@
 # node_modules (EAS installs fresh)
 node_modules/
-backend/node_modules/
 
 # Native builds (CNG regenerates)
 ios/
@@ -15,31 +14,31 @@ web-build/
 # Backend (Cloud Run deploys separately, not in the iOS binary)
 backend/
 
-# Tooling / caches / misc junk in the workspace root
-npm-cache/
-Microsoft/
-gcloud/
-AppData/
-.firebase/
-.unsloth_attachments/
-_design_extract_2/
-.agents/
-memory/
-Claude/
-.vscode/
-.husky/
-.config/
-"GitHub CLI"/
-eas-cli/
-eas-cli-nodejs/
-services/
+# Tooling / caches / workspace-root junk (leading / = root only)
+/npm-cache/
+/Microsoft/
+/gcloud/
+/AppData/
+/.firebase/
+/.unsloth_attachments/
+/_design_extract_2/
+/.agents/
+/memory/
+/Claude/
+/.vscode/
+/.husky/
+/.config/
+/"GitHub CLI"/
+/eas-cli/
+/eas-cli-nodejs/
+/services/
 
-# Docs & scripts (not needed for the native build)
-docs/
-scripts/
-ops/
-public-release-pages/
-web/
+# Docs & scripts at root (not backend/scripts which EAS may need)
+/docs/
+/scripts/
+/ops/
+/public-release-pages/
+/web/
 
 # Version control
 .git/
