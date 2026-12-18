@@ -552,7 +552,7 @@ function renderStorefrontPage(storefront, allRecords, knownCitySlugs, aiCopyMap 
                 <div class="hero-actions">
                   <a class="button-primary" href="${APP_ORIGIN}/storefronts/${escapeHtml(
                     slug,
-                  )}">Open in Web App</a>
+                  )}/">Open in Web App</a>
                   <a class="button-secondary" href="${escapeHtml(
                     cityHrefVal,
                   )}">${escapeHtml(cityCtaLabel)}</a>
@@ -615,7 +615,7 @@ ${renderAmenities(storefront)}
                 <p>See current hours, photos, reviews, and brand inventory in the Canopy Trove web app.</p>
                 <p><a class="inline-link" href="${APP_ORIGIN}/storefronts/${escapeHtml(
                   slug,
-                )}">Open ${escapeHtml(storefront.displayName)}</a></p>
+                )}/">Open ${escapeHtml(storefront.displayName)}</a></p>
               </div>
 
               <div class="sidebar-card">

@@ -213,8 +213,11 @@ function loadGeneratedStorefrontRecords() {
 function buildStorefrontStructuredData(record) {
   // Cross-domain dedup: the marketing site (canopytrove.com) is the canonical
   // home for storefront detail pages. The app subdomain ships the same pages
-  // for deep-link + noscript coverage, but each must canonical to the marketing
-  // URL so Google consolidates link equity on ONE host instead of splitting it.
+  // for deep-link + noscript coverage. Canonical alone was NOT enough — URL
+  // inspection showed Google indexing app-host copies for ~60 slugs while
+  // ignoring the cross-host canonical — so these pages also carry noindex,
+  // follow. Humans and noscript still get full pages; Google only indexes
+  // the marketing host.
   const canonicalUrl = `${SITE_ORIGIN}/storefronts/${record.id}/`;
   const address = `${record.addressLine1}, ${record.city}, ${record.state} ${record.zip}`;
   const data = {
@@ -526,11 +529,13 @@ if (fs.existsSync(distIndex)) {
       record.editorialSummary ||
       `View verified storefront details, hours, directions, and reviews for ${record.displayName} in ${record.city}, ${record.state}.`;
     // Canonical to the marketing site (not the app subdomain) so the two hosts
-    // don't split equity for identical storefront content.
+    // don't split equity for identical storefront content — plus noindex, the
+    // signal Google actually honors (it indexed app copies despite the
+    // canonical; see buildStorefrontStructuredData note above).
     let storefrontHtml = applyHtmlMetadata(baseHtml, {
       title,
       description,
-      robots: 'index, follow',
+      robots: 'noindex, follow',
       canonicalUrl: `${SITE_ORIGIN}/storefronts/${record.id}/`,
     });
     storefrontHtml = appendStructuredData(storefrontHtml, buildStorefrontStructuredData(record));
