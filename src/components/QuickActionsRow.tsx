@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import type { AppUiIconName } from '../icons/AppUiIcon';
 import { IconPuck } from './IconPuck';
@@ -54,7 +55,7 @@ const CENTER_COPY = Math.floor(LOOP_COPIES / 2);
  * same collection quietly loops under them.
  */
 export function QuickActionsRow({ actions }: QuickActionsRowProps) {
-  const scrollRef = React.useRef<ScrollView>(null);
+  const scrollRef = React.useRef<ScrollViewInstance>(null);
   const [containerWidth, setContainerWidth] = React.useState(0);
   const didInitialScrollRef = React.useRef(false);
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { TextInputInstance } from 'react-native';
 import { HapticPressable } from './HapticPressable';
 import { AppUiIcon } from '../icons/AppUiIcon';
 import { SearchGlyphIconV4c as SearchGlyphIcon } from '../icons/ProvidedGlyphIconsV4c';
@@ -26,7 +27,7 @@ function SearchFieldComponent({
   testID,
   suggestions = [],
 }: SearchFieldProps) {
-  const inputRef = React.useRef<TextInput>(null);
+  const inputRef = React.useRef<TextInputInstance>(null);
 
   const handleSubmitEditing = React.useCallback(() => {
     Keyboard.dismiss();

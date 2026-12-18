@@ -38,7 +38,7 @@ export function PostVisitPromptHost({ navigationRef }: PostVisitPromptHostProps)
   const [followUpState, setFollowUpState] = React.useState(() => getPostVisitFollowUpState());
   const opacity = React.useRef(new Animated.Value(0)).current;
   const translateY = React.useRef(new Animated.Value(28)).current;
-  const appStateRef = React.useRef<AppStateStatus>(AppState.currentState);
+  const appStateRef = React.useRef<AppStateStatus>(AppState.currentState as AppStateStatus);
   const lastShownPromptIdRef = React.useRef<string | null>(null);
 
   const pendingPrompt = followUpState.pendingPrompt;
@@ -304,7 +304,7 @@ export function PostVisitPromptHost({ navigationRef }: PostVisitPromptHostProps)
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'flex-end',
     paddingHorizontal: spacing.lg,
   },

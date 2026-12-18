@@ -505,7 +505,7 @@ export function CanopyTroveTabBar({ state, descriptors, navigation }: BottomTabB
 
 const styles = StyleSheet.create({
   shell: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     zIndex: 40,
   },
   webBarAnchor: {

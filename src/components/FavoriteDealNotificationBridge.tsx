@@ -21,7 +21,7 @@ import { FAVORITE_DEAL_ALERT_POLL_INTERVAL_MS } from '../utils/favoriteDealAlert
 export function FavoriteDealNotificationBridge() {
   const { authSession, profileId } = useStorefrontProfileController();
   const { savedStorefrontIds } = useStorefrontRouteController();
-  const appStateRef = React.useRef<AppStateStatus>(AppState.currentState);
+  const appStateRef = React.useRef<AppStateStatus>(AppState.currentState as AppStateStatus);
   const syncInFlightRef = React.useRef<Promise<void> | null>(null);
 
   // Gate: skip all notification work for signed-out users and users with no saves.
