@@ -20,7 +20,17 @@ const path = require('path');
 const { JWT } = require('../backend/node_modules/google-auth-library');
 
 const SITE = 'sc-domain:canopytrove.com';
-const KEY = process.env.GSC_SA_KEY || path.join(process.env.TEMP || '/tmp', 'gsc-bot-key.json');
+const KEY_CANDIDATES = [
+  process.env.GSC_SA_KEY,
+  path.join(process.env.LOCALAPPDATA || '', 'Temp', 'gsc-bot-key.json'),
+  path.join(process.env.TEMP || '/tmp', 'gsc-bot-key.json'),
+].filter(Boolean);
+const KEY = KEY_CANDIDATES.find((p) => fs.existsSync(p));
+if (!KEY) {
+  console.error('gsc-bot-key.json not found. Looked in:');
+  for (const c of KEY_CANDIDATES) console.error('  ' + c);
+  process.exit(1);
+}
 const SITEMAPS = ['sitemap.xml', 'sitemap-storefronts.xml', 'sitemap-events.xml'];
 const HOST = 'https://searchconsole.googleapis.com/webmasters/v3';
 
