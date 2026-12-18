@@ -68,10 +68,40 @@ function HotDealsScreenInner() {
     }),
     [debouncedDealSearchQuery, storefrontQuery],
   );
-  const { data, error, isLoading } = useBrowseSummaries(query, sortKey, PAGE_SIZE, offset, {
-    enabled: supportsStorefrontPromotionUi ? isMemberAuthenticated : true,
-    refetchKey: errorRefetchKey,
-  });
+  // Same 7-component identity shape the data hook stamps payloads with —
+  // lets the items-sync effect drop the previous query's result during the
+  // handoff window instead of re-applying it.
+  const dealQueryIdentity = React.useMemo(
+    () =>
+      [
+        query.areaId ?? 'all',
+        query.searchQuery,
+        query.origin.latitude.toFixed(3),
+        query.origin.longitude.toFixed(3),
+        sortKey,
+        query.hotDealsOnly ? '1' : '0',
+        query.deliveriesOnly ? '1' : '0',
+      ].join(':'),
+    [
+      query.areaId,
+      query.deliveriesOnly,
+      query.hotDealsOnly,
+      query.origin.latitude,
+      query.origin.longitude,
+      query.searchQuery,
+      sortKey,
+    ],
+  );
+  const { data, error, isLoading, fetchedIdentity } = useBrowseSummaries(
+    query,
+    sortKey,
+    PAGE_SIZE,
+    offset,
+    {
+      enabled: supportsStorefrontPromotionUi ? isMemberAuthenticated : true,
+      refetchKey: errorRefetchKey,
+    },
+  );
 
   const handleApplyLocationQuery = React.useCallback(() => {
     void applyLocationQuery();
@@ -101,7 +131,12 @@ function HotDealsScreenInner() {
 
     React.startTransition(() => {
       setItems((current) => {
+        // Only accept offset-0 payloads the hook fetched for THIS query —
+        // same stale-handoff guard BrowseScreen uses.
         if (data.offset === 0) {
+          if (fetchedIdentity !== dealQueryIdentity) {
+            return current;
+          }
           return data.items;
         }
 
@@ -110,7 +145,7 @@ function HotDealsScreenInner() {
         return current.concat(nextItems);
       });
     });
-  }, [data.items, data.offset, isLoading]);
+  }, [data.items, data.offset, fetchedIdentity, dealQueryIdentity, isLoading]);
 
   const platformLabel = supportsStorefrontPromotionUi ? 'Hot Deals' : 'Featured';
 

@@ -12,11 +12,18 @@ export function shouldPersistBrowseSnapshot(
     return true;
   }
 
+  // A zero-item deliveries view is never worth caching: it renders as "No
+  // delivering storefronts found" instantly on every later tap and survives
+  // app restarts via AsyncStorage. Search/area/deals empties stay eligible
+  // because their keys are more targeted and self-heal on the next fetch.
+  if (query.deliveriesOnly) {
+    return false;
+  }
+
   const normalizedAreaId = query.areaId?.trim().toLowerCase();
   return Boolean(
     query.searchQuery.trim() ||
     query.hotDealsOnly ||
-    query.deliveriesOnly ||
     (normalizedAreaId && normalizedAreaId !== 'all' && normalizedAreaId !== 'nearby'),
   );
 }

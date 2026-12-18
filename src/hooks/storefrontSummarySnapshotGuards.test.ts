@@ -66,6 +66,21 @@ describe('storefront summary snapshot guards', () => {
     ).toBe(false);
   });
 
+  it('does not persist an empty deliveries-only page', () => {
+    expect(
+      shouldPersistBrowseSnapshot(
+        { ...query, deliveriesOnly: true },
+        {
+          items: [],
+          total: 0,
+          limit: 8,
+          offset: 0,
+          hasMore: false,
+        },
+      ),
+    ).toBe(false);
+  });
+
   it('keeps cached browse results when the default browse refresh comes back empty', () => {
     expect(
       shouldKeepCachedBrowseResults(query, cachedBrowse, {

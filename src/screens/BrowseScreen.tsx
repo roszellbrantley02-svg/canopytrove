@@ -125,9 +125,15 @@ function BrowseScreenInner() {
     [deliveriesFilter, effectiveBrowseHotDealsOnly, storefrontQuery],
   );
 
-  const { data, error, isLoading } = useBrowseSummaries(query, browseSortKey, PAGE_SIZE, offset, {
-    refetchKey: loadMoreRefetchKey + errorRefetchKey,
-  });
+  const { data, error, isLoading, fetchedIdentity } = useBrowseSummaries(
+    query,
+    browseSortKey,
+    PAGE_SIZE,
+    offset,
+    {
+      refetchKey: loadMoreRefetchKey + errorRefetchKey,
+    },
+  );
 
   // Identity string for the query + sort combination currently being shown.
   // Recomputed each render; cheap (string concat of 6 scalars).
@@ -251,9 +257,16 @@ function BrowseScreenInner() {
 
     React.startTransition(() => {
       setItems((current) => {
-        // If the incoming page is offset 0, it's a fresh query — always
-        // replace + tag items with this query's identity.
+        // Offset-0 payloads replace the list — but only when the hook stamps
+        // them as fetched for THIS query. During the handoff window the hook
+        // can still hold the previous query's result while its own reset is
+        // queued; without the stamp check that stale payload re-applies here
+        // (ghost rows under the new filter) and updates the identity tag,
+        // hiding the leak permanently.
         if (data.offset === 0) {
+          if (fetchedIdentity !== incomingIdentity) {
+            return current;
+          }
           itemsQueryIdentityRef.current = incomingIdentity;
           return data.items;
         }
@@ -273,7 +286,7 @@ function BrowseScreenInner() {
         return current.concat(nextItems);
       });
     });
-  }, [currentQueryIdentity, data.items, data.offset, isLoading]);
+  }, [currentQueryIdentity, data.items, data.offset, fetchedIdentity, isLoading]);
 
   React.useEffect(() => {
     if (!items.length) {

@@ -50,6 +50,32 @@ export function useBrowseSummaries(
       query.searchQuery,
     ],
   );
+  // Same 7-component identity shape as BrowseScreen's buildBrowseQueryIdentity.
+  // Every payload this hook sets is stamped with the identity it was fetched
+  // for, so the screen can tell "fetched for my current query" from "previous
+  // query's result still held during the handoff window" and drop the latter
+  // instead of re-applying ghost rows under the new filter.
+  const resolvedQueryIdentity = useMemo(
+    () =>
+      [
+        resolvedQuery.areaId ?? 'all',
+        resolvedQuery.searchQuery,
+        resolvedQuery.origin.latitude.toFixed(3),
+        resolvedQuery.origin.longitude.toFixed(3),
+        sortKey,
+        resolvedQuery.hotDealsOnly ? '1' : '0',
+        resolvedQuery.deliveriesOnly ? '1' : '0',
+      ].join(':'),
+    [
+      resolvedQuery.areaId,
+      resolvedQuery.deliveriesOnly,
+      resolvedQuery.hotDealsOnly,
+      resolvedQuery.origin.latitude,
+      resolvedQuery.origin.longitude,
+      resolvedQuery.searchQuery,
+      sortKey,
+    ],
+  );
   const cachedPage =
     offset === 0 ? getCachedBrowseSummarySnapshot(resolvedQuery, sortKey, limit) : null;
   // If no cached page, try the cross-tab shared pool for instant UI.
@@ -88,6 +114,9 @@ export function useBrowseSummaries(
   );
   const [isLoading, setIsLoading] = useState(() => enabled && !Boolean(initialPage?.items?.length));
   const [error, setError] = useState<string | null>(null);
+  // Which query identity the current `data` was fetched for. Seeded with the
+  // mount-time identity so a warm-pool initial page is immediately matchable.
+  const [fetchedIdentity, setFetchedIdentity] = useState(resolvedQueryIdentity);
   const emptyPage = useMemo(
     () =>
       ({
@@ -104,6 +133,7 @@ export function useBrowseSummaries(
     if (!enabled) {
       startTransition(() => {
         setData(emptyPage);
+        setFetchedIdentity(resolvedQueryIdentity);
       });
       setError(null);
       setIsLoading(false);
@@ -125,7 +155,12 @@ export function useBrowseSummaries(
         ? { items: warmFallback, total: warmFallback.length, limit, offset: 0, hasMore: true }
         : null;
     startTransition(() => {
-      setData(initialData ?? emptyPage);
+      // Copy so `data.items` is always a fresh reference: the repo cache and
+      // the in-memory snapshot map hand back reference-equal objects, and a
+      // same-reference setData makes the screen's items-sync deps compare
+      // equal — the resolved page would never be applied.
+      setData(initialData ? { ...initialData, items: [...initialData.items] } : emptyPage);
+      setFetchedIdentity(resolvedQueryIdentity);
     });
     setError(null);
     setIsLoading(true);
@@ -137,7 +172,8 @@ export function useBrowseSummaries(
             const snapshot = await loadBrowseSummarySnapshot(resolvedQuery, sortKey, limit);
             if (alive && snapshot?.items?.length) {
               startTransition(() => {
-                setData(snapshot);
+                setData({ ...snapshot, items: [...snapshot.items] });
+                setFetchedIdentity(resolvedQueryIdentity);
               });
             }
           } catch (snapshotError) {
@@ -161,7 +197,8 @@ export function useBrowseSummaries(
           offset === 0 && shouldKeepCachedBrowseResults(resolvedQuery, cached, liveData);
         if (!keepCachedResults) {
           startTransition(() => {
-            setData(liveData);
+            setData({ ...liveData, items: [...liveData.items] });
+            setFetchedIdentity(resolvedQueryIdentity);
           });
         }
         setError(null);
@@ -200,8 +237,9 @@ export function useBrowseSummaries(
     promotionRevision,
     refetchKey,
     resolvedQuery,
+    resolvedQueryIdentity,
     sortKey,
   ]);
 
-  return { data, error, isLoading };
+  return { data, error, isLoading, fetchedIdentity };
 }
