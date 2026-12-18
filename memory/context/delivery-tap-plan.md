@@ -65,13 +65,25 @@ meta/hero; "Order delivery" CTA -> menuUrl. Same supportsDelivery+menuUrl data.
 
 ## Status
 
-- [ ] Plan written
-- [ ] Card pill tappable
-- [ ] Detail row tappable (openDelivery)
-- [ ] analytics delivery_tapped
-- [ ] foreground OTA
-- [ ] tsc green
-- [ ] tests green
-- [ ] OTA published (1.0.4 runtime)
-- [ ] iOS build kicked
-- [ ] push
+- [x] Plan written
+- [x] Card pill tappable
+- [x] Detail row tappable (openDelivery)
+- [x] analytics delivery_tapped
+- [x] foreground OTA
+- [x] tsc green
+- [x] tests green (core 89/89, integration 10/10)
+- [x] OTA published 2026-12-18 (iOS update 01a288e6-1d66-7bbf-8981-bce6a79083e3)
+- [x] iOS build f502bf2b-917c-4610-955d-4d09510a3e53 FINISHED (build 23, v1.0.4)
+- [x] push (ba29f915)
+
+## Shipped 2026-12-18 (morning)
+
+- SEO half: `scripts/generate-delivery-landing-page.mjs` -> `public-release-pages/delivery/`
+  (264 shops from live API, utm-tagged Order delivery links, CollectionPage+ItemList+FAQPage JSON-LD)
+- Delivery pill in shared nav/footer + home nav (seo-shared.mjs regenerated all pages)
+- sitemap.xml 103 URLs (delivery added to STATIC_SITEMAP_PAGES in city generator = durable)
+- llms.txt delivery entry; .delivery-card CSS in styles.css
+- Hosting deployed (canopytrove.com/delivery/ HTTP 200 live)
+- Backend deployed: canopytrove-api-00265-wtr (deploy from REPO ROOT `--source .`, not ./backend —
+  root Dockerfile copies backend/ + shared src/types)
+- Rozell: submit build 23 / v1.0.4 to App Store (fixes 90186 closed-train + 90062 version errors)
