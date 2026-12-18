@@ -100,3 +100,4 @@ scripts/.ai-enrich/
 # E2E service account copy (fetched from Secret Manager for billing E2E tests)
 backend/scripts/e2e-fb-sa.json
 backend/scripts/_tmp-canopy-fb-sa.json
+/ops/
