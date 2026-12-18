@@ -92,3 +92,11 @@ backend/scripts/_tmp-*.json
 
 # AI enrichment cache/output (scripts/ai-enrich-pages.mjs)
 scripts/.ai-enrich/
+
+# GSC OAuth tokens (scripts/gsc-auth.cjs) — secrets, never commit
+/ops/gsc-client.json
+/ops/gsc-oauth-tokens.json
+
+# E2E service account copy (fetched from Secret Manager for billing E2E tests)
+backend/scripts/e2e-fb-sa.json
+backend/scripts/_tmp-canopy-fb-sa.json

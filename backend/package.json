@@ -14,7 +14,8 @@
     "test": "tsx --test src/**/*.test.ts",
     "favorite-deals:dispatch": "tsx src/scripts/dispatchFavoriteDealAlerts.ts",
     "smoke": "node ./scripts/smoke-api.mjs",
-    "benchmark": "node ./scripts/benchmark-storefront-api.mjs"
+    "benchmark": "node ./scripts/benchmark-storefront-api.mjs",
+    "e2e:owner-token": "node ./scripts/e2e-owner-token.mjs"
   },
   "dependencies": {
     "@apple/app-store-server-library": "^3.0.0",
