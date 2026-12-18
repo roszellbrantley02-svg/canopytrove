@@ -75,6 +75,13 @@ type StorefrontRouteCardBodyProps = {
   onPrimaryActionPressIn?: () => void;
   onSecondaryActionPress?: () => void;
   onSecondaryActionPressIn?: () => void;
+  /**
+   * Opens the shop's order/delivery site when the Delivery pill is tapped.
+   * Only threaded through when the card should make delivery actionable
+   * (list screens); omitted on the compact Saved card so the pill stays a
+   * passive signal there.
+   */
+  onDeliveryPress?: () => void;
   showPromotionText: boolean;
   cardVisualLane: StorefrontCardVisualLane;
   previewStatusLabel: string;
@@ -94,6 +101,7 @@ export function StorefrontRouteCardBody({
   onPrimaryActionPressIn,
   onSecondaryActionPress,
   onSecondaryActionPressIn,
+  onDeliveryPress,
   showPromotionText,
   cardVisualLane,
   previewStatusLabel,
@@ -250,7 +258,11 @@ export function StorefrontRouteCardBody({
         {/* Single delivery indicator on cards — the green "Delivers" meta chip
             below was a duplicate; the purple trust pill here is canonical and
             matches the detail hero. */}
-        <DeliveryBadge supportsDelivery={storefront.supportsDelivery} />
+        <DeliveryBadge
+          supportsDelivery={storefront.supportsDelivery}
+          onPress={onDeliveryPress}
+          accessibilityLabel={storefront.displayName}
+        />
         {storefront.paymentMethods ? (
           <PaymentMethodsBadge paymentMethods={storefront.paymentMethods} variant="inline" />
         ) : null}

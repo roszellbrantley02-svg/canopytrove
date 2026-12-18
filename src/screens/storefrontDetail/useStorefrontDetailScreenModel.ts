@@ -118,6 +118,17 @@ export function useStorefrontDetailScreenModel(
       if (row.id === 'menu' && derivedState.hasMenu) {
         return { ...row, onPress: actions.openMenu, accessibilityHint: 'Opens the menu.' };
       }
+      if (
+        row.id === 'delivery' &&
+        derivedState.supportsDelivery &&
+        derivedState.hasDeliveryTarget
+      ) {
+        return {
+          ...row,
+          onPress: actions.openDelivery,
+          accessibilityHint: "Opens this shop's order or delivery site.",
+        };
+      }
       if (row.id === 'app_store' && derivedState.hasAppStore) {
         return {
           ...row,
@@ -142,15 +153,18 @@ export function useStorefrontDetailScreenModel(
   }, [
     actions.callStore,
     actions.openAppStore,
+    actions.openDelivery,
     actions.openMenu,
     actions.openWebsite,
     derivedState.detailData.hours,
     derivedState.hasAppStore,
+    derivedState.hasDeliveryTarget,
     derivedState.hasHours,
     derivedState.hasMenu,
     derivedState.hasPhone,
     derivedState.hasWebsite,
     derivedState.operationalRows,
+    derivedState.supportsDelivery,
     hoursExpanded,
   ]);
 
@@ -198,6 +212,7 @@ export function useStorefrontDetailScreenModel(
     goNow: actions.goNow,
     openWebsite: actions.openWebsite,
     openMenu: actions.openMenu,
+    openDelivery: actions.openDelivery,
     openAppStore: actions.openAppStore,
     callStore: actions.callStore,
     writeReview: actions.writeReview,

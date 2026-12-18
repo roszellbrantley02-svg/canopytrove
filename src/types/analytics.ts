@@ -31,6 +31,11 @@ export const ANALYTICS_EVENT_TYPES = [
   'website_tapped',
   'phone_tapped',
   'menu_tapped',
+  // Fires when the user taps the purple Delivery pill (route card) or the
+  // Delivery operational row (detail) to open the shop's own order/delivery
+  // site. Delivery is becoming a first-class discovery intent, so its tap is
+  // tracked separately from generic website/menu taps.
+  'delivery_tapped',
   'app_store_tapped',
   'deal_impression',
   'deal_opened',

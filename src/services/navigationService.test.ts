@@ -12,6 +12,10 @@ const postVisitMocks = vi.hoisted(() => ({
   startPostVisitJourney: vi.fn(),
 }));
 
+const analyticsMocks = vi.hoisted(() => ({
+  trackAnalyticsEvent: vi.fn(),
+}));
+
 vi.mock('react-native', () => ({
   Linking: {
     openURL: reactNativeMocks.openURL,
@@ -21,6 +25,10 @@ vi.mock('react-native', () => ({
 
 vi.mock('./postVisitPromptService', () => ({
   startPostVisitJourney: postVisitMocks.startPostVisitJourney,
+}));
+
+vi.mock('./analyticsService', () => ({
+  trackAnalyticsEvent: analyticsMocks.trackAnalyticsEvent,
 }));
 
 const storefront = {
@@ -111,5 +119,79 @@ describe('navigationService', () => {
       storefront: fullStorefront,
     });
     expect(reactNativeMocks.openURL).toHaveBeenCalledWith(nativeUrl);
+  });
+});
+
+describe('openStorefrontDelivery', () => {
+  const deliveryStorefront = {
+    id: 'store-delivery-1',
+    displayName: 'Delivery Co',
+    menuUrl: 'https://shop.delivery-co.com/order',
+    activePromotionId: null,
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    reactNativeMocks.Platform.OS = 'ios';
+    reactNativeMocks.openURL.mockResolvedValue(undefined);
+  });
+
+  it('opens the menu URL and tracks delivery_tapped with the source screen', async () => {
+    const service = await loadService();
+
+    const opened = await service.openStorefrontDelivery(deliveryStorefront, 'Browse');
+
+    expect(opened).toBe(true);
+    expect(reactNativeMocks.openURL).toHaveBeenCalledWith('https://shop.delivery-co.com/order');
+    expect(analyticsMocks.trackAnalyticsEvent).toHaveBeenCalledWith(
+      'delivery_tapped',
+      { sourceScreen: 'Browse' },
+      { screen: 'Browse', storefrontId: 'store-delivery-1', dealId: undefined },
+    );
+  });
+
+  it('is a no-op when the storefront has no menu URL', async () => {
+    const service = await loadService();
+
+    const opened = await service.openStorefrontDelivery(
+      { ...deliveryStorefront, menuUrl: null },
+      'Nearby',
+    );
+
+    expect(opened).toBe(false);
+    expect(reactNativeMocks.openURL).not.toHaveBeenCalled();
+    expect(analyticsMocks.trackAnalyticsEvent).not.toHaveBeenCalled();
+  });
+
+  it('strips marketplace menu URLs on Android (Play policy) and no-ops', async () => {
+    reactNativeMocks.Platform.OS = 'android';
+    const service = await loadService();
+
+    const opened = await service.openStorefrontDelivery(
+      { ...deliveryStorefront, menuUrl: 'https://dutchie.com/dispensary/shop/menu' },
+      'Browse',
+    );
+
+    expect(opened).toBe(false);
+    expect(reactNativeMocks.openURL).not.toHaveBeenCalled();
+    expect(analyticsMocks.trackAnalyticsEvent).not.toHaveBeenCalled();
+  });
+
+  it('is never tappable on Android — the shared resolver nulls ALL menu URLs there (Play policy)', async () => {
+    reactNativeMocks.Platform.OS = 'android';
+    const service = await loadService();
+
+    // getPlatformSafeStorefrontOutboundLinks returns menuUrl: null for every
+    // Android platform (not just marketplace hosts) — the same rule that
+    // hides the Menu row on Android. Delivery is commerce, so the pill stays
+    // a passive trust signal on Android. iOS is launch-primary.
+    const opened = await service.openStorefrontDelivery(
+      { ...deliveryStorefront, menuUrl: 'https://shop.delivery-co.com/order' },
+      'HotDeals',
+    );
+
+    expect(opened).toBe(false);
+    expect(reactNativeMocks.openURL).not.toHaveBeenCalled();
+    expect(analyticsMocks.trackAnalyticsEvent).not.toHaveBeenCalled();
   });
 });

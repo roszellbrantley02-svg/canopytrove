@@ -5,3 +5,4 @@
 [2026-12-17 14:34:55 INFO chrome-native-host] Entering main message loop
 [2026-12-17 14:34:55 INFO chrome-native-host] Socket server started
 [2026-12-17 14:34:55 INFO chrome-native-host] Created a marker file for Claude Desktop
+[2026-12-17 22:52:24 INFO chrome-native-host] The pipe name is free: named pipe created successfully

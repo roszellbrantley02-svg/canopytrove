@@ -6,6 +6,7 @@ import { MotionInView } from '../../components/MotionInView';
 import { SearchField } from '../../components/SearchField';
 import { StorefrontRouteCard } from '../../components/StorefrontRouteCard';
 import { StorefrontRouteCardSkeleton } from '../../components/StorefrontRouteCardSkeleton';
+import { openStorefrontDelivery } from '../../services/navigationService';
 import { supportsStorefrontPromotionUi } from '../../config/playStorePolicy';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import { colors } from '../../theme/tokens';
@@ -312,6 +313,11 @@ export function HotDealsList({
             onPress={() => onOpenDetail(item)}
             onPrimaryActionPress={() => onGoNow(item)}
             onSecondaryActionPress={() => onOpenDetail(item)}
+            onDeliveryPress={
+              item.supportsDelivery && item.menuUrl
+                ? () => void openStorefrontDelivery(item, 'HotDeals')
+                : undefined
+            }
             imagePriority={index < 3 ? 'high' : 'low'}
           />
         </MotionInView>

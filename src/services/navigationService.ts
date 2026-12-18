@@ -1,6 +1,8 @@
 import { Linking, Platform } from 'react-native';
 import type { StorefrontSummary } from '../types/storefront';
+import { trackAnalyticsEvent } from './analyticsService';
 import { startPostVisitJourney } from './postVisitPromptService';
+import { getPlatformSafeStorefrontOutboundLinks } from '../screens/storefrontDetail/storefrontDetailHelpers';
 
 type RouteMode = 'preview' | 'verified';
 
@@ -167,4 +169,43 @@ export async function openStorefrontRoute(
 
   // Final fallback: use raw coordinates if address-based URLs fail.
   await Linking.openURL(coordinateFallbackUrl);
+}
+
+/**
+ * Opens a storefront's own order/delivery site from a route card — the tap
+ * target behind the purple Delivery pill. The card summary only carries the
+ * menu URL (website is detail-only), so the menu URL is the delivery target.
+ *
+ * Goes through the same platform-safe outbound filter the detail screen uses,
+ * so on Android a marketplace menu URL that Play policy would strip simply
+ * resolves to no target and the tap is a silent no-op (the pill still reads
+ * as a trust signal). iOS is launch-primary; this keeps both honest.
+ */
+export async function openStorefrontDelivery(
+  storefront: Pick<StorefrontSummary, 'id' | 'displayName' | 'menuUrl' | 'activePromotionId'>,
+  sourceScreen: string,
+): Promise<boolean> {
+  const { menuUrl: safeMenuUrl } = getPlatformSafeStorefrontOutboundLinks({
+    platform: Platform.OS,
+    website: null,
+    menuUrl: storefront.menuUrl,
+  });
+
+  if (!safeMenuUrl) {
+    return false;
+  }
+
+  trackAnalyticsEvent(
+    'delivery_tapped',
+    {
+      sourceScreen,
+    },
+    {
+      screen: sourceScreen,
+      storefrontId: storefront.id,
+      dealId: storefront.activePromotionId ?? undefined,
+    },
+  );
+
+  return tryOpenUrl(safeMenuUrl);
 }

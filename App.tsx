@@ -1,6 +1,7 @@
 import React from 'react';
-import { Animated, StyleSheet } from 'react-native';
+import { Animated, AppState, Platform, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import * as Updates from 'expo-updates';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AgeGateScreen } from './src/screens/AgeGateScreen';
@@ -25,6 +26,85 @@ import { useCanopyTroveFonts } from './src/theme/fontSystem';
 
 export const MINIMUM_BOOT_DISPLAY_MS = 800;
 const CROSSFADE_DURATION_MS = 420;
+const FOREGROUND_UPDATE_CHECK_COOLDOWN_MS = 60_000;
+
+/**
+ * Foreground OTA check.
+ *
+ * expo-updates' default behavior is: check on launch, download in the
+ * background, apply on the NEXT restart. A user who keeps the app open for
+ * hours (or days) never sees the fix — this is the "stale phone" bug: a
+ * published OTA sat on the production channel while an open session kept
+ * running the old bundle. This checks once after main renders, then on every
+ * resume to foreground (throttled to once a minute), and reloads as soon as
+ * a fresh update is fetched — so an OTA lands WITHIN the session.
+ *
+ * Safety rails:
+ * - Native only. Web is served from Firebase Hosting (no OTA there); the
+ *   expo-updates web impl always reports not-available, but skipping avoids
+ *   a pointless network call on every web resume.
+ * - `__DEV__` skip: dev clients check the dev channel by policy and reload
+ *   loops during iteration are pure pain.
+ * - Cooldown: rapid foreground/background flips (phone lock/unlock) can't
+ *   stampede the updates endpoint.
+ * - Everything fail-soft: a bad check/fetch/reload never breaks the session;
+ *   the next foreground retries.
+ */
+function useForegroundUpdateCheck(enabled: boolean) {
+  const lastCheckRef = React.useRef(0);
+
+  React.useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+    if (Platform.OS === 'web') {
+      return;
+    }
+    if (typeof __DEV__ !== 'undefined' && __DEV__) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const checkForUpdate = async () => {
+      const now = Date.now();
+      if (now - lastCheckRef.current < FOREGROUND_UPDATE_CHECK_COOLDOWN_MS) {
+        return;
+      }
+      lastCheckRef.current = now;
+
+      try {
+        const checkResult = await Updates.checkForUpdateAsync();
+        if (cancelled || !checkResult.isAvailable) {
+          return;
+        }
+        await Updates.fetchUpdateAsync();
+        if (cancelled) {
+          return;
+        }
+        await Updates.reloadAsync();
+      } catch {
+        // Best-effort by design: an update failure must never surface an
+        // error or block the session. Next foreground resume retries.
+      }
+    };
+
+    // Check once when the main app becomes active (post-boot), then on
+    // every resume to foreground.
+    void checkForUpdate();
+
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active') {
+        void checkForUpdate();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      subscription.remove();
+    };
+  }, [enabled]);
+}
 
 type AppPhase = 'boot' | 'age-gate' | 'main';
 
@@ -89,6 +169,8 @@ function App() {
 
   const phase = useAppPhase(fontsReady, ageGateStatus);
   const shouldRenderMain = fontsReady && ageGateStatus === 'accepted';
+
+  useForegroundUpdateCheck(shouldRenderMain);
 
   const bootOpacity = useCrossfade(phase === 'boot');
   const ageGateOpacity = useCrossfade(phase === 'age-gate');

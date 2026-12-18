@@ -51,10 +51,22 @@ vi.mock('react-native', () => ({
     create: <T,>(styles: T) => styles,
     absoluteFillObject: {},
   },
+  AppState: {
+    addEventListener: () => ({ remove: () => undefined }),
+  },
   Platform: {
     OS: 'web' as const,
     select: <T,>(options: { default?: T; web?: T }) => options.web ?? options.default,
   },
+}));
+
+// App imports expo-updates for the foreground OTA check. The web platform
+// guard short-circuits it in tests, but the module still needs a stub so the
+// native binding never loads.
+vi.mock('expo-updates', () => ({
+  checkForUpdateAsync: vi.fn(async () => ({ isAvailable: false })),
+  fetchUpdateAsync: vi.fn(async () => ({})),
+  reloadAsync: vi.fn(async () => undefined),
 }));
 
 vi.mock('expo-status-bar', () => ({

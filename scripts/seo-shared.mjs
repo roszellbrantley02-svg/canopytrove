@@ -215,6 +215,7 @@ export function renderSharedHeader() {
           <nav class="nav" aria-label="Canopy Trove public pages">
             <a class="pill-link" href="/">Home</a>
             <a class="pill-link" href="/dispensaries/">Cities</a>
+            <a class="pill-link" href="/delivery/">Delivery</a>
             <a class="pill-link" href="/events/">Events</a>
             <a class="pill-link" href="/about/">About</a>
             <a class="pill-link" href="/support/">Support</a>
@@ -247,6 +248,7 @@ export function renderSharedFooter() {
             <nav class="footer-nav" aria-label="Browse links">
               <span class="footer-nav-label">Browse</span>
               <a href="/dispensaries/">Cities</a>
+              <a href="/delivery/">Delivery</a>
               <a href="/events/">Events</a>
               <a href="/">Home</a>
               <a href="https://app.canopytrove.com">Live Web App</a>

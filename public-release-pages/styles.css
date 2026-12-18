@@ -37,3 +37,13 @@
   .event-grid{grid-template-columns:1fr}
   .event-sidebar{position:static}
 }
+
+/* Delivery landing page */
+.delivery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.delivery-grid{grid-template-columns:1fr}}
+.delivery-card{display:flex;flex-direction:column;justify-content:space-between;gap:16px;border-radius:var(--radius-xl);border:1px solid var(--border);background:var(--panel);padding:22px 24px;transition:transform var(--transition-base),box-shadow var(--transition-base),border-color var(--transition-base)}
+.delivery-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);border-color:var(--border-strong)}
+.delivery-card-body h3{margin:0 0 8px;font-family:Fraunces,serif;font-size:1.28rem;line-height:1.15}
+.delivery-card-body p{margin:0;color:var(--text-muted);font-size:.92rem;line-height:1.55}
+.delivery-card-actions{display:flex;flex-wrap:wrap;gap:10px}
+.delivery-card-actions .button-primary,.delivery-card-actions .button-secondary{min-height:42px;padding:0 16px;font-size:.88rem}

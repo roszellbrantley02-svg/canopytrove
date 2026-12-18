@@ -102,6 +102,10 @@ export function useStorefrontDetailDerivedState({
   );
   const hasWebsite = Boolean(safeOutboundLinks.websiteUrl);
   const hasMenu = Boolean(safeOutboundLinks.menuUrl);
+  // Delivery row is tappable when there's an outbound target to open (menu URL
+  // preferred, website as fallback). Both already passed through the Android
+  // platform-safe filter, so a stripped marketplace URL just means no target.
+  const hasDeliveryTarget = Boolean(safeOutboundLinks.menuUrl ?? safeOutboundLinks.websiteUrl);
   const hasPhone = Boolean(detailData.phone);
   // App Store link is owner-entered and platform-safe everywhere (see the
   // matching note in useStorefrontDetailActions) — no outbound-link filter.
@@ -303,6 +307,7 @@ export function useStorefrontDetailDerivedState({
     hasAppStore,
     hasHours,
     hasLiveDeals,
+    hasDeliveryTarget,
     hasLockedPhotos,
     hasMenu,
     hasOperationalInfo,

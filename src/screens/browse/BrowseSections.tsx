@@ -4,6 +4,7 @@ import { CustomerStateCard } from '../../components/CustomerStateCard';
 import { MotionInView } from '../../components/MotionInView';
 import { StorefrontRouteCard } from '../../components/StorefrontRouteCard';
 import { StorefrontRouteCardSkeleton } from '../../components/StorefrontRouteCardSkeleton';
+import { openStorefrontDelivery } from '../../services/navigationService';
 import { supportsStorefrontPromotionUi } from '../../config/playStorePolicy';
 import { AppUiIcon } from '../../icons/AppUiIcon';
 import type { BrowseSortKey, StorefrontSummary } from '../../types/storefront';
@@ -298,6 +299,11 @@ export function BrowseStoreList({
           onPress={() => onOpenStorefront(item)}
           onPrimaryActionPress={() => onGoNow(item)}
           onSecondaryActionPress={() => onOpenStorefront(item)}
+          onDeliveryPress={
+            item.supportsDelivery && item.menuUrl
+              ? () => void openStorefrontDelivery(item, 'Browse')
+              : undefined
+          }
           imagePriority={index < 3 ? 'high' : 'low'}
         />
       </MotionInView>

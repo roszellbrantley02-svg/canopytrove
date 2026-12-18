@@ -384,6 +384,7 @@ const STATIC_SITEMAP_PAGES = [
   { path: '/about/', changefreq: 'monthly', priority: '0.8' },
   { path: '/cannabis-tales/', changefreq: 'monthly', priority: '0.7' },
   { path: '/dispensaries/', changefreq: 'weekly', priority: '0.9' },
+  { path: '/delivery/', changefreq: 'weekly', priority: '0.9' },
   { path: '/support/', changefreq: 'monthly', priority: '0.7' },
   { path: '/privacy/', changefreq: 'monthly', priority: '0.5' },
   { path: '/terms/', changefreq: 'monthly', priority: '0.5' },

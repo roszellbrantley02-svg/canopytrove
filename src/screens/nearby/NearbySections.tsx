@@ -13,6 +13,7 @@ import { MotionInView } from '../../components/MotionInView';
 import { SearchField } from '../../components/SearchField';
 import { StorefrontRouteCard } from '../../components/StorefrontRouteCard';
 import { StorefrontRouteCardSkeleton } from '../../components/StorefrontRouteCardSkeleton';
+import { openStorefrontDelivery } from '../../services/navigationService';
 import { supportsStorefrontPromotionUi } from '../../config/playStorePolicy';
 import { colors } from '../../theme/tokens';
 import type { StorefrontSummary } from '../../types/storefront';
@@ -195,6 +196,11 @@ export function NearbyStoreList({
             onPress={() => onOpenStorefront(store)}
             onPrimaryActionPress={() => onGoNow(store)}
             onSecondaryActionPress={() => onOpenStorefront(store)}
+            onDeliveryPress={
+              store.supportsDelivery && store.menuUrl
+                ? () => void openStorefrontDelivery(store, 'Nearby')
+                : undefined
+            }
             imagePriority={index < 3 ? 'high' : 'low'}
           />
         </MotionInView>

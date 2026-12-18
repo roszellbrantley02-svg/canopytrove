@@ -37,6 +37,8 @@ type StorefrontRouteCardProps = {
   onPrimaryActionPressIn?: () => void;
   onSecondaryActionPress?: () => void;
   onSecondaryActionPressIn?: () => void;
+  /** Opens the shop's order/delivery site when the Delivery pill is tapped. */
+  onDeliveryPress?: () => void;
   primaryActionLabel?: string;
   secondaryActionLabel?: string;
   isSaved?: boolean;
@@ -67,6 +69,7 @@ function StorefrontRouteCardComponent({
   onPrimaryActionPressIn,
   onSecondaryActionPress,
   onSecondaryActionPressIn,
+  onDeliveryPress,
   primaryActionLabel = 'View Shop',
   secondaryActionLabel,
   isSaved = false,
@@ -125,6 +128,7 @@ function StorefrontRouteCardComponent({
         onPrimaryActionPressIn={onPrimaryActionPressIn}
         onSecondaryActionPress={onSecondaryActionPress}
         onSecondaryActionPressIn={onSecondaryActionPressIn}
+        onDeliveryPress={onDeliveryPress}
         showPromotionText={showPromotionText}
         cardVisualLane={cardVisualLane}
         previewStatusLabel={previewStatusLabel}
@@ -187,7 +191,8 @@ function areStorefrontCardsEqual(
     previous.onPrimaryActionPress === next.onPrimaryActionPress &&
     previous.onPrimaryActionPressIn === next.onPrimaryActionPressIn &&
     previous.onSecondaryActionPress === next.onSecondaryActionPress &&
-    previous.onSecondaryActionPressIn === next.onSecondaryActionPressIn
+    previous.onSecondaryActionPressIn === next.onSecondaryActionPressIn &&
+    previous.onDeliveryPress === next.onDeliveryPress
   );
 }
 

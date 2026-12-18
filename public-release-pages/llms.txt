@@ -1,19 +1,21 @@
 # Canopy Trove
 
-> Canopy Trove is a licensed dispensary discovery platform for New York. It maps OCM-verified adult-use cannabis dispensaries statewide — real posted hours, addresses, license verification, community reviews, and hot deals — with a native iOS app and a crawlable public web presence. Discovery only: no ordering, no delivery, no payment processing. Purchases happen in person at licensed dispensaries. Adults 21+ where lawful.
+> Canopy Trove is a licensed dispensary discovery platform for New York. It maps OCM-verified adult-use cannabis dispensaries statewide — real posted hours, addresses, license verification, community reviews, and hot deals — with a native iOS app and a crawlable public web presence. Discovery only: Canopy Trove does not sell, deliver, or process payment — the delivery directory links to each licensed dispensary's own ordering site, and purchases happen in person or via the dispensary's own delivery. Adults 21+ where lawful.
 
 ## Data
 
 - **686** OCM-verified storefronts (New York Office of Cannabis Management public dispensary registry, refreshed hourly)
 - **599** storefronts with real posted operating hours
 - **94** city landing pages covering **554** storefronts
+- **264** storefronts offering delivery (supportsDelivery flag, order links to the shop's own menu)
 - Every storefront page carries Schema.org LocalBusiness/Store markup with BreadcrumbList, FAQPage, and openingHoursSpecification where hours exist
 
 ## Key pages
 
 - [Home](https://canopytrove.com/): product overview and featured storefronts
 - [Dispensaries by city](https://canopytrove.com/dispensaries/): hub for all 94 city landing pages
-- [Sitemap](https://canopytrove.com/sitemap.xml): 102 core URLs (home, statics, all city pages)
+- [Cannabis delivery](https://canopytrove.com/delivery/): 264 licensed NY dispensaries that deliver to your door, with direct order links to each shop's menu
+- [Sitemap](https://canopytrove.com/sitemap.xml): 103 core URLs (home, statics, delivery, all city pages)
 - [Storefront sitemap](https://canopytrove.com/sitemap-storefronts.xml): all 686 storefront detail pages
 - [Web app](https://app.canopytrove.com/): live interactive app (Nearby, Browse, Hot Deals, Verify)
 - [iOS app](https://apps.apple.com/us/app/canopy-trove/id6762499234): Canopy Trove on the App Store

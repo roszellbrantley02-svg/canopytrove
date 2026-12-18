@@ -336,6 +336,8 @@ function getOperationalPillLabel(row: OperationalRow): string {
       return 'Tap to open';
     case 'menu':
       return 'Tap to open';
+    case 'delivery':
+      return 'Order now';
     default:
       return 'Tap to open';
   }

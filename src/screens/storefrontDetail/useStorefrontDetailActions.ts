@@ -244,6 +244,40 @@ export function useStorefrontDetailActions({
     await openUrl(safeOutboundLinks.menuUrl);
   }, [isRapidRetap, safeOutboundLinks.menuUrl, storefront.activePromotionId, storefront.id]);
 
+  // Delivery opens the shop's own order/delivery site. Prefer the menu URL
+  // (that's where delivery ordering lives), fall back to the website. Both are
+  // run through getPlatformSafeStorefrontOutboundLinks above, so on Android a
+  // marketplace/delivery URL that Play policy would strip resolves to null and
+  // this becomes a no-op (the row renders non-tappable in that case).
+  const openDelivery = React.useCallback(async () => {
+    const target = safeOutboundLinks.menuUrl ?? safeOutboundLinks.websiteUrl;
+    if (!target) {
+      return;
+    }
+    if (isRapidRetap('delivery', storefront.id)) {
+      return;
+    }
+
+    trackAnalyticsEvent(
+      'delivery_tapped',
+      {
+        sourceScreen: 'StorefrontDetail',
+      },
+      {
+        screen: 'StorefrontDetail',
+        storefrontId: storefront.id,
+        dealId: storefront.activePromotionId ?? undefined,
+      },
+    );
+    await openUrl(target);
+  }, [
+    isRapidRetap,
+    safeOutboundLinks.menuUrl,
+    safeOutboundLinks.websiteUrl,
+    storefront.activePromotionId,
+    storefront.id,
+  ]);
+
   // Owner-entered Apple App Store link for the shop's own customer-facing
   // app. Deliberately NOT run through getPlatformSafeStorefrontOutboundLinks:
   // that helper exists to strip marketplace/menu links on Android (Play
@@ -530,6 +564,9 @@ export function useStorefrontDetailActions({
     },
     openMenu: () => {
       void openMenu();
+    },
+    openDelivery: () => {
+      void openDelivery();
     },
     openAppStore: () => {
       void openAppStore();
