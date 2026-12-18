@@ -26,6 +26,7 @@ import { serverConfig } from '../config';
 import { getBackendFirebaseDb } from '../firebase';
 import { OWNER_PROFILES_COLLECTION } from '../constants/collections';
 import { bulkMatchStorefronts } from './ocmLicenseCacheService';
+import { hasShopOwnershipVerification } from './shopOwnershipVerificationService';
 import { backendStorefrontSource } from '../sources';
 
 const SODA_ENDPOINT = 'https://data.ny.gov/resource/gttd-5u6y.json';
@@ -213,6 +214,7 @@ export type TaxIdVerificationResult =
       reason:
         | 'tpid_not_found'
         | 'storefront_not_found'
+        | 'storefront_not_owned'
         | 'ocm_match_not_found'
         | 'legal_name_mismatch';
     }
@@ -260,9 +262,31 @@ export async function verifyOwnerTaxId(input: {
     };
   }
 
+  // Step 0a — DB must be reachable before the ownership gate. The gate reads
+  // Firestore and is fail-closed (returns false when the DB is null), so a
+  // DB outage would otherwise masquerade as "you don't own this shop" rather
+  // than the accurate db_unavailable.
   const db = getBackendFirebaseDb();
   if (!db) {
     return { ok: false, code: 'db_unavailable', message: 'Backend database is unavailable.' };
+  }
+
+  // Step 0b — the caller must have OTP-verified ownership of the storefront
+  // they're tagging. primaryDispensaryId comes straight from the request
+  // body, so without this check anyone who knows a victim's TPID + any
+  // storefront ID can stamp taxVerifiedAt on their own owner profile for a
+  // shop they don't own, poisoning the claim-auto-approval chain. Fail-closed:
+  // hasShopOwnershipVerification returns false on a missing/unreadable claim.
+  const ownsStorefront = await hasShopOwnershipVerification(
+    input.ownerUid,
+    input.primaryDispensaryId,
+  );
+  if (!ownsStorefront) {
+    logger.info('[taxIdVerification] Ownership gate rejected', {
+      ownerUid: input.ownerUid,
+      primaryDispensaryId: input.primaryDispensaryId,
+    });
+    return { ok: true, matched: false, reason: 'storefront_not_owned' };
   }
 
   // Step 1 — find tax records for this TPID.

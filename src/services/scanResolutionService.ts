@@ -21,7 +21,7 @@ export type LicenseVerificationState = 'verified' | 'unverified';
 /**
  * Where a scanned product sits in our catalog.
  */
-export type ProductCatalogState = 'verified' | 'unrecognized_lab' | 'uncatalogued';
+export type ProductCatalogState = 'verified' | 'unrecognized_lab' | 'uncatalogued' | 'generic';
 
 export type ScanLicenseResult = {
   kind: 'license';

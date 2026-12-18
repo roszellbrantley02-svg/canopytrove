@@ -46,13 +46,26 @@ The Admin API Key is stored in Google Cloud Secret Manager:
 
 #### Step 3: Update Cloud Run Service
 
-1. Redeploy the Cloud Run service to pick up the new secret:
+1. Redeploy the Cloud Run service to pick up the new secret. Re-mount the
+   Secret Manager version with `--set-secrets` — **not** `--update-env-vars`,
+   which stores the resource path as a literal env var value instead of
+   mounting the secret:
 
    ```bash
+   # Safest: rerun the deploy script, which re-mounts all secrets via
+   # --set-secrets in one shot.
+   bash scripts/deploy-production.sh
+
+   # Or re-mount just this one secret in place:
    gcloud run deploy canopytrove-api \
      --region us-east4 \
-     --update-env-vars ADMIN_API_KEY=projects/canopy-trove/secrets/ADMIN_API_KEY/versions/latest
+     --project canopy-trove \
+     --set-secrets ADMIN_API_KEY=ADMIN_API_KEY:latest
    ```
+
+   > Note: a lone `--set-secrets` call replaces the container's secret set on
+   > some `gcloud` versions. The deploy script is the safe path; the in-place
+   > command is for when you've confirmed the rest of the env is unchanged.
 
 2. Verify the deployment:
 
@@ -62,7 +75,10 @@ The Admin API Key is stored in Google Cloud Secret Manager:
 
 3. Run health checks to confirm the service is responding correctly:
    ```bash
-   curl https://canopytrove-api-XXXXX.run.app/healthz
+   # Readiness (Firestore probe) + public liveness. There is no /healthz —
+   # the backend exposes /health, /livez, and /readyz.
+   curl https://canopytrove-api-XXXXX.run.app/readyz
+   curl https://canopytrove-api-XXXXX.run.app/health
    ```
 
 #### Step 4: Revoke the Old API Key
@@ -92,12 +108,15 @@ If the Admin API Key is suspected to be compromised:
    gcloud secrets versions add ADMIN_API_KEY --data-file=- <<< "YOUR_EMERGENCY_KEY"
    ```
 
-3. **Urgent Redeploy**: Redeploy Cloud Run immediately
+3. **Urgent Redeploy**: Redeploy Cloud Run immediately, re-mounting the secret
+   with `--set-secrets` (not `--update-env-vars`, which would store the resource
+   path as a literal value):
 
    ```bash
    gcloud run deploy canopytrove-api \
      --region us-east4 \
-     --update-env-vars ADMIN_API_KEY=projects/canopy-trove/secrets/ADMIN_API_KEY/versions/latest
+     --project canopy-trove \
+     --set-secrets ADMIN_API_KEY=ADMIN_API_KEY:latest
    ```
 
 4. **Revoke Compromised Key**: Revoke the old key in your admin console

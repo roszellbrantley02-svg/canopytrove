@@ -11,7 +11,10 @@
 
 import { Router } from 'express';
 import { createRateLimitMiddleware } from '../http/rateLimit';
-import { createUserRateLimitMiddleware } from '../http/userRateLimit';
+import {
+  createUserRateLimitMiddleware,
+  createRequireVerifiedUidMiddleware,
+} from '../http/userRateLimit';
 import { getSafeErrorMessage } from '../http/errors';
 import {
   PhoneVerificationError,
@@ -61,9 +64,15 @@ const confirmUserRateLimiter = createUserRateLimitMiddleware({
   persistent: true,
 });
 
+// Attach the verified uid BEFORE the per-user limiters run — otherwise
+// extractUid() sees no uid (the handlers resolve it later) and the
+// user bucket silently degrades to IP-only.
+const requireVerifiedUid = createRequireVerifiedUidMiddleware();
+
 phoneVerificationRoutes.post(
   '/owner-portal/phone-verification/send',
   sendIpRateLimiter,
+  requireVerifiedUid,
   sendUserRateLimiter,
   async (request, response) => {
     try {
@@ -96,6 +105,7 @@ phoneVerificationRoutes.post(
 phoneVerificationRoutes.post(
   '/owner-portal/phone-verification/confirm',
   confirmIpRateLimiter,
+  requireVerifiedUid,
   confirmUserRateLimiter,
   async (request, response) => {
     try {

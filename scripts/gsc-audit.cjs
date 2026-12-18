@@ -106,7 +106,6 @@ async function inspect(token, url) {
     const fetched = result?.fetchState ?? '?';
     const googleCanonical = insp.googleCanonical ?? '?';
     const indexing = insp.indexingState ?? '?';
-    const verdict = j.urlInspectionResult?.inspectionResultLink ? '' : '';
     let verdictShort = '';
     const raw = result?.verdict;
     if (raw) verdictShort = raw;
@@ -174,24 +173,6 @@ async function bulkInspect(token, urls) {
   await Promise.all(workers);
   console.log('');
   return results;
-}
-
-async function _bulkInspectOld(token, urls) {
-  const res = await fetch(`${HOST}/v1/urlInspection/index:bulkInspect`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-      'X-Goog-User-Project': 'canopy-trove',
-    },
-    body: JSON.stringify({ inspectionUrls: urls }),
-  });
-  if (!res.ok) {
-    console.error('bulkInspect HTTP', res.status, (await res.text()).slice(0, 400));
-    return [];
-  }
-  const json = await res.json();
-  return json.inspectionResults ?? [];
 }
 
 async function modeBulk(token) {

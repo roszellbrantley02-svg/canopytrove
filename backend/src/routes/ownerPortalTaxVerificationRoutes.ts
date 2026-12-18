@@ -15,7 +15,10 @@
 
 import { Router } from 'express';
 import { createRateLimitMiddleware } from '../http/rateLimit';
-import { createUserRateLimitMiddleware } from '../http/userRateLimit';
+import {
+  createUserRateLimitMiddleware,
+  createRequireVerifiedUidMiddleware,
+} from '../http/userRateLimit';
 import { createOwnerPortalJsonRoute } from './ownerPortalRouteUtils';
 import { verifyOwnerTaxId } from '../services/taxIdVerificationService';
 
@@ -36,9 +39,15 @@ const userLimit = createUserRateLimitMiddleware({
   persistent: true,
 });
 
+// Attach the verified uid BEFORE the per-user limiter runs — the owner-portal
+// handler resolves it later, so without this the user bucket degrades to
+// IP-only and a single account can burn the limit across rotating IPs.
+const requireVerifiedUid = createRequireVerifiedUidMiddleware();
+
 ownerPortalTaxVerificationRoutes.post(
   '/owner-portal/tax-verification',
   ipLimit,
+  requireVerifiedUid,
   userLimit,
   createOwnerPortalJsonRoute('Tax-ID verification failed.', async ({ ownerUid, request }) => {
     const body = (typeof request.body === 'object' && request.body ? request.body : {}) as Record<

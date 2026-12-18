@@ -163,7 +163,9 @@ function Deploy-Backend {
         "LAUNCH_EARLY_ADOPTER_LIMIT=500",
         "GOOGLE_PLACES_DAILY_BUDGET=20",
         "OPS_HEALTHCHECK_API_URL=https://api.canopytrove.com/health",
-        "OPS_HEALTHCHECK_API_RAW_URL=https://canopytrove-api-948351810374.us-east4.run.app/readyz"
+        "OPS_HEALTHCHECK_API_RAW_URL=https://canopytrove-api-948351810374.us-east4.run.app/readyz",
+        "APPLE_OWNER_IAP_BUNDLE_ID=com.rezell.canopytrove",
+        "APPLE_APP_APPLE_ID=6762499234"
     ) -join "::"
     $envVars = "^::^$envVars"
 
@@ -177,7 +179,10 @@ function Deploy-Backend {
         "SENTRY_DSN=SENTRY_DSN:latest",
         "OPENAI_API_KEY=OPENAI_API_KEY:latest",
         "RESEND_API_KEY=RESEND_API_KEY:latest",
-        "RESEND_WEBHOOK_SECRET=RESEND_WEBHOOK_SECRET:latest"
+        "RESEND_WEBHOOK_SECRET=RESEND_WEBHOOK_SECRET:latest",
+        "APPLE_APPSTORE_KEY_ID=APPLE_APPSTORE_KEY_ID:latest",
+        "APPLE_APPSTORE_ISSUER_ID=APPLE_APPSTORE_ISSUER_ID:latest",
+        "APPLE_APPSTORE_PRIVATE_KEY=APPLE_APPSTORE_PRIVATE_KEY:latest"
     )
     if (Test-GcloudSecretExists "STRIPE_IDENTITY_WEBHOOK_SECRET") {
         $secrets += "STRIPE_IDENTITY_WEBHOOK_SECRET=STRIPE_IDENTITY_WEBHOOK_SECRET:latest"

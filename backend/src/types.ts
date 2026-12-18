@@ -399,7 +399,7 @@ export type LicenseVerificationState = 'verified' | 'unverified';
  *    chain through. We still offer "Visit brand site" and a contribute prompt.
  *  - 'uncatalogued': UPC/EAN scanned, not in our catalog, needs crowdsource fill-in.
  */
-export type ProductCatalogState = 'verified' | 'unrecognized_lab' | 'uncatalogued';
+export type ProductCatalogState = 'verified' | 'unrecognized_lab' | 'uncatalogued' | 'generic';
 
 export type ScanResolution =
   | {

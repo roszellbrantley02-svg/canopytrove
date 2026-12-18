@@ -22,6 +22,7 @@ import {
   isCoa,
   isUpc,
   isHttpUrl,
+  detectLab,
   buildUpcOnlyCoa,
   buildUnknownLabCoa,
 } from '../services/productCatalogService';
@@ -53,13 +54,16 @@ async function resolveCode(rawCode: string): Promise<ScanResolution> {
   }
 
   // (2) Recognized COA URL → verified product with parsed lab metadata.
+  //     `verified` ONLY when the URL is on a known lab domain AND parses;
+  //     a generic /report or ?id= match is 'generic' (unconfirmed).
   if (isCoa(trimmed)) {
     const coa = await parseCoa(trimmed);
     if (coa) {
+      const knownLab = detectLab(trimmed);
       return {
         kind: 'product',
         coa,
-        catalogState: 'verified',
+        catalogState: knownLab ? 'verified' : 'generic',
       };
     }
   }

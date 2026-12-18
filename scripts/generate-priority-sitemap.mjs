@@ -44,10 +44,6 @@ while ((m = idRe.exec(src)) !== null) {
 }
 console.log(`seed: ${records.length} storefront records`);
 
-function slugify(city) {
-  return city.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-}
-
 const entries = [];
 
 // 1) Static pages — everything a human lands on first.

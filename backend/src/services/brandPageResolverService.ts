@@ -27,6 +27,7 @@
 
 import { lookup as dnsLookup } from 'node:dns/promises';
 import type { LookupAddress } from 'node:dns';
+import { Agent } from 'undici';
 import { logger } from '../observability/logger';
 import { detectLab, parseCoa } from './productCatalogService';
 import type { ProductCOA } from '../types';
@@ -95,7 +96,9 @@ export function isBlockedIp(ip: string): boolean {
  * (so attacker-controlled DNS pointing at private space is caught).
  * Returns the URL object if safe, null otherwise.
  */
-async function parseSafeUrl(rawUrl: string): Promise<URL | null> {
+type SafeUrl = { url: URL; pinnedIp: string };
+
+async function parseSafeUrl(rawUrl: string): Promise<SafeUrl | null> {
   let u: URL;
   try {
     u = new URL(rawUrl);
@@ -128,7 +131,28 @@ async function parseSafeUrl(rawUrl: string): Promise<URL | null> {
   for (const { address } of addresses) {
     if (isBlockedIp(address)) return null;
   }
-  return u;
+  // Pin the FIRST validated public address so the TCP connect uses this
+  // exact IP — closes the rebinding window between validation here and
+  // the connect() that fetch() performs internally.
+  return { url: u, pinnedIp: addresses[0].address };
+}
+
+/**
+ * undici Agent whose connect-time lookup ignores the hostname and always
+ * hands back the IP we validated in parseSafeUrl. undici invokes lookup
+ * with { all: true }, so the callback MUST use the array form.
+ *
+ * Exported only for tests.
+ */
+export function makePinnedDispatcher(pinnedIp: string): Agent {
+  const family = pinnedIp.includes(':') ? 6 : 4;
+  return new Agent({
+    connect: {
+      lookup: (_hostname, _options, callback) => {
+        callback(null, [{ address: pinnedIp, family }]);
+      },
+    },
+  });
 }
 
 /**
@@ -137,103 +161,117 @@ async function parseSafeUrl(rawUrl: string): Promise<URL | null> {
  * parseSafeUrl so a 302 to http://169.254.169.254/ can't bypass the SSRF
  * guard. Returns the HTML body as a string, or null on any failure.
  */
-async function fetchHtml(initialUrl: URL): Promise<string | null> {
+async function fetchHtml(initial: SafeUrl): Promise<string | null> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
   try {
-    let current = initialUrl;
+    let current = initial.url;
+    let pinnedIp = initial.pinnedIp;
+
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      const response = await fetch(current.toString(), {
-        method: 'GET',
-        redirect: 'manual',
-        headers: {
-          'User-Agent': USER_AGENT,
-          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-        },
-        signal: controller.signal,
-      });
+      // Build a fresh dispatcher pinned to the validated IP for THIS hop,
+      // so the TCP connect can't be redirected by a second DNS lookup.
+      const dispatcher = makePinnedDispatcher(pinnedIp);
+      try {
+        const response = await fetch(current.toString(), {
+          method: 'GET',
+          redirect: 'manual',
+          headers: {
+            'User-Agent': USER_AGENT,
+            Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          },
+          signal: controller.signal,
+          dispatcher,
+        } as RequestInit);
 
-      // Manual redirect handling: re-validate every Location hop.
-      if (response.status >= 300 && response.status < 400 && response.status !== 304) {
-        if (hop === MAX_REDIRECTS) {
-          logger.debug('[brandPageResolver] Redirect cap hit', { url: current.toString() });
-          return null;
+        // Manual redirect handling: re-validate every Location hop, then
+        // re-pin to that hop's resolved IP before the next fetch.
+        if (response.status >= 300 && response.status < 400 && response.status !== 304) {
+          if (hop === MAX_REDIRECTS) {
+            logger.debug('[brandPageResolver] Redirect cap hit', { url: current.toString() });
+            return null;
+          }
+          const location = response.headers.get('location');
+          if (!location) return null;
+          let nextUrlString: string;
+          try {
+            nextUrlString = new URL(location, current).toString();
+          } catch {
+            return null;
+          }
+          const nextSafe = await parseSafeUrl(nextUrlString);
+          if (!nextSafe) {
+            logger.debug('[brandPageResolver] Redirect blocked by SSRF guard', {
+              from: current.toString(),
+              to: nextUrlString,
+            });
+            return null;
+          }
+          current = nextSafe.url;
+          pinnedIp = nextSafe.pinnedIp;
+          continue;
         }
-        const location = response.headers.get('location');
-        if (!location) return null;
-        let nextUrlString: string;
-        try {
-          nextUrlString = new URL(location, current).toString();
-        } catch {
-          return null;
-        }
-        const nextSafe = await parseSafeUrl(nextUrlString);
-        if (!nextSafe) {
-          logger.debug('[brandPageResolver] Redirect blocked by SSRF guard', {
-            from: current.toString(),
-            to: nextUrlString,
-          });
-          return null;
-        }
-        current = nextSafe;
-        continue;
-      }
 
-      if (!response.ok) {
-        logger.debug('[brandPageResolver] Non-OK response', {
-          url: current.toString(),
-          status: response.status,
-        });
-        return null;
-      }
-
-      const contentType = response.headers.get('content-type') ?? '';
-      if (
-        !contentType.includes('text/html') &&
-        !contentType.includes('application/xhtml') &&
-        !contentType.includes('text/plain')
-      ) {
-        return null;
-      }
-
-      const reader = response.body?.getReader();
-      if (!reader) return null;
-
-      const chunks: Uint8Array[] = [];
-      let totalBytes = 0;
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (!value) continue;
-        totalBytes += value.byteLength;
-        if (totalBytes > MAX_HTML_BYTES) {
-          await reader.cancel().catch(() => undefined);
-          logger.debug('[brandPageResolver] Response exceeded size cap', {
+        if (!response.ok) {
+          logger.debug('[brandPageResolver] Non-OK response', {
             url: current.toString(),
-            cap: MAX_HTML_BYTES,
+            status: response.status,
           });
-          break;
+          return null;
         }
-        chunks.push(value);
-      }
 
-      const combined = new Uint8Array(totalBytes > MAX_HTML_BYTES ? MAX_HTML_BYTES : totalBytes);
-      let offset = 0;
-      for (const chunk of chunks) {
-        if (offset + chunk.byteLength > combined.length) {
-          combined.set(chunk.subarray(0, combined.length - offset), offset);
-          break;
+        const contentType = response.headers.get('content-type') ?? '';
+        if (
+          !contentType.includes('text/html') &&
+          !contentType.includes('application/xhtml') &&
+          !contentType.includes('text/plain')
+        ) {
+          return null;
         }
-        combined.set(chunk, offset);
-        offset += chunk.byteLength;
+
+        const reader = response.body?.getReader();
+        if (!reader) return null;
+
+        const chunks: Uint8Array[] = [];
+        let totalBytes = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!value) continue;
+          totalBytes += value.byteLength;
+          if (totalBytes > MAX_HTML_BYTES) {
+            await reader.cancel().catch(() => undefined);
+            logger.debug('[brandPageResolver] Response exceeded size cap', {
+              url: current.toString(),
+              cap: MAX_HTML_BYTES,
+            });
+            break;
+          }
+          chunks.push(value);
+        }
+
+        const combined = new Uint8Array(totalBytes > MAX_HTML_BYTES ? MAX_HTML_BYTES : totalBytes);
+        let offset = 0;
+        for (const chunk of chunks) {
+          if (offset + chunk.byteLength > combined.length) {
+            combined.set(chunk.subarray(0, combined.length - offset), offset);
+            break;
+          }
+          combined.set(chunk, offset);
+          offset += chunk.byteLength;
+        }
+        return new TextDecoder('utf-8', { fatal: false }).decode(combined);
+      } finally {
+        // `return` and `continue` both run this, so the per-hop agent is
+        // always closed — no socket-pool leak across hops.
+        await dispatcher.close();
       }
-      return new TextDecoder('utf-8', { fatal: false }).decode(combined);
     }
     return null;
   } catch (err) {
     logger.debug('[brandPageResolver] Fetch failed', {
-      url: initialUrl.toString(),
+      url: initial.url.toString(),
       error: err instanceof Error ? err.message : String(err),
     });
     return null;
@@ -288,13 +326,13 @@ export async function resolveBrandPage(rawUrl: string): Promise<BrandPageResolut
   }
 
   try {
-    const links = extractAllLinks(html, safeUrl);
+    const links = extractAllLinks(html, safeUrl.url);
     for (const link of links) {
       if (!detectLab(link)) continue;
       const coa = await parseCoa(link);
       if (coa) {
         logger.info('[brandPageResolver] Chained to known lab', {
-          brandUrl: safeUrl.toString(),
+          brandUrl: safeUrl.url.toString(),
           sourceLabUrl: link,
           labName: coa.labName,
         });
@@ -307,7 +345,7 @@ export async function resolveBrandPage(rawUrl: string): Promise<BrandPageResolut
     }
   } catch (err) {
     logger.debug('[brandPageResolver] Chain-through attempt failed', {
-      brandUrl: safeUrl.toString(),
+      brandUrl: safeUrl.url.toString(),
       error: err instanceof Error ? err.message : String(err),
     });
   }

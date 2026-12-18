@@ -95,7 +95,10 @@ function applyDerivedEnv(entries: Record<string, string>) {
 
 function createHostedEnvPlaceholder(name: string) {
   if (name === 'STRIPE_SECRET_KEY') {
-    return 'sk_live_placeholder';
+    // A mounted secret is opaque to the release check — we can't see the
+    // real value offline. Mark it as "mounted" rather than faking an
+    // sk_live_ prefix (which would let a mounted sk_test_ key pass).
+    return '__SECRET_MOUNTED__';
   }
 
   if (name === 'STRIPE_WEBHOOK_SECRET') {
@@ -424,12 +427,36 @@ void (async () => {
   );
 
   const stripeSecretKey = readValue('STRIPE_SECRET_KEY');
+  const stripeSecretMounted = stripeSecretKey === '__SECRET_MOUNTED__';
+  const stripeLiveVerified = stripeSecretKey.startsWith('sk_live_');
   pushCheck(
     'Live Stripe secret key',
-    !stripeSecretKey || stripeSecretKey.startsWith('sk_live_'),
-    !stripeSecretKey || stripeSecretKey.startsWith('sk_live_')
-      ? 'Stripe secret key is either unset or live.'
-      : 'STRIPE_SECRET_KEY is still using a Stripe test key. Switch to sk_live_ before release.',
+    stripeSecretMounted || stripeLiveVerified || !stripeSecretKey,
+    stripeLiveVerified
+      ? 'STRIPE_SECRET_KEY is a verified sk_live_ key.'
+      : stripeSecretMounted
+        ? 'STRIPE_SECRET_KEY is mounted from Secret Manager — its value is ' +
+          'opaque to this check. Confirm the mounted version is sk_live_ ' +
+          '(`gcloud secrets versions access latest --secret=STRIPE_SECRET_KEY` ' +
+          'and check the prefix) before release.'
+        : !stripeSecretKey
+          ? 'STRIPE_SECRET_KEY is unset.'
+          : 'STRIPE_SECRET_KEY is still using a Stripe test key (sk_test_). ' +
+            'Switch to sk_live_ before release.',
+    stripeLiveVerified ? 'recommended' : 'required',
+  );
+
+  const appleAppAppleId = readValue('APPLE_APP_APPLE_ID');
+  pushCheck(
+    'Apple IAP app ID',
+    Boolean(appleAppAppleId),
+    appleAppAppleId
+      ? 'APPLE_APP_APPLE_ID is set — App Store Server Notification verifier ' +
+          'can construct a SignedDataVerifier.'
+      : 'Set APPLE_APP_APPLE_ID (numeric App Store Connect app ID). Without it ' +
+          'every App Store Server Notification throws before signature ' +
+          'verification, so owner IAP renewals never get recorded.',
+    'recommended',
   );
 
   for (const [name, value] of [

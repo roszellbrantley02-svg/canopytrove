@@ -281,6 +281,11 @@ export const serverConfig = {
   // store a raw TPID — the dataset is public but the TPID itself is
   // business-sensitive (NY tax IDs are ~similar in posture to EINs).
   taxIdHashSalt: readConfiguredValue(process.env.TAX_ID_HASH_SALT),
+  // Apple App Store Server Notifications V2 + receipt validation. The app
+  // ID (numeric App Store Connect ID) is required by the SignedDataVerifier;
+  // without it every notification throws before signature verification.
+  appleAppAppleId: readConfiguredValue(process.env.APPLE_APP_APPLE_ID),
+  appleOwnerIapBundleId: readConfiguredValue(process.env.APPLE_OWNER_IAP_BUNDLE_ID),
   opsAlertWebhookUrl: readConfiguredValue(process.env.OPS_ALERT_WEBHOOK_URL),
   opsAlertCooldownMinutes: parsePositiveInteger(process.env.OPS_ALERT_COOLDOWN_MINUTES, 30),
   readRateLimitPerMinute: parsePositiveInteger(process.env.READ_RATE_LIMIT_PER_MINUTE, 600),

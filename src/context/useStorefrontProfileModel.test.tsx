@@ -66,6 +66,16 @@ vi.mock('../services/storefrontBackendService', () => ({
   getStorefrontBackendCanonicalProfile: backendProfileMocks.getStorefrontBackendCanonicalProfile,
 }));
 
+// uploadProfileAvatar → profileAvatarService → expo-image-manipulator, whose
+// native module transitively imports expo/build/winter/ImportMetaRegistry.
+// That module resolves an `expo/build/utils/getBundleUrl` subpath that the
+// Vitest Node resolver can't satisfy (it works fine under Metro). Stub the
+// avatar service so the whole expo-image-manipulator subtree stays out of the
+// graph — this model only calls uploadProfileAvatar on the avatar-save path.
+vi.mock('../services/profileAvatarService', () => ({
+  uploadProfileAvatar: vi.fn(async (_id: string, _uri: string) => 'https://fake.cdn/avatar.jpg'),
+}));
+
 import { useStorefrontProfileModel } from './useStorefrontProfileModel';
 
 function createProfile(id: string, overrides?: Partial<AppProfile>): AppProfile {

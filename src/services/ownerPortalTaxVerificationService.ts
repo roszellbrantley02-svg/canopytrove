@@ -29,6 +29,7 @@ export type TaxIdVerificationResponseOk =
       reason:
         | 'tpid_not_found'
         | 'storefront_not_found'
+        | 'storefront_not_owned'
         | 'ocm_match_not_found'
         | 'legal_name_mismatch';
     };

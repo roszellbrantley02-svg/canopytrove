@@ -59,6 +59,8 @@ function reasonToFriendly(reason: string): string {
       return "We didn't find that taxpayer ID in the NYS Tax & Finance registry. Double-check the digits and try again — or skip this step entirely if your shop is too newly licensed to be in the tax registry yet.";
     case 'storefront_not_found':
       return "We couldn't load your primary storefront. Try again, or contact support.";
+    case 'storefront_not_owned':
+      return "We couldn't confirm you own this storefront yet. Verify ownership for this location first, then run tax-ID verification.";
     case 'ocm_match_not_found':
       return "We couldn't find your storefront in the OCM public license registry. Tax verification needs that match to confirm the legal-entity name.";
     case 'legal_name_mismatch':

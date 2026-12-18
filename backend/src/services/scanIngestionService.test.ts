@@ -186,32 +186,40 @@ test('ingestScan routes known and generic COA URLs to verified product resolutio
       rawCode: 'https://coa.kaychalabs.com/reports/KAYCHA-123',
       labName: 'kaycha_labs',
       batchId: 'KAYCHA-123',
+      expectedState: 'verified',
     },
     {
       rawCode: 'https://nygreenanalytics.com/reports/NYGA-456',
       labName: 'ny_green_analytics',
       batchId: 'NYGA-456',
+      expectedState: 'verified',
     },
     {
       rawCode: 'https://www.proverdelabs.com/coa/PV-789',
       labName: 'proverde_laboratories',
       batchId: 'PV-789',
+      expectedState: 'verified',
     },
     {
       rawCode: 'https://keystonestatetesting.com/test/KEY-321',
       labName: 'keystone_state_testing',
       batchId: 'KEY-321',
+      expectedState: 'verified',
     },
     {
       rawCode: 'https://results.actlabs.com/coa/ACT-654',
       labName: 'act_laboratories',
       batchId: 'ACT-654',
+      expectedState: 'verified',
     },
     {
+      // Known lab domains parse to 'verified'; a generic /coa/ host that
+      // detectLab doesn't recognise parses but stays 'generic' (unconfirmed).
       rawCode: 'https://lab.example.com/coa/GEN-987?brand=Hudson%20Flower',
       labName: 'generic',
       batchId: 'GEN-987',
       brandName: 'Hudson Flower',
+      expectedState: 'generic',
     },
   ] as const;
 
@@ -223,7 +231,7 @@ test('ingestScan routes known and generic COA URLs to verified product resolutio
 
     assert.equal(result.persisted, true);
     assert.equal(result.resolution.kind, 'product');
-    assert.equal(result.resolution.catalogState, 'verified');
+    assert.equal(result.resolution.catalogState, scanCase.expectedState);
     assert.equal(result.resolution.coa.labName, scanCase.labName);
     assert.equal(result.resolution.coa.batchId, scanCase.batchId);
     if ('brandName' in scanCase) {

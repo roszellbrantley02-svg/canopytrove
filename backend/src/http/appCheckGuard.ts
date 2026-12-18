@@ -36,6 +36,13 @@ const EXEMPT_PATH_PREFIXES = [
   '/owner-billing/stripe/webhook',
   '/email/webhooks/resend',
   '/identity-verification/stripe/webhook',
+  // Apple App Store Server Notifications V2 — server-to-server POST from
+  // Apple's edge with no App Check token. Authenticity is proven by the
+  // Apple-signed JWT verified in appStoreNotificationService, a stronger
+  // guarantee than client attestation. Without this exemption, flipping
+  // APP_CHECK_ENFORCEMENT=enforce 401s every notification before it's
+  // ever signature-verified.
+  '/apple-notifications/v2',
   // Admin routes are gated by ADMIN_API_KEY in ensureAdminApiKeyMatch
   // — that's a stronger guarantee than App Check (server-side secret
   // vs client-side attestation). Exempting prevents the GitHub Actions

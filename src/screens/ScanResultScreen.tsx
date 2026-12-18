@@ -832,7 +832,7 @@ function ContributePrompt({
   coaUrl,
 }: {
   rawCode: string;
-  catalogState: 'uncatalogued' | 'unrecognized_lab';
+  catalogState: 'uncatalogued' | 'unrecognized_lab' | 'generic';
   upc?: string;
   coaUrl?: string;
 }) {

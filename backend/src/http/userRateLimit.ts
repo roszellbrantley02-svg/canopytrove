@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import type { Request, RequestHandler } from 'express';
-import { getBackendFirebaseDb } from '../firebase';
+import {
+  getBackendFirebaseDb,
+  getBackendFirebaseAuth,
+  hasBackendFirebaseConfig,
+} from '../firebase';
 import { logger } from '../observability/logger';
 import { recordAbuseSignal } from './abuseScoring';
 
@@ -176,4 +180,73 @@ export function createUserRateLimitMiddleware(options: UserRateLimitOptions): Re
 
 export function clearUserRateLimitState() {
   userBuckets.clear();
+}
+
+/**
+ * Verify the Firebase ID token and attach `verifiedUid` to the request, so
+ * a *later* per-user rate limiter actually has a uid to bucket on.
+ *
+ * The phone + tax-verification routes resolve the uid INSIDE their handlers
+ * (after the limiter ran), which left `extractUid()` returning null and
+ * silently degraded those limiters to IP-only. Placing this middleware
+ * before the user limiter closes that gap.
+ *
+ * Plain verifyIdToken with revocation check — no auth_time recency window
+ * (that's recentAuthGuard's job, not ours). On a successful verify the
+ * handler's own resolve still re-verifies for its business logic; that's
+ * fine because verifyIdToken is cheap and the limiter only needs the uid.
+ */
+export function createRequireVerifiedUidMiddleware(): RequestHandler {
+  return async (request, response, next) => {
+    if (request.method === 'OPTIONS') {
+      next();
+      return;
+    }
+
+    const reqWithUid = request as Request & { verifiedUid?: string };
+    if (reqWithUid.verifiedUid) {
+      next();
+      return;
+    }
+
+    const authorizationHeader = request.header('authorization')?.trim();
+    let token: string | null = null;
+    if (authorizationHeader) {
+      const [scheme, value] = authorizationHeader.split(/\s+/, 2);
+      if (value && scheme.toLowerCase() === 'bearer') token = value;
+    }
+
+    if (!token) {
+      response.status(401).json({
+        ok: false,
+        error: 'Authentication is required for this action.',
+        code: 'auth_required',
+      });
+      return;
+    }
+
+    const auth = hasBackendFirebaseConfig ? getBackendFirebaseAuth() : null;
+    if (!auth) {
+      response.status(503).json({
+        ok: false,
+        error: 'Authentication service is not available.',
+        code: 'auth_not_available',
+      });
+      return;
+    }
+
+    try {
+      // checkRevoked=true matches the owner-portal access path so a revoked
+      // token can't slip through the limiter.
+      const decoded = await auth.verifyIdToken(token, true);
+      reqWithUid.verifiedUid = decoded.uid;
+      next();
+    } catch {
+      response.status(401).json({
+        ok: false,
+        error: 'Authentication is required for this action.',
+        code: 'auth_required',
+      });
+    }
+  };
 }
