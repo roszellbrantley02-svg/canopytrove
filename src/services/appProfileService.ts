@@ -77,35 +77,82 @@ export async function saveAppProfile(profile: AppProfile): Promise<void> {
   }
 }
 
+// Singleton mutex: if ensureAppProfile is called concurrently (e.g. the
+// boot effect and the auth-session effect both fire on cold start before
+// the first call resolves), the second call piggybacks on the first
+// promise instead of racing to create a second profile.
+let _ensureProfileInflight: Promise<AppProfile> | null = null;
+
 export async function ensureAppProfile(): Promise<AppProfile> {
-  const existingProfile = readCachedAppProfile() ?? (await loadAppProfile());
-  if (existingProfile) {
+  // Fast path: we already have a profile in memory.
+  const cached = readCachedAppProfile();
+  if (cached) {
     const nextProfile: AppProfile = {
-      ...existingProfile,
-      accountId: existingProfile.accountId ?? null,
-      displayName: existingProfile.displayName ?? null,
-      avatarUri: existingProfile.avatarUri ?? null,
-      kind: existingProfile.kind ?? 'anonymous',
+      ...cached,
+      accountId: cached.accountId ?? null,
+      displayName: cached.displayName ?? null,
+      avatarUri: cached.avatarUri ?? null,
+      kind: cached.kind ?? 'anonymous',
     };
 
     const needsNormalization =
-      nextProfile.accountId !== existingProfile.accountId ||
-      nextProfile.displayName !== existingProfile.displayName ||
-      (nextProfile.avatarUri ?? null) !== (existingProfile.avatarUri ?? null) ||
-      nextProfile.kind !== existingProfile.kind;
+      nextProfile.accountId !== cached.accountId ||
+      nextProfile.displayName !== cached.displayName ||
+      (nextProfile.avatarUri ?? null) !== (cached.avatarUri ?? null) ||
+      nextProfile.kind !== cached.kind;
 
     if (needsNormalization) {
       await saveAppProfile(nextProfile);
     } else {
-      setCachedAppProfile(existingProfile);
+      setCachedAppProfile(cached);
     }
 
     return nextProfile;
   }
 
-  const nextProfile = createAppProfile();
-  await saveAppProfile(nextProfile);
-  return nextProfile;
+  // If another call is already in-flight, return the same promise.
+  if (_ensureProfileInflight) {
+    return _ensureProfileInflight;
+  }
+
+  // Kick off the async load/create path, guarded by the mutex.
+  _ensureProfileInflight = (async () => {
+    try {
+      const existingProfile = await loadAppProfile();
+      if (existingProfile) {
+        const nextProfile: AppProfile = {
+          ...existingProfile,
+          accountId: existingProfile.accountId ?? null,
+          displayName: existingProfile.displayName ?? null,
+          avatarUri: existingProfile.avatarUri ?? null,
+          kind: existingProfile.kind ?? 'anonymous',
+        };
+
+        const needsNormalization =
+          nextProfile.accountId !== existingProfile.accountId ||
+          nextProfile.displayName !== existingProfile.displayName ||
+          (nextProfile.avatarUri ?? null) !== (existingProfile.avatarUri ?? null) ||
+          nextProfile.kind !== existingProfile.kind;
+
+        if (needsNormalization) {
+          await saveAppProfile(nextProfile);
+        } else {
+          setCachedAppProfile(existingProfile);
+        }
+
+        return nextProfile;
+      }
+
+      // Truly first-time: no profile anywhere. Create one.
+      const freshProfile = createAppProfile();
+      await saveAppProfile(freshProfile);
+      return freshProfile;
+    } finally {
+      _ensureProfileInflight = null;
+    }
+  })();
+
+  return _ensureProfileInflight;
 }
 
 export async function syncRemoteAppProfile(profile: AppProfile) {

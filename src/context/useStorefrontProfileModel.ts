@@ -508,15 +508,20 @@ export function useStorefrontProfileModel({ cachedProfileId }: UseStorefrontProf
   useEffect(() => {
     let alive = true;
 
-    void (async () => {
-      if (cachedAppProfile) {
-        setAppProfile(cachedAppProfile);
-        if (cachedAppProfile.id !== profileId) {
-          setProfileId(cachedAppProfile.id);
-        }
-        return;
+    // If the memory cache was populated synchronously (e.g. by a
+    // concurrent `saveAppProfile` from the auth effect), use it directly
+    // and skip the async path entirely.
+    if (cachedAppProfile) {
+      setAppProfile(cachedAppProfile);
+      if (cachedAppProfile.id !== profileId) {
+        setProfileId(cachedAppProfile.id);
       }
+      return () => {
+        alive = false;
+      };
+    }
 
+    void (async () => {
       try {
         const nextProfile = await ensureAppProfile();
         if (!alive) {
