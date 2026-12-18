@@ -16,6 +16,22 @@ const STATIC_PAGES: Array<{ path: string; changefreq: string; priority: string }
   { path: '/verify', changefreq: 'daily', priority: '0.8' },
 ];
 
+/**
+ * Sitemaps the app-host robots.txt advertises. The canonical marketing site
+ * (canopytrove.com) owns the deep content via sitemap-storefronts/priority/events;
+ * the app subdomain only declares its own five indexable routes plus the
+ * shared sitemap index-style pointers so every host stays self-consistent.
+ */
+const ROBOTS_SITEMAPS: string[] = [`${APP_ORIGIN}/sitemap.xml`];
+
+const SITE_ROBOTS_SITEMAPS: string[] = [
+  `${SITE_ORIGIN}/sitemap.xml`,
+  `${SITE_ORIGIN}/sitemap-storefronts.xml`,
+  `${SITE_ORIGIN}/sitemap-events.xml`,
+  `${SITE_ORIGIN}/sitemap-priority.xml`,
+  `${APP_ORIGIN}/sitemap.xml`,
+];
+
 function escapeXml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -94,14 +110,17 @@ sitemapRoutes.get('/sitemap.xml', async (_request, response) => {
  * GET /robots.txt
  *
  * Serves a robots.txt that points crawlers to the sitemap
- * and allows full crawling of the site.
+ * and allows full crawling of the site. `?host=site` is reserved for
+ * parity testing of the marketing host's robots variant.
  */
-sitemapRoutes.get('/robots.txt', (_request, response) => {
+sitemapRoutes.get('/robots.txt', (request, response) => {
+  const host = String(request.query.host || '');
+  const sitemaps = host === 'site' ? SITE_ROBOTS_SITEMAPS : ROBOTS_SITEMAPS;
   const robotsTxt = [
     'User-agent: *',
     'Allow: /',
     '',
-    `Sitemap: ${APP_ORIGIN}/sitemap.xml`,
+    ...sitemaps.map((s) => `Sitemap: ${s}`),
     '',
   ].join('\n');
 
