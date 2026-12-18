@@ -144,7 +144,7 @@ export function MusicPlayerProvider({
   // registered for the OLD shouldPlay would fire just after toggle-off and
   // restart music the user just turned off. Reading from refs eliminates the
   // stale-closure class entirely.
-  const appStateRef = React.useRef<AppStateStatus>(AppState.currentState);
+  const appStateRef = React.useRef<AppStateStatus>(AppState.currentState as AppStateStatus);
   React.useEffect(() => {
     const sub = AppState.addEventListener('change', (next) => {
       const wasBackground =

@@ -343,7 +343,7 @@ export function BrowseStoreList({
         </Text>
       </Pressable>
     </MotionInView>
-  ) : null;
+  ) : undefined;
 
   // Progressive rendering: paint 3 cards immediately for fast first paint,
   // then add 2 more per animation frame to avoid a single-frame layout spike.

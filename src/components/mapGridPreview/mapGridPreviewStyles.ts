@@ -10,10 +10,10 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   imageBackground: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   imageOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(6, 10, 12, 0.34)',
   },
   glowPrimary: {

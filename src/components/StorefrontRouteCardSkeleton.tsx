@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     height: 146,
   },
   mapGlow: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 245, 140, 0.08)',
   },
   pill: {

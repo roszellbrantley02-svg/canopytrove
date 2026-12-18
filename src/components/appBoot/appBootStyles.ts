@@ -6,7 +6,7 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   ambientWrap: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   ambientOrb: {
     position: 'absolute',

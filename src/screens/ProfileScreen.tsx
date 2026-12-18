@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import Constants from 'expo-constants';
@@ -585,7 +586,7 @@ function readAvatarFileAsDataUri(file: File): Promise<string | null> {
 function MemberProfileWorkspace() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const model = useProfileScreenModel(navigation);
-  const scrollViewRef = React.useRef<ScrollView>(null);
+  const scrollViewRef = React.useRef<ScrollViewInstance>(null);
   const showProductLibrary = supportsProductDiscoveryUi;
 
   const revealDelay = React.useCallback(

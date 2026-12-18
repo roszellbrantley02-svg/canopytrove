@@ -39,7 +39,7 @@ export const analyticsRuntimeState: AnalyticsRuntimeState = {
   flushBackoffUntil: 0,
   isFlushing: false,
   appStateSubscription: null,
-  lastAppState: AppState.currentState,
+  lastAppState: AppState.currentState as AppStateStatus,
   coldOpenTracked: false,
   storefrontImpressionKeys: new Set<string>(),
   dealImpressionKeys: new Set<string>(),

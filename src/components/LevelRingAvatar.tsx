@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(245, 200, 106, 0.10)',
   },
   centerLayer: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },

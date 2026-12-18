@@ -11,6 +11,7 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import type { ScrollViewInstance } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -59,7 +60,7 @@ export function ScreenShell({
 }: ScreenShellProps) {
   const navigation = useNavigation();
   const route = useRoute();
-  const scrollRef = React.useRef<ScrollView | null>(null);
+  const scrollRef = React.useRef<ScrollViewInstance | null>(null);
   const shellProgress = React.useRef(new Animated.Value(0)).current;
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   ambientWrap: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   ambientHalo: {
     position: 'absolute',

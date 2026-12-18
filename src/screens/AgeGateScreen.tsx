@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   ambientWrap: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
   backdropOrb: {
     position: 'absolute',

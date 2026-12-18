@@ -3,15 +3,10 @@
     "name": "Canopy Trove",
     "slug": "canopytrove",
     "scheme": "canopytrove",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "portrait",
     "icon": "./assets/icon-v2.png",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/splash-icon-v2.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#121614"
-    },
     "ios": {
       "supportsTablet": false,
       "icon": "./assets/ios-icon-v2.png",
@@ -129,6 +124,14 @@
         }
       ],
       "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon-v2.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#121614"
+        }
+      ],
       "@sentry/react-native",
       [
         "expo-audio",
@@ -148,7 +151,7 @@
             "buildToolsVersion": "36.0.0"
           },
           "ios": {
-            "deploymentTarget": "15.1"
+            "deploymentTarget": "16.4"
           }
         }
       ]
