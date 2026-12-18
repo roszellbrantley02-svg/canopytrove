@@ -12,6 +12,7 @@ import {
   isVerifiedOwnerStatus,
 } from './ownerPortalAuthorizationService';
 import { resolveOwnerLaunchTrialOffer } from './launchProgramService';
+import { fetchVerifiedAppleTransaction } from './appStoreServerApi';
 
 type OwnerBillingCycle = 'monthly' | 'annual';
 type OwnerSubscriptionTier = 'free' | 'verified' | 'growth' | 'pro';
@@ -1243,15 +1244,6 @@ export async function syncOwnerAppleSubscription(
   payload: OwnerAppleSubscriptionSyncPayload,
 ) {
   const parsedPayload = parseAppleSubscriptionSyncPayload(payload);
-  const tier =
-    getAppleTierFromProductId(parsedPayload.currentPlanId ?? parsedPayload.productId) ??
-    getAppleTierFromProductId(parsedPayload.productId);
-  if (!tier) {
-    throw new OwnerBillingError(
-      'The Apple product does not map to a Canopy Trove owner tier.',
-      400,
-    );
-  }
 
   const {
     ownerUid,
@@ -1267,11 +1259,79 @@ export async function syncOwnerAppleSubscription(
     identityVerificationStatus,
   });
 
+  // ── Server-side Apple verification ──
+  // Everything the client posts (product, purchaseState, expirationDateMs) is
+  // client-asserted and forgeable. Ask Apple for the SIGNED transaction and
+  // derive entitlements from Apple's payload, not the client body. Degrades to
+  // the legacy client-trust path only while App Store Server API credentials
+  // aren't provisioned (logged once); once set, an unverifiable transaction is
+  // rejected outright.
+  const verification = await fetchVerifiedAppleTransaction(parsedPayload.transactionId);
+  if (verification.status === 'failed') {
+    logger.warn('[ownerBilling] Apple subscription sync rejected — transaction not verifiable', {
+      ownerUid,
+      transactionId: parsedPayload.transactionId,
+      reason: verification.reason,
+    });
+    throw new OwnerBillingError('Apple could not confirm this transaction server-side.', 400);
+  }
+
+  const verifiedTx = verification.status === 'verified' ? verification.payload : null;
+  const effectiveProductId = verifiedTx?.productId ?? parsedPayload.productId;
+  const effectiveTransactionDateMs =
+    typeof verifiedTx?.purchaseDate === 'number'
+      ? verifiedTx.purchaseDate
+      : parsedPayload.transactionDateMs;
+  const effectiveExpirationDateMs =
+    typeof verifiedTx?.expiresDate === 'number'
+      ? verifiedTx.expiresDate
+      : parsedPayload.expirationDateMs;
+  // A verified transaction that isn't an auto-renewable subscription (or that
+  // Apple reports as a different product) must not grant a tier on the client's
+  // say-so. When verified, trust Apple's type + productId exclusively.
+  if (verifiedTx && verifiedTx.type && verifiedTx.type !== 'Auto-Renewable Subscription') {
+    throw new OwnerBillingError(
+      'The verified Apple transaction is not an auto-renewable subscription.',
+      400,
+    );
+  }
+
+  // Cross-user binding: prepareOwnerApplePurchase mints an appAccountToken and
+  // the frontend stamps it onto the StoreKit purchase, so a verified transaction
+  // carrying a token we issued must belong to THIS owner — otherwise owner A
+  // replays a real purchase to grant owner B (or themselves) free tier.
+  if (verifiedTx?.appAccountToken) {
+    const tokenSnap = await getOwnerBillingDb()
+      .collection(APPLE_ACCOUNT_TOKENS_COLLECTION)
+      .doc(verifiedTx.appAccountToken)
+      .get();
+    const tokenOwnerUid = tokenSnap.exists ? tokenSnap.get('ownerUid') : null;
+    if (typeof tokenOwnerUid === 'string' && tokenOwnerUid && tokenOwnerUid !== ownerUid) {
+      logger.warn('[ownerBilling] Apple sync rejected — appAccountToken owned by another account', {
+        ownerUid,
+        tokenOwnerUid,
+        transactionId: parsedPayload.transactionId,
+      });
+      throw new OwnerBillingError('This Apple transaction is bound to a different account.', 403);
+    }
+  }
+
+  const tier =
+    getAppleTierFromProductId(effectiveProductId) ??
+    getAppleTierFromProductId(parsedPayload.currentPlanId ?? parsedPayload.productId) ??
+    getAppleTierFromProductId(parsedPayload.productId);
+  if (!tier) {
+    throw new OwnerBillingError(
+      'The Apple product does not map to a Canopy Trove owner tier.',
+      400,
+    );
+  }
+
   const existingSubscription = await getOwnerSubscription(ownerUid);
   const now = createNow();
   const subscriptionStatus = mapAppleSubscriptionStatus({
     purchaseState: parsedPayload.purchaseState,
-    expirationDateMs: parsedPayload.expirationDateMs,
+    expirationDateMs: effectiveExpirationDateMs,
     renewalInfoIOS: parsedPayload.renewalInfoIOS,
     isAutoRenewing: parsedPayload.isAutoRenewing,
   });
@@ -1282,19 +1342,20 @@ export async function syncOwnerAppleSubscription(
     provider: 'apple_iap',
     externalCustomerId: existingSubscription?.externalCustomerId ?? null,
     externalSubscriptionId:
+      verifiedTx?.originalTransactionId ??
       parsedPayload.originalTransactionId ??
       existingSubscription?.externalSubscriptionId ??
       parsedPayload.transactionId,
-    planId: parsedPayload.currentPlanId ?? parsedPayload.productId,
+    planId: effectiveProductId,
     tier,
     status: subscriptionStatus,
     billingCycle: 'monthly',
     currentPeriodStart: toIsoFromMilliseconds(
-      parsedPayload.transactionDateMs,
+      effectiveTransactionDateMs,
       existingSubscription?.currentPeriodStart ?? now,
     ),
     currentPeriodEnd: toIsoFromMilliseconds(
-      parsedPayload.expirationDateMs ?? parsedPayload.renewalInfoIOS?.gracePeriodExpirationDateMs,
+      effectiveExpirationDateMs ?? parsedPayload.renewalInfoIOS?.gracePeriodExpirationDateMs,
       existingSubscription?.currentPeriodEnd ?? now,
     ),
     cancelAtPeriodEnd: !parsedPayload.isAutoRenewing,

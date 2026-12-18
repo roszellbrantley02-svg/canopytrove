@@ -6,6 +6,7 @@ const firebaseModulePath = require.resolve('../firebase');
 const configModulePath = require.resolve('../config');
 const ownerPortalAuthorizationServicePath = require.resolve('./ownerPortalAuthorizationService');
 const launchProgramServicePath = require.resolve('./launchProgramService');
+const appStoreServerApiPath = require.resolve('./appStoreServerApi');
 const ownerBillingServicePath = require.resolve('./ownerBillingService');
 
 const originalFetch = global.fetch;
@@ -15,6 +16,7 @@ const originalModuleEntries = new Map(
     configModulePath,
     ownerPortalAuthorizationServicePath,
     launchProgramServicePath,
+    appStoreServerApiPath,
   ].map((modulePath) => [modulePath, require.cache[modulePath]]),
 );
 
@@ -639,4 +641,225 @@ test('applyAppleNotification bootstraps subscription from appAccountToken when n
   assert.equal(created?.cancelAtPeriodEnd, false);
   // Token should be marked consumed for traceability.
   assert.ok(storedAppleAccountTokens.get('token-uuid-abc')?.consumedAt);
+});
+
+// ============================================================================
+// syncOwnerAppleSubscription — server-side Apple verification
+// ============================================================================
+
+// Builds the minimal firebase/config/auth/db stubs every sync test shares, plus
+// an appAccountToken store so the cross-user binding can be exercised.
+function makeSyncHarness(appAccountTokenOwnerUid: string | null) {
+  const storedSubscriptions = new Map<string, Record<string, unknown>>();
+  const storedProfiles = new Map<string, Record<string, unknown>>();
+  const storedAppleAccountTokens = new Map<string, Record<string, unknown>>(
+    appAccountTokenOwnerUid
+      ? [['verified-token', { ownerUid: appAccountTokenOwnerUid, consumedAt: null }]]
+      : [],
+  );
+
+  setCachedModule(firebaseModulePath, {
+    hasBackendFirebaseConfig: true,
+    getBackendFirebaseAuth: () => ({
+      verifyIdToken: async () => ({
+        uid: 'owner-1',
+        email: 'owner@example.com',
+        auth_time: Math.floor(Date.now() / 1000),
+      }),
+    }),
+    getBackendFirebaseDb: () => ({
+      collection: (name: string) => ({
+        doc: (id: string) => ({
+          get: async () => {
+            const store =
+              name === 'subscriptions'
+                ? storedSubscriptions
+                : name === 'ownerProfiles'
+                  ? storedProfiles
+                  : storedAppleAccountTokens;
+            const record = store.get(id);
+            return { exists: Boolean(record), data: () => record, get: (k: string) => record?.[k] };
+          },
+          set: async (value: Record<string, unknown>) => {
+            const store =
+              name === 'subscriptions'
+                ? storedSubscriptions
+                : name === 'ownerProfiles'
+                  ? storedProfiles
+                  : storedAppleAccountTokens;
+            store.set(id, { ...(store.get(id) ?? {}), ...value });
+          },
+        }),
+      }),
+    }),
+  });
+
+  setCachedModule(configModulePath, {
+    serverConfig: {
+      stripeSecretKey: 'sk_test_123',
+      stripeWebhookSecret: 'whsec_test',
+      stripeOwnerMonthlyPriceId: 'price_owner_monthly',
+      stripeOwnerAnnualPriceId: 'price_owner_annual',
+      stripeVerifiedMonthlyPriceId: 'price_verified_monthly',
+      stripeVerifiedAnnualPriceId: 'price_verified_annual',
+      stripeGrowthMonthlyPriceId: 'price_growth_monthly',
+      stripeGrowthAnnualPriceId: 'price_growth_annual',
+      stripeProMonthlyPriceId: 'price_pro_monthly',
+      stripeProAnnualPriceId: 'price_pro_annual',
+      stripeOwnerSuccessUrl: 'https://example.com/success',
+      stripeOwnerCancelUrl: 'https://example.com/cancel',
+      stripeOwnerPortalReturnUrl: 'https://example.com/portal',
+      launchProgramStartAt: null,
+      launchProgramDurationDays: 183,
+      launchEarlyAdopterLimit: 500,
+      ownerLaunchTrialDays: 0,
+    },
+    getMissingOwnerBillingBackendEnvVars: () => [],
+  });
+
+  setCachedModule(ownerPortalAuthorizationServicePath, {
+    getOwnerAuthorizationState: async () => ({
+      ownerUid: 'owner-1',
+      ownerProfile: {
+        uid: 'owner-1',
+        dispensaryId: 'storefront-1',
+        subscriptionStatus: 'inactive',
+      },
+      storefrontId: 'storefront-1',
+      ownerClaim: null,
+      businessVerificationStatus: 'verified',
+      identityVerificationStatus: 'verified',
+      subscription: null,
+      hasVerifiedBusiness: true,
+      hasVerifiedIdentity: true,
+      hasActiveSubscription: false,
+    }),
+    isVerifiedOwnerStatus: (value: unknown) => value === 'verified' || value === 'approved',
+  });
+
+  setCachedModule(launchProgramServicePath, {
+    resolveOwnerLaunchTrialOffer: async () => ({ trialDays: 0, claim: null }),
+  });
+
+  return { storedSubscriptions, storedProfiles };
+}
+
+function makeSyncRequest(): Request {
+  return {
+    header(name: string) {
+      return name.toLowerCase() === 'authorization' ? 'Bearer owner-token' : undefined;
+    },
+  } as Request;
+}
+
+test('syncOwnerAppleSubscription derives tier/expiry from the VERIFIED Apple transaction, not the client body', async () => {
+  const { storedSubscriptions } = makeSyncHarness(null);
+
+  // Apple confirms a PRO tier with its own product + expiry, contradicting the
+  // client's forged growth product / short expiry.
+  setCachedModule(appStoreServerApiPath, {
+    fetchVerifiedAppleTransaction: async () => ({
+      status: 'verified',
+      environment: 'Production',
+      payload: {
+        transactionId: '2000001000001',
+        originalTransactionId: '1000000999999',
+        productId: 'com.rezell.canopytrove.owner.pro.monthly.v3',
+        type: 'Auto-Renewable Subscription',
+        purchaseDate: Date.now(),
+        expiresDate: Date.now() + 30 * 24 * 60 * 60 * 1000,
+        inAppOwnershipType: 'PURCHASED',
+      },
+    }),
+    isAppStoreServerApiConfigured: () => true,
+  });
+
+  delete require.cache[ownerBillingServicePath];
+  const { syncOwnerAppleSubscription } =
+    require('./ownerBillingService') as typeof import('./ownerBillingService');
+
+  const response = await syncOwnerAppleSubscription(makeSyncRequest(), {
+    // Client lies: growth tier, expires in 7 days.
+    productId: 'com.rezell.canopytrove.owner.growth.monthly.v3',
+    transactionId: '2000001000001',
+    originalTransactionId: '1000000999999',
+    expirationDateMs: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    transactionDateMs: Date.now(),
+    isAutoRenewing: true,
+    purchaseState: 'purchased',
+    renewalInfoIOS: null,
+  });
+
+  assert.equal(response.ok, true);
+  // Apple said PRO, so PRO wins even though the client said growth.
+  assert.equal(response.tier, 'pro');
+  const stored = storedSubscriptions.get('owner-1');
+  assert.equal(stored?.tier, 'pro');
+  assert.equal(stored?.planId, 'com.rezell.canopytrove.owner.pro.monthly.v3');
+  // Expiry came from Apple's expiresDate (30d), not the client's 7d.
+  const endMs = new Date(String(stored?.currentPeriodEnd)).getTime();
+  const clientEndMs = Date.now() + 7 * 24 * 60 * 60 * 1000;
+  assert.ok(endMs > clientEndMs, 'expiry should reflect Apple 30d, not client 7d');
+});
+
+test('syncOwnerAppleSubscription rejects a transaction Apple cannot verify', async () => {
+  makeSyncHarness(null);
+
+  setCachedModule(appStoreServerApiPath, {
+    fetchVerifiedAppleTransaction: async () => ({ status: 'failed', reason: 'not found' }),
+    isAppStoreServerApiConfigured: () => true,
+  });
+
+  delete require.cache[ownerBillingServicePath];
+  const { syncOwnerAppleSubscription, OwnerBillingError } =
+    require('./ownerBillingService') as typeof import('./ownerBillingService');
+
+  await assert.rejects(
+    () =>
+      syncOwnerAppleSubscription(makeSyncRequest(), {
+        productId: 'com.rezell.canopytrove.owner.pro.monthly.v3',
+        transactionId: '2000001000001',
+        transactionDateMs: Date.now(),
+        isAutoRenewing: true,
+        purchaseState: 'purchased',
+      }),
+    (err: unknown) => err instanceof OwnerBillingError && err.statusCode === 400,
+  );
+});
+
+test('syncOwnerAppleSubscription rejects when the verified appAccountToken belongs to another owner', async () => {
+  makeSyncHarness('owner-OTHER');
+
+  setCachedModule(appStoreServerApiPath, {
+    fetchVerifiedAppleTransaction: async () => ({
+      status: 'verified',
+      environment: 'Production',
+      payload: {
+        transactionId: '2000001000001',
+        originalTransactionId: '1000000999999',
+        productId: 'com.rezell.canopytrove.owner.pro.monthly.v3',
+        type: 'Auto-Renewable Subscription',
+        purchaseDate: Date.now(),
+        expiresDate: Date.now() + 30 * 24 * 60 * 60 * 1000,
+        appAccountToken: 'verified-token',
+      },
+    }),
+    isAppStoreServerApiConfigured: () => true,
+  });
+
+  delete require.cache[ownerBillingServicePath];
+  const { syncOwnerAppleSubscription, OwnerBillingError } =
+    require('./ownerBillingService') as typeof import('./ownerBillingService');
+
+  await assert.rejects(
+    () =>
+      syncOwnerAppleSubscription(makeSyncRequest(), {
+        productId: 'com.rezell.canopytrove.owner.pro.monthly.v3',
+        transactionId: '2000001000001',
+        transactionDateMs: Date.now(),
+        isAutoRenewing: true,
+        purchaseState: 'purchased',
+      }),
+    (err: unknown) => err instanceof OwnerBillingError && err.statusCode === 403,
+  );
 });

@@ -1,4 +1,5 @@
 import { storefrontApiBaseUrl } from '../config/storefrontSourceConfig';
+import { getAppCheckToken } from './appCheckService';
 
 /* ── Scan Resolution Types ── */
 
@@ -69,6 +70,29 @@ export type ScanUnknownResult = {
 };
 
 const REQUEST_TIMEOUT_MS = 15_000;
+
+/**
+ * Build request headers for a scan endpoint, attaching the Firebase App Check
+ * token. The ingest / coa-opened / contribute routes (scanIngestRoutes) and
+ * the product-resolve route (productResolveRoutes) are all gated by
+ * `createAppCheckStrictMiddleware`, so a tokenless call is rejected once
+ * APP_CHECK_ENFORCEMENT=enforce — and drops COA-open reporting / contributions
+ * even in log-only mode. Returns the token header merged over `base`.
+ */
+async function buildScanRequestHeaders(
+  base: Record<string, string> = {},
+): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { ...base };
+  try {
+    const appCheckToken = await getAppCheckToken();
+    if (appCheckToken) {
+      headers['X-Firebase-AppCheck'] = appCheckToken;
+    }
+  } catch {
+    // Never let App Check token retrieval break a scan call.
+  }
+  return headers;
+}
 type NormalizedProductContaminants = NonNullable<
   NonNullable<ScanProductResult['coa']>['contaminants']
 >;
@@ -163,7 +187,10 @@ export async function ingestScan(input: ScanIngestRequest): Promise<ScanResoluti
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: await buildScanRequestHeaders({
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      }),
       body: JSON.stringify(input),
       signal: controller.signal,
     });
@@ -202,7 +229,7 @@ export async function reportCoaOpened(payload: CoaOpenedRequest): Promise<void> 
   try {
     await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await buildScanRequestHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
@@ -268,7 +295,10 @@ export async function submitProductContribution(
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: await buildScanRequestHeaders({
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      }),
       body: JSON.stringify(input),
       signal: controller.signal,
     });
@@ -298,7 +328,7 @@ export async function resolveProduct(code: string): Promise<ScanResolutionResult
 
   try {
     const response = await fetch(url, {
-      headers: { Accept: 'application/json' },
+      headers: await buildScanRequestHeaders({ Accept: 'application/json' }),
       signal: controller.signal,
     });
 

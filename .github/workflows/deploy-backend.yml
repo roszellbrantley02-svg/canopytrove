@@ -160,13 +160,22 @@ jobs:
 
       - name: Summary
         if: always()
+        env:
+          # Passed as an env var (NOT interpolated into the script body) so a
+          # crafted free-text `reason` can't execute on the runner. Quoted at
+          # every expansion site.
+          DEPLOY_REASON: ${{ github.event.inputs.reason }}
+          DEPLOY_TAG: ${{ steps.tag.outputs.tag }}
+          TRIGGER_SWEEP: ${{ github.event.inputs.trigger_sweep }}
+          CLOUD_RUN_SERVICE: ${{ env.CLOUD_RUN_SERVICE }}
+          BACKEND_BASE_URL: ${{ env.BACKEND_BASE_URL }}
         run: |
           {
             echo "## Manual Backend Deploy Summary"
             echo
-            echo "- reason: ${{ github.event.inputs.reason }}"
-            echo "- deploy_tag: ${{ steps.tag.outputs.tag }}"
-            echo "- cloud_run_service: ${{ env.CLOUD_RUN_SERVICE }}"
-            echo "- backend_base_url: ${{ env.BACKEND_BASE_URL }}"
-            echo "- triggered_sweep: ${{ github.event.inputs.trigger_sweep }}"
+            echo "- reason: ${DEPLOY_REASON}"
+            echo "- deploy_tag: ${DEPLOY_TAG}"
+            echo "- cloud_run_service: ${CLOUD_RUN_SERVICE}"
+            echo "- backend_base_url: ${BACKEND_BASE_URL}"
+            echo "- triggered_sweep: ${TRIGGER_SWEEP}"
           } >> "$GITHUB_STEP_SUMMARY"
