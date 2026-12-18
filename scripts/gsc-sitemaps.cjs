@@ -37,6 +37,7 @@ const SITEMAPS = [
   'sitemap.xml',
   'sitemap-storefronts.xml',
   'sitemap-events.xml',
+  'sitemap-priority.xml',
   'https://app.canopytrove.com/sitemap.xml',
 ];
 const HOST = 'https://searchconsole.googleapis.com/webmasters/v3';

@@ -80,6 +80,57 @@ function renderStoreCard(store) {
               </article>`;
 }
 
+// Single-dispensary towns don't earn their own city page (below
+// MIN_STOREFRONTS_FOR_CITY_PAGE), which left their storefronts with ZERO
+// inbound links — GSC bulk inspection showed all 57 "Discovered - currently
+// not indexed" storefronts were orphaned this way. This section renders
+// every one of them on the hub so the crawl graph reaches them.
+function renderSingleStoreTownSection(storefronts) {
+  const byCity = new Map();
+  for (const record of storefronts) {
+    if (!record.city) continue;
+    if (!byCity.has(record.city)) byCity.set(record.city, []);
+    byCity.get(record.city).push(record);
+  }
+  const solo = [...byCity.entries()]
+    .filter(([, stores]) => stores.length < MIN_STOREFRONTS_FOR_CITY_PAGE)
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  if (solo.length === 0) return '';
+
+  const rows = solo
+    .map(([city, stores]) => {
+      const links = stores
+        .map(
+          (store) =>
+            `<a class="inline-link" href="/storefronts/${escapeHtml(store.id)}/">${escapeHtml(store.displayName)}</a>`,
+        )
+        .join(', ');
+      return `                <li><strong>${escapeHtml(city)}</strong> — ${links}</li>`;
+    })
+    .join('\n');
+
+  const storeCount = solo.reduce((sum, [, stores]) => sum + stores.length, 0);
+  return `        <section class="section-block">
+          <div class="container">
+            <div class="section-heading">
+              <p class="eyebrow">Single-storefront towns</p>
+              <h2>Towns with one licensed dispensary.</h2>
+              <p>
+                These ${formatNumber(solo.length)} towns have fewer than ${MIN_STOREFRONTS_FOR_CITY_PAGE} verified storefronts, so they don't get their own city page — but their dispensaries are fully verified. Each one has a real storefront page with address, hours, and license status.
+              </p>
+            </div>
+            <div class="document-card">
+              <div class="document-meta">${formatNumber(storeCount)} storefronts across ${formatNumber(solo.length)} towns</div>
+              <div class="content-stack">
+                <ul class="town-list">
+${rows}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>`;
+}
+
 function renderCityCard(cityData) {
   const names = cityData.sampleNames.slice(0, 3).join(', ');
   return `              <a class="link-card" href="/dispensaries/${cityData.slug}/">
@@ -90,8 +141,9 @@ function renderCityCard(cityData) {
               </a>`;
 }
 
-function renderHubPage(cityPages, statewideTotal, cityCount) {
+function renderHubPage(cityPages, statewideTotal, cityCount, allStorefronts = []) {
   const cards = cityPages.map(renderCityCard).join('\n');
+  const singleTownSection = renderSingleStoreTownSection(allStorefronts);
   const topCities = cityPages
     .slice(0, 20)
     .map(
@@ -172,6 +224,8 @@ ${cards}
             </div>
           </div>
         </section>
+
+${singleTownSection}
 
         <section>
           <div class="container content-grid">
@@ -480,7 +534,7 @@ async function main() {
   mkdirSync(cityPagesRoot, { recursive: true });
 
   // Hub
-  const hubHtml = renderHubPage(cityPages, statewideTotal, cityPages.length);
+  const hubHtml = renderHubPage(cityPages, statewideTotal, cityPages.length, storefronts);
   writeFileSync(path.join(cityPagesRoot, 'index.html'), hubHtml, 'utf8');
 
   // Clean stale city dirs that are no longer generated (preserve nothing but

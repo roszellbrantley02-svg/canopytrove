@@ -4,4 +4,5 @@ Allow: /
 Sitemap: https://canopytrove.com/sitemap.xml
 Sitemap: https://canopytrove.com/sitemap-storefronts.xml
 Sitemap: https://canopytrove.com/sitemap-events.xml
+Sitemap: https://canopytrove.com/sitemap-priority.xml
 Sitemap: https://app.canopytrove.com/sitemap.xml

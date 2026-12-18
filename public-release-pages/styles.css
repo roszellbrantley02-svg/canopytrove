@@ -47,3 +47,8 @@
 .delivery-card-body p{margin:0;color:var(--text-muted);font-size:.92rem;line-height:1.55}
 .delivery-card-actions{display:flex;flex-wrap:wrap;gap:10px}
 .delivery-card-actions .button-primary,.delivery-card-actions .button-secondary{min-height:42px;padding:0 16px;font-size:.88rem}
+
+/* Single-storefront town list (dispensaries hub) */
+.town-list{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.town-list li{color:var(--text-soft);font-size:.95rem;line-height:1.65}
+.town-list li strong{color:var(--text);font-weight:800}
