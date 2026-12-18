@@ -15,6 +15,8 @@ type StorefrontSummaryQueryKey = {
   sortKey?: StorefrontSummarySortKey;
   limit?: number;
   offset?: number;
+  deliveriesOnly?: boolean;
+  hotDealsOnly?: boolean;
 };
 
 type CacheEntry<T> = {
@@ -144,6 +146,8 @@ function createSummaryQueryCacheKey(query: StorefrontSummaryQueryKey) {
     sortKey: query.sortKey ?? 'distance',
     limit: query.limit ?? null,
     offset: query.offset ?? 0,
+    deliveriesOnly: !!query.deliveriesOnly,
+    hotDealsOnly: !!query.hotDealsOnly,
   });
 }
 

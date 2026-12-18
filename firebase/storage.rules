@@ -73,6 +73,11 @@ service firebase.storage {
         request.resource.contentType.matches('image/.*');
     }
 
+    function validAvatarImageUpload() {
+      return request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/.*');
+    }
+
     function canWriteOwnerStorefrontMedia(dispensaryId, ownerUid) {
       return isAdmin() || (
         isOwner() &&
@@ -97,6 +102,14 @@ service firebase.storage {
         isSelf(ownerUid) &&
         validOwnerPrivateUpload()
       );
+    }
+
+    // Member avatars. Path is avatars/{profileId}/avatar.jpg. Public read
+    // (profile pics are shown to everyone); write is gated to the signed-in
+    // owner of the path segment.
+    match /avatars/{profileId}/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin() || (isSignedIn() && isSelf(profileId) && validAvatarImageUpload());
     }
 
     match /community-review-media/pending/{profileId}/{storefrontId}/{draftId}/{allPaths=**} {

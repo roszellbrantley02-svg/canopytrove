@@ -357,6 +357,8 @@ export async function getStorefrontSummaries(
     limit?: number;
     offset?: number;
     prioritySurface?: OwnerPromotionPlacementSurface;
+    deliveriesOnly?: boolean;
+    hotDealsOnly?: boolean;
   },
   options?: {
     includeMemberDeals?: boolean;
@@ -376,6 +378,8 @@ export async function getStorefrontSummaries(
     sortKey: query.sortKey,
     limit: query.limit,
     offset: query.offset,
+    deliveriesOnly: query.deliveriesOnly,
+    hotDealsOnly: query.hotDealsOnly,
   };
 
   const payload = prioritySurface

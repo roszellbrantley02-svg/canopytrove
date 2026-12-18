@@ -9,6 +9,7 @@ import { getStorefrontAppReviewAggregates } from '../services/storefrontCommunit
 import { ROUTE_STATE_COLLECTION } from '../constants/collections';
 import {
   applyOriginMetrics,
+  applySummaryFlagFilters,
   createNearbySummaryCacheKey,
   createSummaryScopeCacheKey,
   filterByRadius,
@@ -161,7 +162,8 @@ function toSummaryDocument(
     favoriteFollowerCount: document.favoriteFollowerCount ?? null,
     menuUrl: document.menuUrl ?? null,
     appStoreUrl: document.appStoreUrl ?? null,
-    supportsDelivery: typeof document.supportsDelivery === 'boolean' ? document.supportsDelivery : null,
+    supportsDelivery:
+      typeof document.supportsDelivery === 'boolean' ? document.supportsDelivery : null,
     verifiedOwnerBadgeLabel: document.verifiedOwnerBadgeLabel ?? null,
     ownerFeaturedBadges: document.ownerFeaturedBadges ?? [],
     ownerCardSummary: document.ownerCardSummary ?? null,
@@ -329,7 +331,8 @@ function toDetailDocument(
     hasOwnerClaim: document.hasOwnerClaim ?? false,
     menuUrl: document.menuUrl ?? null,
     appStoreUrl: document.appStoreUrl ?? null,
-    supportsDelivery: typeof document.supportsDelivery === 'boolean' ? document.supportsDelivery : null,
+    supportsDelivery:
+      typeof document.supportsDelivery === 'boolean' ? document.supportsDelivery : null,
     verifiedOwnerBadgeLabel: document.verifiedOwnerBadgeLabel ?? null,
     favoriteFollowerCount: document.favoriteFollowerCount ?? null,
     ownerFeaturedBadges: document.ownerFeaturedBadges ?? [],
@@ -428,9 +431,11 @@ async function buildScopedSummaries(
     ? allSummaries.filter((summary) => summary.marketId === areaId)
     : allSummaries;
 
+  const flagFiltered = applySummaryFlagFilters(scopedSummaries, sourceQuery);
+
   return sortSummaries(
     filterByRadius(
-      applyOriginMetrics(applySearch(scopedSummaries, searchQuery), origin),
+      applyOriginMetrics(applySearch(flagFiltered, searchQuery), origin),
       origin,
       radiusMiles,
     ),
@@ -491,8 +496,9 @@ async function getNearbySummaryPage(sourceQuery: StorefrontSummaryQuery) {
     const scopedSummaries = sourceQuery.areaId
       ? allSummaries.filter((summary) => summary.marketId === sourceQuery.areaId)
       : allSummaries;
+    const flagFiltered = applySummaryFlagFilters(scopedSummaries, sourceQuery);
     const page = selectNearestSummaryPage(
-      scopedSummaries,
+      flagFiltered,
       sourceQuery.origin!,
       sourceQuery.radiusMiles!,
       sourceQuery.limit!,

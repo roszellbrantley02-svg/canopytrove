@@ -15,6 +15,8 @@ export type StorefrontSourceSummaryQuery = {
   limit?: number;
   offset?: number;
   prioritySurface?: OwnerPromotionPlacementSurface;
+  deliveriesOnly?: boolean;
+  hotDealsOnly?: boolean;
 };
 
 export type StorefrontSummaryPage = {

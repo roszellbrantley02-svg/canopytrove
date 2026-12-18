@@ -14,6 +14,8 @@ export type StorefrontSummaryQuery = {
   sortKey?: StorefrontSummarySortKey;
   limit?: number;
   offset?: number;
+  deliveriesOnly?: boolean;
+  hotDealsOnly?: boolean;
 };
 
 export type StorefrontSummaryPage = StorefrontSummariesApiResponse;

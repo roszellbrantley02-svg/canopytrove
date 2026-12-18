@@ -316,6 +316,33 @@ export async function getBrowsePage(
   const normalizedAreaId = normalizeBrowseAreaId(query.areaId);
 
   if (query.hotDealsOnly || query.deliveriesOnly) {
+    // Fast path: let the backend filter deliveries / hot deals BEFORE the
+    // per-item enrichment fan-out, so a toggle enhances only the requested
+    // page instead of the whole ~627-shop catalog.
+    const filteredPage = await storefrontSource.getSummaryPage({
+      areaId: normalizedAreaId,
+      searchQuery: query.searchQuery,
+      origin: query.origin,
+      sortKey,
+      limit,
+      offset,
+      deliveriesOnly: query.deliveriesOnly,
+      hotDealsOnly: query.hotDealsOnly,
+      prioritySurface: query.hotDealsOnly ? 'hot_deals' : 'browse',
+    });
+
+    if (filteredPage && filteredPage.total > 0) {
+      return {
+        ...filteredPage,
+        items: filterDeliveries(
+          filterHotDeals(filteredPage.items, query.hotDealsOnly),
+          query.deliveriesOnly,
+        ),
+      };
+    }
+
+    // Fallback: backend returned no filtered page (e.g. older deploy that
+    // doesn't yet honor the flags) → fetch-all-then-filter path.
     return paginateItems(await getAllBrowseCandidates(query, sortKey), limit, offset);
   }
 

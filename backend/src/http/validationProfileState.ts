@@ -60,6 +60,14 @@ function parsePartialProfileDocument(
     });
   }
 
+  if ('avatarUri' in body) {
+    // Hosted Firebase Storage URL (not a data URI) — cap keeps a runaway
+    // string out of the profile document.
+    nextProfile.avatarUri = parseNullableTrimmedString(body.avatarUri, `${field}.avatarUri`, {
+      maxLength: 2048,
+    });
+  }
+
   if ('createdAt' in body) {
     nextProfile.createdAt = parseIsoDateString(body.createdAt, `${field}.createdAt`);
   }

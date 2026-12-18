@@ -86,6 +86,28 @@ export function sortSummaries(
   }
 }
 
+/**
+ * Apply the delivery / hot-deal visibility flags BEFORE pagination and
+ * before the per-item Google enrichment fan-out. Filtering here (instead of
+ * fetch-all-then-filter-client-side) is what keeps a deliveries toggle from
+ * enhancing all ~627 summaries when only a page is shown.
+ */
+export function applySummaryFlagFilters(
+  items: StorefrontSummaryApiDocument[],
+  query: StorefrontSummaryQuery,
+): StorefrontSummaryApiDocument[] {
+  let filtered = items;
+  if (query.deliveriesOnly) {
+    filtered = filtered.filter((item) => item.supportsDelivery === true);
+  }
+  if (query.hotDealsOnly) {
+    filtered = filtered.filter(
+      (item) => Boolean(item.promotionText?.trim()) || Boolean(item.activePromotionId),
+    );
+  }
+  return filtered;
+}
+
 export function paginateSummaries(
   items: StorefrontSummaryApiDocument[],
   limit?: number,
@@ -140,6 +162,8 @@ export function createSummaryScopeCacheKey(query: StorefrontSummaryQuery) {
       : null,
     radiusMiles: query.radiusMiles ?? null,
     sortKey: query.sortKey ?? 'distance',
+    deliveriesOnly: !!query.deliveriesOnly,
+    hotDealsOnly: !!query.hotDealsOnly,
   });
 }
 
@@ -154,6 +178,8 @@ export function createNearbySummaryCacheKey(query: StorefrontSummaryQuery) {
       : null,
     radiusMiles: query.radiusMiles ?? null,
     limit: query.limit ?? null,
+    deliveriesOnly: !!query.deliveriesOnly,
+    hotDealsOnly: !!query.hotDealsOnly,
   });
 }
 

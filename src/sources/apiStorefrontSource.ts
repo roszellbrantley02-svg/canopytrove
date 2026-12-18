@@ -189,6 +189,8 @@ function toQueryParams(query?: StorefrontSourceSummaryQuery) {
     limit: typeof query?.limit === 'number' ? String(query.limit) : null,
     offset: typeof query?.offset === 'number' ? String(query.offset) : null,
     prioritySurface: query?.prioritySurface ?? null,
+    deliveriesOnly: query?.deliveriesOnly ? '1' : null,
+    hotDealsOnly: query?.hotDealsOnly ? '1' : null,
   };
 }
 

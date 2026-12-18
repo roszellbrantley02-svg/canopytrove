@@ -8,6 +8,8 @@ export type AppProfileApiDocument = {
   kind: 'anonymous' | 'authenticated';
   accountId: string | null;
   displayName: string | null;
+  /** Member avatar photo URL (hosted Firebase Storage). Optional for back-compat. */
+  avatarUri?: string | null;
   createdAt: string;
   updatedAt: string;
 };

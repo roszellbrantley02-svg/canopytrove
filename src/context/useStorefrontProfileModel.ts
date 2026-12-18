@@ -7,7 +7,11 @@ import {
   getCachedAppProfile,
   saveAppProfile,
 } from '../services/appProfileService';
-import { getStorefrontBackendCanonicalProfile } from '../services/storefrontBackendService';
+import {
+  getStorefrontBackendCanonicalProfile,
+  saveStorefrontBackendProfile,
+} from '../services/storefrontBackendService';
+import { uploadProfileAvatar } from '../services/profileAvatarService';
 import {
   getInitialCanopyTroveAuthSession,
   signOutCanopyTroveSession,
@@ -44,6 +48,7 @@ export function useStorefrontProfileModel({ cachedProfileId }: UseStorefrontProf
       (left?.kind ?? null) === (right?.kind ?? null) &&
       (left?.accountId ?? null) === (right?.accountId ?? null) &&
       (left?.displayName ?? null) === (right?.displayName ?? null) &&
+      (left?.avatarUri ?? null) === (right?.avatarUri ?? null) &&
       (left?.createdAt ?? null) === (right?.createdAt ?? null) &&
       (left?.updatedAt ?? null) === (right?.updatedAt ?? null),
     [],
@@ -309,14 +314,50 @@ export function useStorefrontProfileModel({ cachedProfileId }: UseStorefrontProf
         return false;
       }
 
-      const nextProfile: AppProfile = {
+      // 1. Optimistic: surface the picked image immediately from the raw URI.
+      let nextProfile: AppProfile = {
         ...appProfile,
         avatarUri: uri?.trim() || null,
         updatedAt: new Date().toISOString(),
       };
-
       setAppProfile(nextProfile);
       await saveAppProfile(nextProfile);
+
+      if (!nextProfile.avatarUri) {
+        // Cleared — persist the removal server-side too.
+        try {
+          await saveStorefrontBackendProfile(nextProfile);
+        } catch {
+          // Non-fatal: the local clear already applied.
+        }
+        return true;
+      }
+
+      // 2. Upload a compressed copy to Firebase Storage and swap in the
+      //    stable public URL. Keeps the profile doc small (URL, not a data
+      //    URI) and survives reload / reinstall.
+      try {
+        const avatarUrl = await uploadProfileAvatar(appProfile.id, nextProfile.avatarUri);
+        if (avatarUrl) {
+          nextProfile = {
+            ...nextProfile,
+            avatarUri: avatarUrl,
+            updatedAt: new Date().toISOString(),
+          };
+          setAppProfile(nextProfile);
+          await saveAppProfile(nextProfile);
+        }
+      } catch {
+        // Keep the optimistic local URI; it re-uploads on the next change.
+      }
+
+      // 3. Persist server-side so the reconcile effect / canonical read
+      //    can't clobber it back to null.
+      try {
+        await saveStorefrontBackendProfile(nextProfile);
+      } catch {
+        // Non-fatal.
+      }
       return true;
     },
     [appProfile],

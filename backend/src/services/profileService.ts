@@ -22,6 +22,7 @@ function createDefaultProfile(profileId: string): AppProfileApiDocument {
     kind: 'anonymous',
     accountId: null,
     displayName: null,
+    avatarUri: null,
     createdAt: now,
     updatedAt: now,
   };
@@ -33,6 +34,7 @@ function normalizeProfile(profile: AppProfileApiDocument): AppProfileApiDocument
     kind: profile.kind === 'authenticated' ? 'authenticated' : 'anonymous',
     accountId: typeof profile.accountId === 'string' ? profile.accountId : null,
     displayName: sanitizePublicDisplayName(profile.displayName),
+    avatarUri: typeof profile.avatarUri === 'string' ? profile.avatarUri : null,
     createdAt: profile.createdAt,
     updatedAt: profile.updatedAt,
   };

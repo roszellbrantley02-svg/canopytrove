@@ -82,6 +82,7 @@ profileRoutes.put(
       accountId: accountId ?? null,
       displayName:
         body.displayName !== undefined ? body.displayName : (profile.displayName ?? null),
+      avatarUri: body.avatarUri !== undefined ? body.avatarUri : (profile.avatarUri ?? null),
       createdAt: profile.createdAt ?? body.createdAt ?? now,
       updatedAt: now,
     };

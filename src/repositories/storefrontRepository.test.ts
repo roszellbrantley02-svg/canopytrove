@@ -321,6 +321,9 @@ describe('storefrontRepository.getBrowseSummaries', () => {
         promotionText: 'Free edible with purchase',
       },
     ]);
+    // Backend flag filtering isn't available in this mock, so the fast-path
+    // page comes back empty and the fetch-all fallback engages.
+    sourceMocks.getSummaryPage.mockResolvedValue({ items: [], total: 0, limit: 4, offset: 0 });
 
     const result = await storefrontRepository.getBrowseSummaries(
       {
@@ -335,7 +338,8 @@ describe('storefrontRepository.getBrowseSummaries', () => {
       0,
     );
 
-    expect(sourceMocks.getSummaryPage).not.toHaveBeenCalled();
+    // Fast path tried first (empty) → fell back to getAllSummaries.
+    expect(sourceMocks.getSummaryPage).toHaveBeenCalledTimes(1);
     expect(sourceMocks.getAllSummaries).toHaveBeenCalledTimes(1);
     expect(result.total).toBe(2);
     expect(result.items.map((item) => item.id)).toEqual(['deal-1', 'deal-3']);
@@ -402,6 +406,9 @@ describe('storefrontRepository.getBrowseSummaries', () => {
         supportsDelivery: true,
       },
     ]);
+    // Backend flag filtering isn't available in this mock, so the fast-path
+    // page comes back empty and the fetch-all fallback engages.
+    sourceMocks.getSummaryPage.mockResolvedValue({ items: [], total: 0, limit: 4, offset: 0 });
 
     const result = await storefrontRepository.getBrowseSummaries(
       {
@@ -416,7 +423,8 @@ describe('storefrontRepository.getBrowseSummaries', () => {
       0,
     );
 
-    expect(sourceMocks.getSummaryPage).not.toHaveBeenCalled();
+    // Fast path tried first (empty) → fell back to getAllSummaries.
+    expect(sourceMocks.getSummaryPage).toHaveBeenCalledTimes(1);
     expect(sourceMocks.getAllSummaries).toHaveBeenCalledTimes(1);
     expect(result.total).toBe(2);
     expect(result.items.map((item) => item.id)).toEqual(['drop-1', 'drop-4']);
@@ -442,6 +450,9 @@ describe('storefrontRepository.getBrowseSummaries', () => {
         supportsDelivery: false,
       },
     ]);
+    // Backend flag filtering isn't available in this mock → fast path empty,
+    // fetch-all fallback engages.
+    sourceMocks.getSummaryPage.mockResolvedValue({ items: [], total: 0, limit: 4, offset: 0 });
 
     const result = await storefrontRepository.getBrowseSummaries(
       {

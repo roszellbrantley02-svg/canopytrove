@@ -5,6 +5,7 @@ import {
 import { StorefrontDetailApiDocument, StorefrontSummaryApiDocument } from '../types';
 import {
   applyOriginMetrics,
+  applySummaryFlagFilters,
   createNearbySummaryCacheKey,
   createSummaryScopeCacheKey,
   filterByRadius,
@@ -87,10 +88,11 @@ async function getScopedSummaries(query: Parameters<StorefrontBackendSource['get
     const scoped = query.areaId
       ? allSummaries.filter((item) => item.marketId === query.areaId)
       : allSummaries;
+    const flagFiltered = applySummaryFlagFilters(scoped, query);
 
     const items = sortSummaries(
       filterByRadius(
-        applyOriginMetrics(applySearch(scoped, query.searchQuery), query.origin),
+        applyOriginMetrics(applySearch(flagFiltered, query.searchQuery), query.origin),
         query.origin,
         query.radiusMiles,
       ),
@@ -131,7 +133,13 @@ async function getNearbySummaryPage(
     const scoped = query.areaId
       ? allSummaries.filter((item) => item.marketId === query.areaId)
       : allSummaries;
-    const page = selectNearestSummaryPage(scoped, query.origin!, query.radiusMiles!, query.limit!);
+    const flagFiltered = applySummaryFlagFilters(scoped, query);
+    const page = selectNearestSummaryPage(
+      flagFiltered,
+      query.origin!,
+      query.radiusMiles!,
+      query.limit!,
+    );
 
     nearbySummaryCache.set(cacheKey, {
       page,

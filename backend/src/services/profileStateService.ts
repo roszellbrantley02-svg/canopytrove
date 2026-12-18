@@ -37,6 +37,7 @@ function buildProfileDocument(
     kind: profile?.kind === 'authenticated' ? 'authenticated' : 'anonymous',
     accountId: typeof profile?.accountId === 'string' ? profile.accountId : null,
     displayName: typeof profile?.displayName === 'string' ? profile.displayName : null,
+    avatarUri: typeof profile?.avatarUri === 'string' ? profile.avatarUri : null,
     createdAt: profile?.createdAt ?? now,
     updatedAt: profile?.updatedAt ?? now,
   };

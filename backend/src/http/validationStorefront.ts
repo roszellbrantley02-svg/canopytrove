@@ -74,6 +74,14 @@ export function parseStorefrontSummariesQuery(query: PlainObject) {
     ] as const);
   }
 
+  // Visibility flags arrive as '1' / 'true' query strings. Parsing them here
+  // lets the backend filter deliveries / hot deals before the enrichment
+  // fan-out instead of shipping the whole catalog to the client.
+  const parseVisibilityFlag = (value: unknown) =>
+    value === undefined ? undefined : value === '1' || value === 'true';
+  const deliveriesOnly = parseVisibilityFlag(query.deliveriesOnly);
+  const hotDealsOnly = parseVisibilityFlag(query.hotDealsOnly);
+
   return {
     areaId,
     searchQuery,
@@ -83,6 +91,8 @@ export function parseStorefrontSummariesQuery(query: PlainObject) {
     limit,
     offset,
     prioritySurface,
+    deliveriesOnly,
+    hotDealsOnly,
   };
 }
 
