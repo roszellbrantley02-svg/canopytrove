@@ -20,12 +20,12 @@ const path = require('path');
 const { JWT } = require('../backend/node_modules/google-auth-library');
 
 const SITE = 'sc-domain:canopytrove.com';
-const os = require('os');
 const KEY_CANDIDATES = [
   process.env.GSC_SA_KEY,
+  // where `gcloud iam service-accounts keys create` wrote it on this machine
+  // (tool shells can remap HOME/TEMP, so pin the real absolute path too)
+  'C:/Users/eleve/AppData/Local/Temp/gsc-bot-key.json',
   process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Temp', 'gsc-bot-key.json'),
-  path.join(os.homedir(), 'AppData', 'Local', 'Temp', 'gsc-bot-key.json'),
-  process.env.TEMP && path.join(process.env.TEMP, 'gsc-bot-key.json'),
 ].filter(Boolean);
 const KEY = KEY_CANDIDATES.find((p) => fs.existsSync(p));
 if (!KEY) {
