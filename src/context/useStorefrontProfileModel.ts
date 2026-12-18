@@ -351,10 +351,13 @@ export function useStorefrontProfileModel({ cachedProfileId }: UseStorefrontProf
         // Keep the optimistic local URI; it re-uploads on the next change.
       }
 
-      // 3. Persist server-side so the reconcile effect / canonical read
-      //    can't clobber it back to null.
+      // 3. Persist server-side — but only if we have a stable HTTPS URL.
+      //    A file:// URI would be dead on next cold start (iOS clears the
+      //    tmp directory), so send null instead of a stale local path.
       try {
-        await saveStorefrontBackendProfile(nextProfile);
+        const hasStableUrl = nextProfile.avatarUri?.startsWith('https://') ?? false;
+        const backendProfile = hasStableUrl ? nextProfile : { ...nextProfile, avatarUri: null };
+        await saveStorefrontBackendProfile(backendProfile);
       } catch {
         // Non-fatal.
       }
@@ -460,6 +463,47 @@ export function useStorefrontProfileModel({ cachedProfileId }: UseStorefrontProf
     lastCanonicalResolutionKeyRef.current = resolutionKey;
     void reconcileCanonicalProfileForCurrentSession();
   }, [appProfile, authSession.status, authSession.uid, reconcileCanonicalProfileForCurrentSession]);
+
+  // Cold-start retry: if the profile has a non-HTTPS avatarUri (e.g. a
+  // file:// path from a previous session where the upload failed or the
+  // app was killed mid-upload), try to upload it. If the local file is
+  // gone (iOS cleared tmp), clear the dead URI so the UI doesn't render
+  // a broken image.
+  useEffect(() => {
+    const avatarUri = appProfile?.avatarUri;
+    if (!avatarUri || avatarUri.startsWith('https://')) return;
+    if (!appProfile?.id) return;
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const avatarUrl = await uploadProfileAvatar(appProfile.id, avatarUri);
+        if (cancelled || !avatarUrl) return;
+        const updated: AppProfile = {
+          ...appProfile,
+          avatarUri: avatarUrl,
+          updatedAt: new Date().toISOString(),
+        };
+        setAppProfile(updated);
+        await saveAppProfile(updated);
+        await saveStorefrontBackendProfile(updated);
+      } catch {
+        // File is gone (tmp cleared on restart) — clear the dead URI.
+        if (cancelled) return;
+        const cleared: AppProfile = {
+          ...appProfile,
+          avatarUri: null,
+          updatedAt: new Date().toISOString(),
+        };
+        setAppProfile(cleared);
+        await saveAppProfile(cleared);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [appProfile?.id, appProfile?.avatarUri]);
 
   useEffect(() => {
     let alive = true;
