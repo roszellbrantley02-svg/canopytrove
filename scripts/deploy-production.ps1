@@ -179,10 +179,7 @@ function Deploy-Backend {
         "SENTRY_DSN=SENTRY_DSN:latest",
         "OPENAI_API_KEY=OPENAI_API_KEY:latest",
         "RESEND_API_KEY=RESEND_API_KEY:latest",
-        "RESEND_WEBHOOK_SECRET=RESEND_WEBHOOK_SECRET:latest",
-        "APPLE_APPSTORE_KEY_ID=APPLE_APPSTORE_KEY_ID:latest",
-        "APPLE_APPSTORE_ISSUER_ID=APPLE_APPSTORE_ISSUER_ID:latest",
-        "APPLE_APPSTORE_PRIVATE_KEY=APPLE_APPSTORE_PRIVATE_KEY:latest"
+        "RESEND_WEBHOOK_SECRET=RESEND_WEBHOOK_SECRET:latest"
     )
     if (Test-GcloudSecretExists "STRIPE_IDENTITY_WEBHOOK_SECRET") {
         $secrets += "STRIPE_IDENTITY_WEBHOOK_SECRET=STRIPE_IDENTITY_WEBHOOK_SECRET:latest"
@@ -193,6 +190,20 @@ function Deploy-Backend {
         $secrets += "OPS_ALERT_WEBHOOK_URL=OPS_ALERT_WEBHOOK_URL:latest"
     } else {
         Warn "Secret OPS_ALERT_WEBHOOK_URL not found - skipping optional ops alert webhook."
+    }
+    # Apple App Store Server API signing key trio. Only needed for the
+    # server->Apple receipt-validation path in appStoreServerApi (owner-billing
+    # restore flow), which is lazy + guarded by isConfigured() and falls back
+    # to client-trust Apple sync when unset. Gated so a deploy doesn't fail on
+    # a missing secret before owner IAP signing is provisioned. The
+    # NOTIFICATION verifier (finding #12) only needs APPLE_APP_APPLE_ID, a plain
+    # env var - not part of this trio.
+    foreach ($appleSecret in @("APPLE_APPSTORE_KEY_ID", "APPLE_APPSTORE_ISSUER_ID", "APPLE_APPSTORE_PRIVATE_KEY")) {
+        if (Test-GcloudSecretExists $appleSecret) {
+            $secrets += "$appleSecret=$appleSecret:latest"
+        } else {
+            Warn "Secret $appleSecret not found - skipping optional Apple App Store Server signing secret."
+        }
     }
     $secrets = $secrets -join ","
 
