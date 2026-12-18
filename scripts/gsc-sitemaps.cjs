@@ -33,24 +33,63 @@ if (!KEY) {
   for (const c of KEY_CANDIDATES) console.error('  ' + c);
   process.exit(1);
 }
-const SITEMAPS = ['sitemap.xml', 'sitemap-storefronts.xml', 'sitemap-events.xml'];
+const SITEMAPS = [
+  'sitemap.xml',
+  'sitemap-storefronts.xml',
+  'sitemap-events.xml',
+  'https://app.canopytrove.com/sitemap.xml',
+];
 const HOST = 'https://searchconsole.googleapis.com/webmasters/v3';
 
-(async () => {
+const OPS = path.join(__dirname, '..', 'ops');
+const TOKENS_FILE = path.join(OPS, 'gsc-oauth-tokens.json');
+const CLIENT_FILE = path.join(OPS, 'gsc-client.json');
+
+async function getToken() {
+  // Preferred: OAuth user token (verified-owner identity, refresh token on disk)
+  if (fs.existsSync(TOKENS_FILE) && fs.existsSync(CLIENT_FILE)) {
+    try {
+      const t = JSON.parse(fs.readFileSync(TOKENS_FILE, 'utf8'));
+      const c = JSON.parse(fs.readFileSync(CLIENT_FILE, 'utf8'));
+      const res = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: c.client_id,
+          client_secret: c.client_secret,
+          refresh_token: t.refresh_token,
+          grant_type: 'refresh_token',
+        }),
+      });
+      const j = await res.json();
+      if (j.access_token) return j.access_token;
+      console.error('(oauth refresh failed, SA fallback):', JSON.stringify(j).slice(0, 200));
+    } catch (e) {
+      console.error('(oauth refresh threw, SA fallback):', e.message);
+    }
+  }
+  // Fallback: gsc-bot service account
   const key = JSON.parse(fs.readFileSync(KEY, 'utf8'));
-  const sa = await new JWT({
+  return new JWT({
     email: key.client_email,
     key: key.private_key,
     scopes: ['https://www.googleapis.com/auth/webmasters'],
     quotaProjectId: 'canopy-trove',
   }).getAccessToken().then((r) => r.token);
+}
 
+(async () => {
+  const tok = await getToken();
   const site = encodeURIComponent(SITE);
-  const H = { Authorization: 'Bearer ' + sa };
+  const H = { Authorization: 'Bearer ' + tok, 'x-goog-user-project': 'canopy-trove' };
 
   if (!process.argv.includes('--list')) {
     for (const sm of SITEMAPS) {
-      const res = await fetch(`${HOST}/sites/${site}/sitemaps/${sm}`, { method: 'PUT', headers: H });
+      // Domain properties (sc-domain:) need the feedpath as the FULL
+      // URL-encoded absolute sitemap URL — relative paths return
+      // 400 invalidParameter on `feedpath` (verified 2026-12-17).
+      const full = sm.startsWith('http') ? sm : `https://canopytrove.com/${sm}`;
+      const res = await fetch(`${HOST}/sites/${site}/sitemaps/${encodeURIComponent(full)}`, { method: 'PUT', headers: H });
       const body = res.status === 200 ? 'SUBMITTED' : (await res.text()).slice(0, 180);
       console.log(`${sm} -> ${res.status} ${body}`);
     }

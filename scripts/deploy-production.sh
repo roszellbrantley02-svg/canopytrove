@@ -62,13 +62,26 @@ deploy_hosting() {
 
   log "Verifying legal pages..."
   for PAGE in privacy terms community-guidelines account-deletion support; do
-    STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://canopytrove.com/${PAGE}")
+    # -L: /privacy 301-redirects to the canonical /privacy/ — follow to the
+    # real final status instead of reporting a false ✗ on the 301.
+    STATUS=$(curl -sL -o /dev/null -w "%{http_code}" "https://canopytrove.com/${PAGE}")
     if [ "$STATUS" = "200" ]; then
       echo -e "  ${GREEN}✓${NC} /${PAGE} (${STATUS})"
     else
       echo -e "  ${RED}✗${NC} /${PAGE} (${STATUS})"
     fi
   done
+
+  # Refresh Google Search Console: new content => new lastmod => prompt a
+  # re-crawl. Non-fatal: a GSC hiccup must never fail the deploy.
+  # Auth: OAuth refresh token in ops/gsc-oauth-tokens.json (see
+  # scripts/gsc-auth.cjs); falls back to the gsc-bot service account.
+  log "Submitting sitemaps to Google Search Console..."
+  if command -v node >/dev/null 2>&1 && node scripts/gsc-sitemaps.cjs; then
+    log "Sitemaps submitted to Search Console."
+  else
+    warn "Sitemap submission failed (non-fatal). Retry manually: node scripts/gsc-sitemaps.cjs"
+  fi
 }
 
 # ---------------------------------------------------------------------------
@@ -230,7 +243,9 @@ verify() {
 
   echo "--- Legal pages ---"
   for PAGE in privacy terms community-guidelines account-deletion; do
-    STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://canopytrove.com/${PAGE}")
+    # -L: /privacy 301-redirects to the canonical /privacy/ — follow to the
+    # real final status instead of reporting a false ✗ on the 301.
+    STATUS=$(curl -sL -o /dev/null -w "%{http_code}" "https://canopytrove.com/${PAGE}")
     if [ "$STATUS" = "200" ]; then
       echo -e "  ${GREEN}✓${NC} canopytrove.com/${PAGE}"
     else
