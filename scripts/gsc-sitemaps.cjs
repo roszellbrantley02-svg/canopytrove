@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * gsc-sitemaps.mjs — submit (or list) Search Console sitemaps for canopytrove.com
+ * gsc-sitemaps.cjs — submit (or list) Search Console sitemaps for canopytrove.com
  * via the gsc-bot service account. The submit endpoint takes NO request body:
  * Google fetches the sitemap server-side by feedpath (verified against a
  * working GSC CLI implementation).
@@ -12,8 +12,8 @@
  *     searchconsole API; plain gcloud-ADC user tokens hit a quota 403 instead)
  *
  * Usage:
- *   node scripts/gsc-sitemaps.mjs            # submit all 3 sitemaps + list back
- *   node scripts/gsc-sitemaps.mjs --list     # list only
+ *   node scripts/gsc-sitemaps.cjs            # submit all 3 sitemaps + list back
+ *   node scripts/gsc-sitemaps.cjs --list     # list only
  */
 const fs = require('fs');
 const path = require('path');
