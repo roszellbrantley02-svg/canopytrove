@@ -89,6 +89,8 @@ eas-cli-nodejs/
 GitHub/
 vers.txt
 backend/scripts/_tmp-*.json
+backend/scripts/_tmp-*.txt
+backend/scripts/*token*.txt
 
 # AI enrichment cache/output (scripts/ai-enrich-pages.mjs)
 scripts/.ai-enrich/
